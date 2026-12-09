@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -160,6 +159,68 @@ body {
   font-size: 12px;
 }
 
+.creator-photo {
+  width: 100%;
+  max-width: 850px;
+  height: 380px;
+  margin: 55px auto 0;
+  background:
+    linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.3)),
+    linear-gradient(135deg, #554638, #211c18 55%, #9b7950);
+  border-radius: 8px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.photo-placeholder {
+  color: #e9dfc9;
+  letter-spacing: 4px;
+  font-size: 12px;
+  padding-bottom: 25px;
+}
+
+.creator-info {
+  max-width: 850px;
+  margin: 35px auto 0;
+  text-align: left;
+}
+
+.creator-category {
+  color: #c9a96e;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.creator-info h2 {
+  margin-top: 15px;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.creator-info p {
+  margin-top: 18px;
+  color: #bdb5a7;
+  line-height: 2;
+  font-size: 15px;
+}
+
+.creator-link {
+  margin-top: 28px;
+  display: inline-block;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #c9a96e;
+  color: #e9dfc9;
+  letter-spacing: 2px;
+  font-size: 12px;
+}
+
+.daily-note {
+  margin-top: 65px;
+}
+
 @media (max-width: 600px) {
   .intro { padding: 25px 6%; }
   .gallery { height: 38vh; min-height: 230px; }
@@ -194,17 +255,41 @@ body {
 </section>
 
 <section class="daily" id="daily">
-  <div class="daily-label">TODAY'S</div>
+
+  <div class="daily-label">TODAY'S PÉPITE</div>
+
   <h1>PÉPITE</h1>
+
   <div class="daily-message">
     今日、出会った才能。
   </div>
 
-  <div class="daily-image"></div>
+  <div class="creator-photo">
+    <div class="photo-placeholder">
+      DISCOVER A NEW STAR
+    </div>
+  </div>
+
+  <div class="creator-info">
+    <div class="creator-category">ARTIST / CREATOR</div>
+
+    <h2>CREATOR NAME</h2>
+
+    <p>
+      まだ知られていない才能。
+      そこには、ひとりのクリエイターが歩んできた
+      物語があります。
+    </p>
+
+    <div class="creator-link">
+      DISCOVER CREATOR →
+    </div>
+  </div>
 
   <div class="daily-note">
     EVERY STAR HAS A STORY.
   </div>
+
 </section>
 
 <script>
