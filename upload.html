@@ -166,6 +166,92 @@ footer {
   font-size: 11px;
   letter-spacing: 3px;
 }
+  
+/* IMAGE LIBRARY */
+
+.library {
+  margin-top: 75px;
+  padding-top: 35px;
+  border-top: 1px solid #66583e;
+}
+
+.library-heading {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 400;
+  color: #c9a96e;
+  margin-bottom: 10px;
+}
+
+.library-description {
+  color: #999;
+  font-size: 12px;
+  margin-bottom: 22px;
+}
+
+.library-button {
+  margin-top: 0;
+  background: transparent;
+  color: #c9a96e;
+  border: 1px solid #806c4d;
+}
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.library-item {
+  min-width: 0;
+  background: #222;
+  border: 1px solid #443b2c;
+  padding: 8px;
+}
+
+.library-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  cursor: pointer;
+  background: #303030;
+}
+
+.library-name {
+  display: block;
+  color: #c9a96e;
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.library-copy {
+  margin-top: 8px;
+  padding: 9px;
+  font-size: 10px;
+}
+
+.library-empty {
+  color: #999;
+  font-size: 12px;
+  margin-top: 20px;
+  line-height: 1.8;
+}
+
+@media (max-width: 420px) {
+  .library-grid {
+    gap: 8px;
+  }
+
+  .library-item {
+    padding: 5px;
+  }
+}
+
 </style>
 </head>
 
@@ -215,6 +301,30 @@ accept="image/jpeg,image/png,image/webp,image/gif">
 <p id="imageUrl"></p>
 <button class="copy" id="copyButton">COPY IMAGE URL</button>
 </div>
+
+<section class="library">
+
+  <h2 class="library-heading">IMAGE LIBRARY</h2>
+
+  <p class="library-description">
+    ÉTRUVE STORED IMAGES
+  </p>
+
+  <button
+    type="button"
+    class="library-button"
+    id="loadLibraryButton"
+  >
+    LOAD IMAGE LIBRARY
+  </button>
+
+  <p id="libraryStatus" class="library-empty">
+    トークンを入力して画像一覧を読み込んでください。
+  </p>
+
+  <div id="libraryGrid" class="library-grid"></div>
+
+</section>
 
 <footer>EVERY STAR HAS A STORY.</footer>
 
@@ -297,7 +407,7 @@ formData.append("filename", fileName);
 
     result.style.display = "block";
     status.textContent = "画像を保存しました！";
-
+loadLibrary();
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -316,6 +426,113 @@ document.getElementById("copyButton").addEventListener("click", async () => {
     status.textContent = "コピーできませんでした。画像URLを手動でコピーしてください。";
   }
 });
+  
+// =========================
+// IMAGE LIBRARY
+// =========================
+
+const libraryGrid = document.getElementById("libraryGrid");
+const libraryStatus = document.getElementById("libraryStatus");
+const loadLibraryButton = document.getElementById("loadLibraryButton");
+
+async function loadLibrary() {
+  const token = document.getElementById("token").value.trim();
+
+  if (!token) {
+    libraryStatus.textContent = "トークンを入力してください。";
+    return;
+  }
+
+  loadLibraryButton.disabled = true;
+  loadLibraryButton.textContent = "LOADING...";
+
+  libraryStatus.textContent = "画像を読み込んでいます...";
+  libraryGrid.innerHTML = "";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "画像一覧の取得に失敗しました。");
+    }
+
+    if (!data.images || data.images.length === 0) {
+      libraryStatus.textContent = "保存されている画像はありません。";
+      return;
+    }
+
+    data.images.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "library-item";
+
+      const imageLink = document.createElement("a");
+      imageLink.href = item.url;
+      imageLink.target = "_blank";
+      imageLink.rel = "noopener";
+
+      const image = document.createElement("img");
+      image.className = "library-image";
+      image.src = item.url;
+      image.alt = item.filename;
+      image.loading = "lazy";
+
+      imageLink.appendChild(image);
+
+      const nameLink = document.createElement("a");
+      nameLink.className = "library-name";
+      nameLink.href = item.url;
+      nameLink.target = "_blank";
+      nameLink.rel = "noopener";
+      nameLink.textContent = item.filename;
+
+      const copyButton = document.createElement("button");
+      copyButton.className = "library-copy";
+      copyButton.textContent = "COPY URL";
+
+      copyButton.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(item.url);
+          libraryStatus.textContent =
+            item.filename + " のURLをコピーしました！";
+        } catch {
+          libraryStatus.textContent =
+            "コピーできませんでした。";
+        }
+      });
+
+      card.appendChild(imageLink);
+      card.appendChild(nameLink);
+      card.appendChild(copyButton);
+
+      libraryGrid.appendChild(card);
+    });
+
+    libraryStatus.textContent =
+      `${data.images.length} FILES`;
+
+    if (data.truncated) {
+      libraryStatus.textContent +=
+        "（表示は最初の1,000件です）";
+    }
+
+  } catch (error) {
+    libraryStatus.textContent = error.message;
+
+  } finally {
+    loadLibraryButton.disabled = false;
+    loadLibraryButton.textContent = "RELOAD IMAGE LIBRARY";
+  }
+}
+
+loadLibraryButton.addEventListener("click", loadLibrary);
+
 </script>
 </body>
 </html>
