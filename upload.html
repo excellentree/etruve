@@ -186,7 +186,14 @@ placeholder="アップロード用トークン">
 
 <input type="file" id="file"
 accept="image/jpeg,image/png,image/webp,image/gif">
-
+<div class="field">
+  <label>IMAGE FILE NAME</label>
+  <input type="text" id="fileName"
+  placeholder="例：pepite-sample">
+  <small style="color:#999;">
+    拡張子は自動で設定されます。
+  </small>
+</div>
 <div class="preview" id="preview">
 <img id="previewImage" alt="画像プレビュー">
 </div>
@@ -210,7 +217,8 @@ const API_URL =
 "https://etruve-image-api.excellentree-55.workers.dev/";
 
 const fileInput = document.getElementById("file");
-const preview = document.getElementById("preview");
+const fileNameInput = document.getElementById("fileName");
+  const preview = document.getElementById("preview");
 const previewImage = document.getElementById("previewImage");
 const status = document.getElementById("status");
 const button = document.getElementById("uploadButton");
@@ -224,6 +232,7 @@ fileInput.addEventListener("change", () => {
   if (!file) return;
 
   selectedFile = file;
+  fileNameInput.value = file.name.replace(/\.[^/.]+$/, "");
   result.style.display = "none";
   status.textContent = "";
 
