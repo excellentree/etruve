@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ÉTRUVE | IMAGE UPLOAD</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #171717;
+  color: #f1ecdf;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+main {
+  max-width: 620px;
+  margin: auto;
+}
+
+.logo {
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  letter-spacing: 8px;
+  margin: 35px 0 12px;
+}
+
+.sub {
+  text-align: center;
+  color: #c9a96e;
+  letter-spacing: 4px;
+  font-size: 11px;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: 400;
+  margin: 65px 0 12px;
+}
+
+.description {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.upload-area {
+  border: 1px dashed #8d7956;
+  padding: 45px 20px;
+  text-align: center;
+  margin-top: 30px;
+  cursor: pointer;
+  background: #202020;
+}
+
+.upload-area p {
+  color: #c9a96e;
+  margin-bottom: 10px;
+}
+
+.upload-area small {
+  color: #999;
+}
+
+input[type="file"] {
+  display: none;
+}
+
+.field {
+  margin-top: 28px;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  color: #c9a96e;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+input[type="password"] {
+  width: 100%;
+  padding: 14px;
+  background: #242424;
+  border: 1px solid #555;
+  color: white;
+  outline: none;
+}
+
+.preview {
+  display: none;
+  margin-top: 25px;
+  text-align: center;
+}
+
+.preview img {
+  max-width: 100%;
+  max-height: 350px;
+  object-fit: contain;
+}
+
+button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  background: #c9a96e;
+  color: #171717;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  letter-spacing: 2px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+#status {
+  margin-top: 22px;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+#result {
+  display: none;
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #806c4d;
+  overflow-wrap: anywhere;
+}
+
+#result a {
+  color: #c9a96e;
+}
+
+.copy {
+  background: transparent;
+  color: #c9a96e;
+  border: 1px solid #806c4d;
+}
+
+footer {
+  text-align: center;
+  margin-top: 80px;
+  color: #777;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<div class="logo">ÉTRUVE</div>
+<div class="sub">IMAGE MANAGEMENT</div>
+
+<h1>IMAGE UPLOAD</h1>
+<p class="description">
+ÉTRUVE専用画像アップロードページ。<br>
+画像を選択して安全に保存できます。
+</p>
+
+<div class="field">
+<label>UPLOAD TOKEN</label>
+<input type="password" id="token"
+placeholder="アップロード用トークン">
+</div>
+
+<label class="upload-area" for="file">
+<p>＋ SELECT IMAGE</p>
+<small>JPEG / PNG / WEBP / GIF · MAX 10MB</small>
+</label>
+
+<input type="file" id="file"
+accept="image/jpeg,image/png,image/webp,image/gif">
+
+<div class="preview" id="preview">
+<img id="previewImage" alt="画像プレビュー">
+</div>
+
+<button id="uploadButton">UPLOAD IMAGE</button>
+
+<div id="status"></div>
+
+<div id="result">
+<p>UPLOAD COMPLETE</p>
+<p id="imageUrl"></p>
+<button class="copy" id="copyButton">COPY IMAGE URL</button>
+</div>
+
+<footer>EVERY STAR HAS A STORY.</footer>
+
+</main>
+
+<script>
+const API_URL =
+"https://etruve-image-api.excellentree-55.workers.dev/";
+
+const fileInput = document.getElementById("file");
+const preview = document.getElementById("preview");
+const previewImage = document.getElementById("previewImage");
+const status = document.getElementById("status");
+const button = document.getElementById("uploadButton");
+const result = document.getElementById("result");
+
+let selectedFile = null;
+let uploadedUrl = "";
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  selectedFile = file;
+  result.style.display = "none";
+  status.textContent = "";
+
+  previewImage.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
+
+button.addEventListener("click", async () => {
+  const token = document.getElementById("token").value.trim();
+
+  if (!token) {
+    status.textContent = "トークンを入力してください。";
+    return;
+  }
+
+  if (!selectedFile) {
+    status.textContent = "画像を選択してください。";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "UPLOADING...";
+  status.textContent = "アップロード中です...";
+
+  try {
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "アップロードに失敗しました。");
+    }
+
+    uploadedUrl = data.url;
+    document.getElementById("imageUrl").innerHTML =
+      `<a href="${uploadedUrl}" target="_blank" rel="noopener">画像を開く</a>`;
+
+    result.style.display = "block";
+    status.textContent = "画像を保存しました！";
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "UPLOAD IMAGE";
+  }
+});
+
+document.getElementById("copyButton").addEventListener("click", async () => {
+  if (!uploadedUrl) return;
+
+  try {
+    await navigator.clipboard.writeText(uploadedUrl);
+    status.textContent = "画像URLをコピーしました！";
+  } catch {
+    status.textContent = "コピーできませんでした。画像URLを手動でコピーしてください。";
+  }
+});
+</script>
+</body>
+</html>
