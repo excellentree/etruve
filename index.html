@@ -60,10 +60,17 @@ body {
    美術館写真より後ろを通過
 ========================= */
 
+
+/* =========================
+   BACKGROUND SHOOTING STAR
+========================= */
+
 .shooting-star {
   position: absolute;
   z-index: 0;
-  top: 12%;
+
+  /* スタート位置を右上へ */
+  top: 4%;
   right: -15%;
 
   width: 150px;
@@ -73,11 +80,12 @@ body {
   opacity: 0;
 
   transform: rotate(-35deg);
-  transform-origin: right center;
+  transform-origin: center;
 
   animation: shootingStar 9s ease-in-out 2s infinite;
 }
 
+/* 光の尾：右上へ向かって薄くなる */
 .shooting-star::before {
   content: "";
   position: absolute;
@@ -85,24 +93,26 @@ body {
 
   background: linear-gradient(
     90deg,
-    transparent,
-    rgba(233,207,155,.15),
-    rgba(255,240,205,.95)
+    rgba(255,240,205,.95),
+    rgba(233,207,155,.35),
+    transparent
   );
 
-  box-shadow: 0 0 9px rgba(255,225,170,.65);
+  box-shadow: 0 0 9px rgba(255,225,170,.5);
 }
 
+/* 先端：左下側 */
 .shooting-star::after {
   content: "";
   position: absolute;
-  right: -3px;
+
+  left: -3px;
   top: -3px;
 
   width: 7px;
   height: 7px;
-  border-radius: 50%;
 
+  border-radius: 50%;
   background: #fff2ce;
 
   box-shadow:
