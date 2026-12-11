@@ -1,162 +1,319 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ÉTRUVE — Discover talents.</title>
+<meta name="theme-color" content="#211f1b">
+<title>ÉTRUVE — Every Star Has a Story.</title>
 
 <style>
+:root {
+  --ivory: #f5f1e8;
+  --charcoal: #24221e;
+  --gold: #c9a96e;
+  --muted: #aaa397;
+}
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-body {
-  font-family: "Helvetica Neue", sans-serif;
-  background: #f8f7f4;
-  color: #171717;
+html {
+  scroll-behavior: smooth;
 }
 
+body {
+  font-family: "Helvetica Neue", sans-serif;
+  background: var(--charcoal);
+  color: var(--ivory);
+}
+
+/* HOME ENTRANCE */
+
 .intro {
-  min-height: 100vh;
-  padding: 35px 7%;
+  min-height: 100svh;
+  padding: 38px 6% 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
   justify-content: center;
-  transition: opacity 2s ease;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 48%,
+      #51483a 0%,
+      #302c25 43%,
+      #1d1b18 100%);
 }
 
 .logo {
-  font-size: clamp(36px, 7vw, 58px);
-  font-weight: 600;
-  letter-spacing: 2px;
+  font-family: Georgia, serif;
+  font-size: clamp(38px, 6vw, 58px);
+  letter-spacing: 7px;
+  font-weight: 400;
+  color: var(--ivory);
 }
 
 .english {
-  margin-top: 35px;
-  margin-bottom: 38px;
-  font-size: clamp(16px, 3vw, 27px);
-  letter-spacing: 2px;
-  color: #666;
+  margin-top: 17px;
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 4px;
 }
+
+/* ARCHITECTURE */
 
 .gallery {
-  width: 100%;
-  max-width: 1050px;
-  height: 52vh;
-  min-height: 260px;
-  max-height: 580px;
-  border-radius: 38px;
-  background:
-    linear-gradient(90deg, transparent 49%, #33271e 50%, transparent 51%),
-    radial-gradient(ellipse at 50% 75%, #b18b55 0%, #65503a 8%, transparent 20%),
-    linear-gradient(160deg, #17130f, #49372a 55%, #17130f);
-  box-shadow: inset 0 0 60px #000;
+  width: min(100%, 660px);
+  height: min(49vh, 510px);
+  min-height: 290px;
+  margin-top: 35px;
   position: relative;
   overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #171613,
+    #4a4032 55%,
+    #171613
+  );
+  box-shadow: 0 25px 80px #0008;
 }
 
-.gallery::after {
+/* Main arch */
+
+.gallery::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  width: 72%;
+  height: 120%;
+  left: 14%;
+  bottom: -20%;
+  border: 18px solid #b7a58a;
+  border-bottom: none;
+  border-radius: 50% 50% 0 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 40%,
+      #e4cda0 0%,
+      #aa9066 22%,
+      #514332 55%,
+      #211d18 100%
+    );
+  box-shadow:
+    inset 0 0 45px #211b13,
+    0 0 0 8px #625440,
+    0 0 0 12px #29241d;
+}
+
+/* Gallery interior */
+
+.gallery-interior {
+  position: absolute;
+  z-index: 1;
+  left: 28%;
+  right: 28%;
+  top: 24%;
   bottom: 0;
-  height: 30%;
-  background: linear-gradient(transparent, #17130f);
+  background:
+    linear-gradient(
+      180deg,
+      #d8bd8b,
+      #897354 40%,
+      #30271d 100%
+    );
+  clip-path: polygon(
+    0 25%, 50% 0, 100% 25%, 100% 100%, 0 100%
+  );
+  opacity: .7;
+}
+
+.gallery-light {
+  position: absolute;
+  z-index: 2;
+  width: 28%;
+  height: 65%;
+  left: 36%;
+  top: 27%;
+  background: linear-gradient(
+    180deg,
+    #f1dfb5,
+    #b79b6c 60%,
+    transparent
+  );
+  filter: blur(22px);
+  opacity: .65;
+}
+
+.gallery-floor {
+  position: absolute;
+  z-index: 3;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 24%;
+  background:
+    linear-gradient(
+      180deg,
+      transparent,
+      #b49a70 30%,
+      #403528 100%
+    );
+  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+  opacity: .7;
+}
+
+/* Stars */
+
+.star {
+  position: absolute;
+  z-index: 4;
+  color: #e5cb91;
+  font-size: 12px;
+  text-shadow: 0 0 12px #e5cb91;
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+
+.star:nth-child(1) {
+  top: 15%;
+  left: 20%;
+}
+
+.star:nth-child(2) {
+  top: 30%;
+  right: 17%;
+  animation-delay: 1s;
+}
+
+.star:nth-child(3) {
+  top: 48%;
+  left: 12%;
+  animation-delay: 2s;
+}
+
+@keyframes twinkle {
+  from { opacity: .35; }
+  to { opacity: 1; }
 }
 
 .gallery-label {
   position: absolute;
-  z-index: 2;
-  bottom: 20px;
-  left: 20px;
-  color: white;
-  background: #514943;
-  padding: 13px 22px;
-  border-radius: 40px;
-  font-weight: 600;
+  z-index: 5;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #e8d7b5;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  white-space: nowrap;
 }
 
 .catch {
-  margin-top: 38px;
-  font-size: clamp(27px, 5vw, 58px);
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.subcatch {
-  margin-top: 22px;
-  font-size: clamp(15px, 3vw, 27px);
-  color: #666;
-  letter-spacing: 1px;
-}
-
-.arrow {
-  margin-top: 30px;
-  font-size: 35px;
-  color: #222;
-}
-
-.intro.hide {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.daily {
-  display: none;
-  min-height: 100vh;
-  padding: 80px 7%;
-  background: #171717;
-  color: #eee7d9;
-  text-align: center;
-  opacity: 0;
-  transition: opacity 2s ease;
-}
-
-.daily.show {
-  display: block;
-  animation: appear 2s forwards;
-}
-
-@keyframes appear {
-  to { opacity: 1; }
-}
-
-.daily-label {
-  color: #c9a96e;
-  letter-spacing: 5px;
-  font-size: 13px;
-}
-
-.daily h1 {
-  margin-top: 18px;
-  font-size: clamp(38px, 7vw, 65px);
+  margin-top: 36px;
+  font-family: serif;
+  font-size: clamp(25px, 4vw, 43px);
   font-weight: 400;
   letter-spacing: 4px;
 }
 
-.daily-message {
-  margin-top: 18px;
-  color: #aaa;
+.subcatch {
+  margin-top: 15px;
+  font-family: Georgia, serif;
+  color: #c2b7a5;
+  font-size: 11px;
   letter-spacing: 2px;
 }
 
-.daily-image {
-  margin: 55px auto 25px;
-  max-width: 850px;
-  height: 350px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #594a39, #17130f 60%, #9b7950);
+/* ENTER BUTTON */
+
+.enter-button {
+  margin-top: 30px;
+  padding: 16px 34px;
+  min-width: 230px;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--ivory);
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: .4s;
 }
 
-.daily-note {
-  color: #c9a96e;
+.enter-button:hover {
+  background: var(--gold);
+  color: #211f1b;
+}
+
+.enter-button span {
+  margin-left: 12px;
+  color: var(--gold);
+}
+
+.enter-button:hover span {
+  color: #211f1b;
+}
+
+/* FOOTER */
+
+.entrance-footer {
+  margin-top: 32px;
+  color: #938878;
+  font-size: 9px;
   letter-spacing: 3px;
+}
+
+/* DAILY PEPITE */
+
+.daily {
+  display: none;
+  min-height: 100vh;
+  padding: 90px 7%;
+  background: #f5f1e8;
+  color: #24221e;
+  text-align: center;
+}
+
+.daily.show {
+  display: block;
+  animation: appear 1.2s ease forwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.daily-label {
+  color: #9e7d4b;
+  letter-spacing: 5px;
   font-size: 12px;
+}
+
+.daily h1 {
+  margin-top: 18px;
+  font-family: Georgia, serif;
+  font-size: clamp(40px, 7vw, 65px);
+  font-weight: 400;
+  letter-spacing: 5px;
+}
+
+.daily-message {
+  margin-top: 18px;
+  color: #81796e;
+  letter-spacing: 2px;
+  font-size: 13px;
 }
 
 .creator-photo {
@@ -165,9 +322,7 @@ body {
   height: 380px;
   margin: 55px auto 0;
   background:
-    linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.3)),
     linear-gradient(135deg, #554638, #211c18 55%, #9b7950);
-  border-radius: 8px;
   display: flex;
   align-items: end;
   justify-content: center;
@@ -188,13 +343,14 @@ body {
 }
 
 .creator-category {
-  color: #c9a96e;
-  font-size: 12px;
+  color: #9e7d4b;
+  font-size: 11px;
   letter-spacing: 3px;
 }
 
 .creator-info h2 {
   margin-top: 15px;
+  font-family: Georgia, serif;
   font-size: 32px;
   font-weight: 400;
   letter-spacing: 2px;
@@ -202,9 +358,9 @@ body {
 
 .creator-info p {
   margin-top: 18px;
-  color: #bdb5a7;
+  color: #777066;
   line-height: 2;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .creator-link {
@@ -212,20 +368,64 @@ body {
   display: inline-block;
   padding-bottom: 8px;
   border-bottom: 1px solid #c9a96e;
-  color: #e9dfc9;
+  color: #725b38;
   letter-spacing: 2px;
   font-size: 12px;
 }
 
 .daily-note {
   margin-top: 65px;
+  color: #9e7d4b;
+  letter-spacing: 3px;
+  font-size: 11px;
 }
 
+/* MOBILE */
+
 @media (max-width: 600px) {
-  .intro { padding: 25px 6%; }
-  .gallery { height: 38vh; min-height: 230px; }
-  .catch { line-height: 1.5; }
-  .daily-image { height: 260px; }
+  .intro {
+    padding: 35px 6% 25px;
+  }
+
+  .logo {
+    font-size: 39px;
+    letter-spacing: 6px;
+  }
+
+  .gallery {
+    height: 39vh;
+    min-height: 260px;
+    margin-top: 30px;
+  }
+
+  .catch {
+    font-size: 25px;
+    letter-spacing: 2px;
+  }
+
+  .subcatch {
+    font-size: 9px;
+  }
+
+  .enter-button {
+    margin-top: 27px;
+  }
+
+  .creator-photo {
+    height: 260px;
+  }
+
+  .daily {
+    padding: 70px 7%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
@@ -233,6 +433,7 @@ body {
 <body>
 
 <section class="intro" id="intro">
+
   <div class="logo">ÉTRUVE</div>
 
   <div class="english">
@@ -240,7 +441,17 @@ body {
   </div>
 
   <div class="gallery">
-    <div class="gallery-label">ÉTRUVE GALLERY</div>
+    <div class="gallery-interior"></div>
+    <div class="gallery-light"></div>
+    <div class="gallery-floor"></div>
+
+    <span class="star">✦</span>
+    <span class="star">✧</span>
+    <span class="star">✦</span>
+
+    <div class="gallery-label">
+      THE ART OF DISCOVERY
+    </div>
   </div>
 
   <div class="catch">
@@ -251,7 +462,14 @@ body {
     Discover talents. Connect their stories.
   </div>
 
-  <div class="arrow">↓</div>
+  <button class="enter-button" id="enterButton">
+    ENTER THE GALLERY <span>→</span>
+  </button>
+
+  <div class="entrance-footer">
+    DISCOVER · CONNECT · SHINE
+  </div>
+
 </section>
 
 <section class="daily" id="daily">
@@ -293,16 +511,18 @@ body {
 </section>
 
 <script>
-window.addEventListener("load", () => {
+document.getElementById("enterButton").addEventListener("click", () => {
+  const intro = document.getElementById("intro");
+  const daily = document.getElementById("daily");
+
+  intro.style.transition = "opacity 1s ease";
+  intro.style.opacity = "0";
+
   setTimeout(() => {
-    document.getElementById("intro").classList.add("hide");
-
-    setTimeout(() => {
-      document.getElementById("intro").style.display = "none";
-      document.getElementById("daily").classList.add("show");
-    }, 2000);
-
-  }, 3500);
+    intro.style.display = "none";
+    daily.classList.add("show");
+    window.scrollTo(0, 0);
+  }, 1000);
 });
 </script>
 
