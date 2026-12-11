@@ -1,1 +1,983 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#211f1b">
+<title>DISCOVER — ÉTRUVE</title>
+
+<style>
+:root {
+  --ivory: #f5f1e8;
+  --charcoal: #211f1b;
+  --gold: #c9a96e;
+  --muted: #aaa092;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Helvetica Neue", sans-serif;
+  background: var(--charcoal);
+  color: var(--ivory);
+}
+
+button {
+  font: inherit;
+}
+
+/* =========================
+   COMMON HEADER
+========================= */
+
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 100%;
+  padding: 28px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  color: var(--ivory);
+  font-family: Georgia, serif;
+  font-size: 23px;
+  letter-spacing: 4px;
+  text-decoration: none;
+}
+
+.header-label {
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+/* =========================
+   MUSEUM MODE
+========================= */
+
+.museum {
+  min-height: 100svh;
+  padding: 105px 6% 45px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      #39332b 0%,
+      #26231e 58%,
+      #1b1916 100%
+    );
+}
+
+/* STAR BACKGROUND */
+
+.stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .8;
+}
+
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #e9d5aa;
+  box-shadow: 0 0 8px rgba(233,213,170,.7);
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+.star:nth-child(1) { top: 15%; left: 12%; }
+.star:nth-child(2) { top: 25%; left: 82%; animation-delay: 1s; }
+.star:nth-child(3) { top: 62%; left: 8%; animation-delay: 2s; }
+.star:nth-child(4) { top: 76%; left: 90%; animation-delay: .5s; }
+.star:nth-child(5) { top: 42%; left: 94%; animation-delay: 1.5s; }
+.star:nth-child(6) { top: 85%; left: 30%; animation-delay: 2.5s; }
+.star:nth-child(7) { top: 18%; left: 65%; animation-delay: 1.2s; }
+.star:nth-child(8) { top: 55%; left: 22%; animation-delay: .8s; }
+
+@keyframes twinkle {
+  from { opacity: .15; transform: scale(.7); }
+  to { opacity: .9; transform: scale(1.5); }
+}
+
+/* STAR TRAIL */
+
+.star-trail {
+  position: absolute;
+  width: 240px;
+  height: 1px;
+  top: 28%;
+  right: -260px;
+  transform: rotate(-28deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(225,198,147,.5),
+    rgba(255,238,201,.9)
+  );
+  box-shadow: 0 0 10px rgba(225,198,147,.3);
+  animation: trailMove 13s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes trailMove {
+  0% {
+    right: -260px;
+    opacity: 0;
+  }
+  10% { opacity: .8; }
+  70% { opacity: .5; }
+  100% {
+    right: 120%;
+    opacity: 0;
+  }
+}
+
+.museum-content {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 850px);
+  text-align: center;
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 5px;
+}
+
+.museum-title {
+  margin-top: 17px;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(30px, 5vw, 46px);
+  letter-spacing: 5px;
+}
+
+.museum-description {
+  margin-top: 12px;
+  color: #b7ad9e;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* ARTWORK */
+
+.artwork-frame {
+  width: min(100%, 660px);
+  height: min(55vh, 570px);
+  min-height: 330px;
+  margin: 38px auto 0;
+  padding: 13px;
+  background: rgba(239,230,213,.08);
+  border: 1px solid rgba(201,169,110,.35);
+  box-shadow: 0 25px 70px rgba(0,0,0,.35);
+  cursor: pointer;
+}
+
+.artwork {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .35s ease;
+}
+
+.artwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255,255,255,.08),
+    transparent 50%,
+    rgba(0,0,0,.12)
+  );
+}
+
+/* TEMPORARY ARTWORK VISUALS */
+
+.art-1 {
+  background:
+    radial-gradient(ellipse at 48% 42%, #d5b98c 0 8%, transparent 9%),
+    radial-gradient(ellipse at 50% 50%, #a47c56 0 20%, transparent 21%),
+    radial-gradient(ellipse at 50% 50%, #544335 0 40%, transparent 41%),
+    linear-gradient(145deg, #c6b49b, #574638);
+}
+
+.art-2 {
+  background:
+    radial-gradient(ellipse at 35% 40%, #d9c8a8 0 13%, transparent 14%),
+    radial-gradient(ellipse at 65% 60%, #9a765a 0 22%, transparent 23%),
+    linear-gradient(135deg, #3e4b45, #a7a18b 55%, #544b3d);
+}
+
+.art-3 {
+  background:
+    linear-gradient(125deg, transparent 35%, rgba(238,218,177,.7) 36% 38%, transparent 39%),
+    radial-gradient(circle at 50% 50%, #b9a17d, #66513e 55%, #292720);
+}
+
+.art-4 {
+  background:
+    radial-gradient(ellipse at 50% 30%, #d6c7ae 0 12%, transparent 13%),
+    linear-gradient(160deg, #8b9a91, #d3c5a7 50%, #4d5148);
+}
+
+.art-5 {
+  background:
+    radial-gradient(circle at 50% 50%, #d4bd94 0 10%, transparent 11%),
+    repeating-linear-gradient(45deg, #75624d 0 20px, #b6a182 21px 42px);
+}
+
+.art-6 {
+  background:
+    radial-gradient(ellipse at 60% 45%, #d2b98d 0 15%, transparent 16%),
+    linear-gradient(135deg, #353c3c, #a18b6d 50%, #39332d);
+}
+
+.artwork-mark {
+  position: relative;
+  z-index: 1;
+  color: rgba(255,245,225,.8);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 5px;
+  text-shadow: 0 2px 15px rgba(0,0,0,.4);
+}
+
+/* ARTWORK INFO */
+
+.art-info {
+  margin-top: 27px;
+}
+
+.art-title {
+  font-family: Georgia, serif;
+  font-size: clamp(20px, 3vw, 27px);
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.art-intention {
+  margin-top: 12px;
+  color: #b9afa1;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.art-creator {
+  margin-top: 13px;
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+/* CONTROLS */
+
+.museum-controls {
+  width: min(100%, 660px);
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.arrow {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(201,169,110,.5);
+  border-radius: 50%;
+  color: var(--ivory);
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background .3s, color .3s;
+}
+
+.arrow:hover {
+  background: var(--gold);
+  color: var(--charcoal);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.progress-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: transparent;
+  cursor: pointer;
+}
+
+.progress-dot.active {
+  background: var(--gold);
+  transform: scale(1.35);
+}
+
+.tap-hint {
+  margin-top: 27px;
+  color: #958a79;
+  font-family: Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+/* =========================
+   EXHIBITION MODE
+========================= */
+
+.exhibition {
+  display: none;
+  min-height: 100vh;
+  padding: 110px 7% 70px;
+  background: var(--ivory);
+  color: #29251f;
+}
+
+.exhibition.show {
+  display: block;
+  animation: fadeIn .6s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.back-button {
+  border: none;
+  background: transparent;
+  color: #8c7655;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.exhibition-head {
+  max-width: 850px;
+  margin: 55px auto 65px;
+  text-align: center;
+}
+
+.exhibition-head .eyebrow {
+  color: #a18458;
+}
+
+.exhibition-head h1 {
+  margin-top: 20px;
+  font-family: Georgia, serif;
+  font-size: clamp(34px, 6vw, 55px);
+  font-weight: 400;
+  letter-spacing: 3px;
+}
+
+.exhibition-category {
+  margin-top: 15px;
+  color: #9b8b76;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.exhibition-story {
+  max-width: 550px;
+  margin: 28px auto 0;
+  color: #81796e;
+  font-size: 13px;
+  line-height: 2.2;
+}
+
+/* MASONRY GRID */
+
+.work-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  columns: 3;
+  column-gap: 20px;
+}
+
+.work-card {
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 22px;
+  break-inside: avoid;
+  cursor: pointer;
+}
+
+.work-image {
+  width: 100%;
+  min-height: 230px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.work-image.tall {
+  height: 360px;
+}
+
+.work-image.short {
+  height: 210px;
+}
+
+.work-image.medium {
+  height: 280px;
+}
+
+.work-image .artwork-mark {
+  font-size: 10px;
+}
+
+.work-card h3 {
+  margin-top: 13px;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.work-card p {
+  margin-top: 6px;
+  color: #928879;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 700px) {
+
+  .header {
+    padding: 23px 6%;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+
+  .museum {
+    padding: 100px 6% 35px;
+  }
+
+  .museum-title {
+    font-size: 33px;
+    letter-spacing: 3px;
+  }
+
+  .museum-description {
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  .artwork-frame {
+    height: 47vh;
+    min-height: 300px;
+    margin-top: 30px;
+    padding: 9px;
+  }
+
+  .museum-controls {
+    margin-top: 24px;
+  }
+
+  .tap-hint {
+    margin-top: 23px;
+  }
+
+  .exhibition {
+    padding: 95px 6% 50px;
+  }
+
+  .exhibition-head {
+    margin: 45px auto 40px;
+  }
+
+  .exhibition-head h1 {
+    font-size: 36px;
+  }
+
+  .work-grid {
+    columns: 2;
+    column-gap: 12px;
+  }
+
+  .work-card {
+    margin-bottom: 16px;
+  }
+
+  .work-image.tall {
+    height: 260px;
+  }
+
+  .work-image.short {
+    height: 160px;
+  }
+
+  .work-image.medium {
+    height: 210px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <a class="logo" href="./index.html">ÉTRUVE</a>
+  <div class="header-label" id="headerLabel">MUSEUM MODE</div>
+</header>
+
+
+<!-- =========================
+     MUSEUM MODE
+========================= -->
+
+<main class="museum" id="museum">
+
+  <div class="stars">
+    <span class="star"></span>
+    <span class="star"></span>
+    <span class="star"></span>
+    <span class="star"></span>
+    <span class="star"></span>
+    <span class="star"></span>
+    <span class="star"></span>
+    <span class="star"></span>
+  </div>
+
+  <div class="star-trail"></div>
+
+  <div class="museum-content">
+
+    <div class="eyebrow">A WORLD OF DISCOVERY</div>
+
+    <h1 class="museum-title">MUSEUM</h1>
+
+    <p class="museum-description">
+      作品との出会いから、まだ知らない才能を見つける。
+    </p>
+
+    <div class="artwork-frame" id="artworkFrame">
+      <div class="artwork art-1" id="mainArtwork">
+        <div class="artwork-mark" id="artworkMark">
+          ARTWORK No. 01
+        </div>
+      </div>
+    </div>
+
+    <div class="art-info">
+
+      <h2 class="art-title" id="artTitle">
+        THE FIRST LIGHT
+      </h2>
+
+      <p class="art-intention" id="artIntention">
+        光が生まれる、その瞬間を表現しました。
+      </p>
+
+      <div class="art-creator" id="artCreator">
+        BY CREATOR 01
+      </div>
+
+    </div>
+
+    <div class="museum-controls">
+
+      <button class="arrow" id="prevButton" aria-label="Previous artwork">
+        ‹
+      </button>
+
+      <div class="progress" id="progress"></div>
+
+      <button class="arrow" id="nextButton" aria-label="Next artwork">
+        ›
+      </button>
+
+    </div>
+
+    <div class="tap-hint">
+      TAP ARTWORK TO ENTER EXHIBITION
+    </div>
+
+  </div>
+
+</main>
+
+
+<!-- =========================
+     EXHIBITION MODE
+========================= -->
+
+<section class="exhibition" id="exhibition">
+
+  <button class="back-button" id="backButton">
+    ← BACK TO MUSEUM
+  </button>
+
+  <div class="exhibition-head">
+
+    <div class="eyebrow">PERSONAL EXHIBITION</div>
+
+    <h1 id="exhibitionName">CREATOR NAME</h1>
+
+    <div class="exhibition-category" id="exhibitionCategory">
+      ARTIST / CREATOR
+    </div>
+
+    <p class="exhibition-story" id="exhibitionStory">
+      作品を通して、その人だけの世界に触れる。
+    </p>
+
+  </div>
+
+  <div class="work-grid" id="workGrid"></div>
+
+</section>
+
+
+<script>
+/* =========================
+   SAMPLE ARTWORK DATA
+
+   後から実際の作品データに接続
+========================= */
+
+const artworks = [
+
+  {
+    title: "THE FIRST LIGHT",
+    intention: "光が生まれる、その瞬間を表現しました。",
+    creator: "CREATOR 01",
+    category: "VISUAL ARTIST",
+    story: "色と光の重なりから、日常の中にある小さな変化を表現しています。",
+    visual: "art-1",
+    mark: "ARTWORK No. 01",
+    size: "tall",
+    works: [
+      { title: "THE FIRST LIGHT", visual: "art-1", size: "tall" },
+      { title: "SILENT MOMENT", visual: "art-3", size: "short" },
+      { title: "AFTER THE RAIN", visual: "art-5", size: "medium" }
+    ]
+  },
+
+  {
+    title: "A QUIET LANDSCAPE",
+    intention: "静かな風景の中に、心の動きを見つけました。",
+    creator: "CREATOR 02",
+    category: "ARTIST",
+    story: "自然の色や形を通して、見る人それぞれの記憶に触れる作品を制作しています。",
+    visual: "art-2",
+    mark: "ARTWORK No. 02",
+    size: "medium",
+    works: [
+      { title: "A QUIET LANDSCAPE", visual: "art-2", size: "medium" },
+      { title: "MEMORY OF GREEN", visual: "art-4", size: "tall" },
+      { title: "BEYOND THE HORIZON", visual: "art-6", size: "short" }
+    ]
+  },
+
+  {
+    title: "LINES OF MEMORY",
+    intention: "記憶に残る風景を、線と色で描きました。",
+    creator: "CREATOR 03",
+    category: "DESIGNER",
+    story: "日々の景色や感情を、独自の視点でデザインへと落とし込んでいます。",
+    visual: "art-3",
+    mark: "ARTWORK No. 03",
+    size: "tall",
+    works: [
+      { title: "LINES OF MEMORY", visual: "art-3", size: "tall" },
+      { title: "FORM AND LIGHT", visual: "art-5", size: "short" },
+      { title: "A NEW SHAPE", visual: "art-1", size: "medium" }
+    ]
+  },
+
+  {
+    title: "THE SHAPE OF NATURE",
+    intention: "自然が持つ、静かな美しさを切り取りました。",
+    creator: "CREATOR 04",
+    category: "PHOTOGRAPHER",
+    story: "身近な自然の中にある美しさや、何気ない瞬間を作品にしています。",
+    visual: "art-4",
+    mark: "ARTWORK No. 04",
+    size: "medium",
+    works: [
+      { title: "THE SHAPE OF NATURE", visual: "art-4", size: "medium" },
+      { title: "GOLDEN HOUR", visual: "art-6", size: "tall" },
+      { title: "STILLNESS", visual: "art-2", size: "short" }
+    ]
+  },
+
+  {
+    title: "BETWEEN TWO WORLDS",
+    intention: "異なるものが重なり、新しい表情が生まれる。",
+    creator: "CREATOR 05",
+    category: "ARTIST",
+    story: "異なる素材や色の組み合わせから、新しい表現を探求しています。",
+    visual: "art-5",
+    mark: "ARTWORK No. 05",
+    size: "tall",
+    works: [
+      { title: "BETWEEN TWO WORLDS", visual: "art-5", size: "tall" },
+      { title: "ANOTHER SIDE", visual: "art-2", size: "short" },
+      { title: "FRAGMENTS", visual: "art-4", size: "medium" }
+    ]
+  },
+
+  {
+    title: "A MOMENT OF LIGHT",
+    intention: "一瞬の光がつくる、特別な時間。",
+    creator: "CREATOR 06",
+    category: "CREATIVE ARTIST",
+    story: "日常の中にある一瞬の輝きを、自分らしい表現で残しています。",
+    visual: "art-6",
+    mark: "ARTWORK No. 06",
+    size: "medium",
+    works: [
+      { title: "A MOMENT OF LIGHT", visual: "art-6", size: "medium" },
+      { title: "THE OTHER DAY", visual: "art-1", size: "tall" },
+      { title: "LASTING IMPRESSION", visual: "art-3", size: "short" }
+    ]
+  }
+
+];
+
+
+/* =========================
+   MUSEUM DISPLAY
+========================= */
+
+let currentIndex = 0;
+
+const mainArtwork = document.getElementById("mainArtwork");
+const artTitle = document.getElementById("artTitle");
+const artIntention = document.getElementById("artIntention");
+const artCreator = document.getElementById("artCreator");
+const artworkMark = document.getElementById("artworkMark");
+const progress = document.getElementById("progress");
+
+function renderMuseum() {
+
+  const item = artworks[currentIndex];
+
+  mainArtwork.style.opacity = "0";
+
+  setTimeout(() => {
+
+    mainArtwork.className = "artwork " + item.visual;
+    artworkMark.textContent = item.mark;
+
+    artTitle.textContent = item.title;
+    artIntention.textContent = item.intention;
+    artCreator.textContent = "BY " + item.creator;
+
+    mainArtwork.style.opacity = "1";
+
+  }, 180);
+
+
+  progress.innerHTML = "";
+
+  artworks.forEach((item, index) => {
+
+    const dot = document.createElement("button");
+
+    dot.className =
+      "progress-dot" + (index === currentIndex ? " active" : "");
+
+    dot.setAttribute("aria-label", "Artwork " + (index + 1));
+
+    dot.addEventListener("click", () => {
+      currentIndex = index;
+      renderMuseum();
+    });
+
+    progress.appendChild(dot);
+
+  });
+
+}
+
+
+function nextArtwork() {
+  currentIndex = (currentIndex + 1) % artworks.length;
+  renderMuseum();
+}
+
+
+function prevArtwork() {
+  currentIndex =
+    (currentIndex - 1 + artworks.length) % artworks.length;
+
+  renderMuseum();
+}
+
+
+document.getElementById("nextButton").addEventListener(
+  "click", nextArtwork
+);
+
+document.getElementById("prevButton").addEventListener(
+  "click", prevArtwork
+);
+
+
+/* =========================
+   TOUCH / SWIPE
+========================= */
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+const artworkFrame = document.getElementById("artworkFrame");
+
+artworkFrame.addEventListener("touchstart", (event) => {
+  touchStartX = event.changedTouches[0].screenX;
+  touchStartY = event.changedTouches[0].screenY;
+}, { passive: true });
+
+
+artworkFrame.addEventListener("touchend", (event) => {
+
+  const endX = event.changedTouches[0].screenX;
+  const endY = event.changedTouches[0].screenY;
+
+  const diffX = endX - touchStartX;
+  const diffY = endY - touchStartY;
+
+  if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+
+    if (diffX < 0) {
+      nextArtwork();
+    } else {
+      prevArtwork();
+    }
+
+  }
+
+}, { passive: true });
+
+
+/* =========================
+   EXHIBITION MODE
+========================= */
+
+const museum = document.getElementById("museum");
+const exhibition = document.getElementById("exhibition");
+const headerLabel = document.getElementById("headerLabel");
+
+
+function openExhibition() {
+
+  const item = artworks[currentIndex];
+
+  document.getElementById("exhibitionName").textContent =
+    item.creator;
+
+  document.getElementById("exhibitionCategory").textContent =
+    item.category;
+
+  document.getElementById("exhibitionStory").textContent =
+    item.story;
+
+
+  const grid = document.getElementById("workGrid");
+  grid.innerHTML = "";
+
+  item.works.forEach((work) => {
+
+    const card = document.createElement("article");
+    card.className = "work-card";
+
+    const image = document.createElement("div");
+    image.className = "work-image " + work.size + " " + work.visual;
+
+    const mark = document.createElement("span");
+    mark.className = "artwork-mark";
+    mark.textContent = "ÉTRUVE";
+
+    image.appendChild(mark);
+
+    const title = document.createElement("h3");
+    title.textContent = work.title;
+
+    const category = document.createElement("p");
+    category.textContent = item.category;
+
+    card.appendChild(image);
+    card.appendChild(title);
+    card.appendChild(category);
+
+    grid.appendChild(card);
+
+  });
+
+
+  museum.style.display = "none";
+  exhibition.classList.add("show");
+
+  headerLabel.textContent = "EXHIBITION MODE";
+
+  window.scrollTo(0, 0);
+
+}
+
+
+document.getElementById("artworkFrame").addEventListener(
+  "click", openExhibition
+);
+
+
+document.getElementById("backButton").addEventListener("click", () => {
+
+  exhibition.classList.remove("show");
+  museum.style.display = "flex";
+
+  headerLabel.textContent = "MUSEUM MODE";
+
+  window.scrollTo(0, 0);
+
+});
+
+
+/* INITIALIZE */
+
+renderMuseum();
+
+</script>
+
+</body>
+</html>
+
