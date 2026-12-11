@@ -74,6 +74,7 @@ button {
   align-items: center;
   position: relative;
   overflow: hidden;
+
   background:
     radial-gradient(
       ellipse at 50% 48%,
@@ -113,8 +114,14 @@ button {
 .star:nth-child(8) { top: 55%; left: 22%; animation-delay: .8s; }
 
 @keyframes twinkle {
-  from { opacity: .15; transform: scale(.7); }
-  to { opacity: .9; transform: scale(1.5); }
+  from {
+    opacity: .15;
+    transform: scale(.7);
+  }
+  to {
+    opacity: .9;
+    transform: scale(1.5);
+  }
 }
 
 /* STAR TRAIL */
@@ -126,12 +133,14 @@ button {
   top: 28%;
   right: -260px;
   transform: rotate(-28deg);
+
   background: linear-gradient(
     90deg,
     transparent,
     rgba(225,198,147,.5),
     rgba(255,238,201,.9)
   );
+
   box-shadow: 0 0 10px rgba(225,198,147,.3);
   animation: trailMove 13s linear infinite;
   pointer-events: none;
@@ -142,8 +151,12 @@ button {
     right: -260px;
     opacity: 0;
   }
-  10% { opacity: .8; }
-  70% { opacity: .5; }
+  10% {
+    opacity: .8;
+  }
+  70% {
+    opacity: .5;
+  }
   100% {
     right: 120%;
     opacity: 0;
@@ -177,9 +190,12 @@ button {
   color: #b7ad9e;
   font-size: 12px;
   letter-spacing: 1px;
+  line-height: 1.9;
 }
 
-/* ARTWORK */
+/* =========================
+   ARTWORK DISPLAY STAGE
+========================= */
 
 .artwork-frame {
   width: min(100%, 660px);
@@ -187,22 +203,48 @@ button {
   min-height: 330px;
   margin: 38px auto 0;
   padding: 13px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   background: rgba(239,230,213,.08);
   border: 1px solid rgba(201,169,110,.35);
   box-shadow: 0 25px 70px rgba(0,0,0,.35);
+
   cursor: pointer;
 }
+
+/* IMAGE AREA */
 
 .artwork {
   width: 100%;
   height: 100%;
   position: relative;
-  overflow: hidden;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
+  overflow: hidden;
   transition: opacity .35s ease;
 }
+
+/* REAL IMAGE
+   元の縦横比を維持
+   トリミングしない
+*/
+
+.artwork img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* PLACEHOLDER ARTWORK */
 
 .artwork::after {
   content: "";
@@ -214,9 +256,8 @@ button {
     transparent 50%,
     rgba(0,0,0,.12)
   );
+  pointer-events: none;
 }
-
-/* TEMPORARY ARTWORK VISUALS */
 
 .art-1 {
   background:
@@ -267,7 +308,9 @@ button {
   text-shadow: 0 2px 15px rgba(0,0,0,.4);
 }
 
-/* ARTWORK INFO */
+/* =========================
+   ARTWORK INFO
+========================= */
 
 .art-info {
   margin-top: 27px;
@@ -295,7 +338,9 @@ button {
   letter-spacing: 3px;
 }
 
-/* CONTROLS */
+/* =========================
+   MUSEUM CONTROLS
+========================= */
 
 .museum-controls {
   width: min(100%, 660px);
@@ -415,7 +460,9 @@ button {
   line-height: 2.2;
 }
 
-/* MASONRY GRID */
+/* =========================
+   MASONRY GRID
+========================= */
 
 .work-grid {
   max-width: 1100px;
@@ -434,13 +481,23 @@ button {
 
 .work-image {
   width: 100%;
-  min-height: 230px;
   position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
 }
+
+/* 実画像は幅100%、高さ自動で比率維持 */
+
+.work-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* 仮画像用サイズ */
 
 .work-image.tall {
   height: 360px;
@@ -504,6 +561,7 @@ button {
   .artwork-frame {
     height: 47vh;
     min-height: 300px;
+    max-height: 520px;
     margin-top: 30px;
     padding: 9px;
   }
@@ -554,9 +612,20 @@ button {
 
 <body>
 
+<!-- =========================
+     HEADER
+========================= -->
+
 <header class="header">
-  <a class="logo" href="./index.html">ÉTRUVE</a>
-  <div class="header-label" id="headerLabel">MUSEUM MODE</div>
+
+  <a class="logo" href="./index.html">
+    ÉTRUVE
+  </a>
+
+  <div class="header-label" id="headerLabel">
+    MUSEUM MODE
+  </div>
+
 </header>
 
 
@@ -581,21 +650,35 @@ button {
 
   <div class="museum-content">
 
-    <div class="eyebrow">A WORLD OF DISCOVERY</div>
+    <div class="eyebrow">
+      A WORLD OF DISCOVERY
+    </div>
 
-    <h1 class="museum-title">MUSEUM</h1>
+    <h1 class="museum-title">
+      MUSEUM
+    </h1>
 
     <p class="museum-description">
       作品との出会いから、まだ知らない才能を見つける。
     </p>
 
+
+    <!-- ARTWORK -->
+
     <div class="artwork-frame" id="artworkFrame">
+
       <div class="artwork art-1" id="mainArtwork">
+
         <div class="artwork-mark" id="artworkMark">
           ARTWORK No. 01
         </div>
+
       </div>
+
     </div>
+
+
+    <!-- ARTWORK INFORMATION -->
 
     <div class="art-info">
 
@@ -612,6 +695,9 @@ button {
       </div>
 
     </div>
+
+
+    <!-- CONTROLS -->
 
     <div class="museum-controls">
 
@@ -648,9 +734,13 @@ button {
 
   <div class="exhibition-head">
 
-    <div class="eyebrow">PERSONAL EXHIBITION</div>
+    <div class="eyebrow">
+      PERSONAL EXHIBITION
+    </div>
 
-    <h1 id="exhibitionName">CREATOR NAME</h1>
+    <h1 id="exhibitionName">
+      CREATOR NAME
+    </h1>
 
     <div class="exhibition-category" id="exhibitionCategory">
       ARTIST / CREATOR
@@ -668,10 +758,14 @@ button {
 
 
 <script>
-/* =========================
-   SAMPLE ARTWORK DATA
 
-   後から実際の作品データに接続
+/* =========================
+   ARTWORK DATA
+
+   image に画像URLを設定すると
+   実際の作品画像を表示する。
+
+   image が空欄の場合は仮画像を表示。
 ========================= */
 
 const artworks = [
@@ -682,13 +776,28 @@ const artworks = [
     creator: "CREATOR 01",
     category: "VISUAL ARTIST",
     story: "色と光の重なりから、日常の中にある小さな変化を表現しています。",
+    image: "",
     visual: "art-1",
     mark: "ARTWORK No. 01",
-    size: "tall",
     works: [
-      { title: "THE FIRST LIGHT", visual: "art-1", size: "tall" },
-      { title: "SILENT MOMENT", visual: "art-3", size: "short" },
-      { title: "AFTER THE RAIN", visual: "art-5", size: "medium" }
+      {
+        title: "THE FIRST LIGHT",
+        image: "",
+        visual: "art-1",
+        size: "tall"
+      },
+      {
+        title: "SILENT MOMENT",
+        image: "",
+        visual: "art-3",
+        size: "short"
+      },
+      {
+        title: "AFTER THE RAIN",
+        image: "",
+        visual: "art-5",
+        size: "medium"
+      }
     ]
   },
 
@@ -698,13 +807,28 @@ const artworks = [
     creator: "CREATOR 02",
     category: "ARTIST",
     story: "自然の色や形を通して、見る人それぞれの記憶に触れる作品を制作しています。",
+    image: "",
     visual: "art-2",
     mark: "ARTWORK No. 02",
-    size: "medium",
     works: [
-      { title: "A QUIET LANDSCAPE", visual: "art-2", size: "medium" },
-      { title: "MEMORY OF GREEN", visual: "art-4", size: "tall" },
-      { title: "BEYOND THE HORIZON", visual: "art-6", size: "short" }
+      {
+        title: "A QUIET LANDSCAPE",
+        image: "",
+        visual: "art-2",
+        size: "medium"
+      },
+      {
+        title: "MEMORY OF GREEN",
+        image: "",
+        visual: "art-4",
+        size: "tall"
+      },
+      {
+        title: "BEYOND THE HORIZON",
+        image: "",
+        visual: "art-6",
+        size: "short"
+      }
     ]
   },
 
@@ -714,13 +838,28 @@ const artworks = [
     creator: "CREATOR 03",
     category: "DESIGNER",
     story: "日々の景色や感情を、独自の視点でデザインへと落とし込んでいます。",
+    image: "",
     visual: "art-3",
     mark: "ARTWORK No. 03",
-    size: "tall",
     works: [
-      { title: "LINES OF MEMORY", visual: "art-3", size: "tall" },
-      { title: "FORM AND LIGHT", visual: "art-5", size: "short" },
-      { title: "A NEW SHAPE", visual: "art-1", size: "medium" }
+      {
+        title: "LINES OF MEMORY",
+        image: "",
+        visual: "art-3",
+        size: "tall"
+      },
+      {
+        title: "FORM AND LIGHT",
+        image: "",
+        visual: "art-5",
+        size: "short"
+      },
+      {
+        title: "A NEW SHAPE",
+        image: "",
+        visual: "art-1",
+        size: "medium"
+      }
     ]
   },
 
@@ -730,13 +869,28 @@ const artworks = [
     creator: "CREATOR 04",
     category: "PHOTOGRAPHER",
     story: "身近な自然の中にある美しさや、何気ない瞬間を作品にしています。",
+    image: "",
     visual: "art-4",
     mark: "ARTWORK No. 04",
-    size: "medium",
     works: [
-      { title: "THE SHAPE OF NATURE", visual: "art-4", size: "medium" },
-      { title: "GOLDEN HOUR", visual: "art-6", size: "tall" },
-      { title: "STILLNESS", visual: "art-2", size: "short" }
+      {
+        title: "THE SHAPE OF NATURE",
+        image: "",
+        visual: "art-4",
+        size: "medium"
+      },
+      {
+        title: "GOLDEN HOUR",
+        image: "",
+        visual: "art-6",
+        size: "tall"
+      },
+      {
+        title: "STILLNESS",
+        image: "",
+        visual: "art-2",
+        size: "short"
+      }
     ]
   },
 
@@ -746,13 +900,28 @@ const artworks = [
     creator: "CREATOR 05",
     category: "ARTIST",
     story: "異なる素材や色の組み合わせから、新しい表現を探求しています。",
+    image: "",
     visual: "art-5",
     mark: "ARTWORK No. 05",
-    size: "tall",
     works: [
-      { title: "BETWEEN TWO WORLDS", visual: "art-5", size: "tall" },
-      { title: "ANOTHER SIDE", visual: "art-2", size: "short" },
-      { title: "FRAGMENTS", visual: "art-4", size: "medium" }
+      {
+        title: "BETWEEN TWO WORLDS",
+        image: "",
+        visual: "art-5",
+        size: "tall"
+      },
+      {
+        title: "ANOTHER SIDE",
+        image: "",
+        visual: "art-2",
+        size: "short"
+      },
+      {
+        title: "FRAGMENTS",
+        image: "",
+        visual: "art-4",
+        size: "medium"
+      }
     ]
   },
 
@@ -762,13 +931,28 @@ const artworks = [
     creator: "CREATOR 06",
     category: "CREATIVE ARTIST",
     story: "日常の中にある一瞬の輝きを、自分らしい表現で残しています。",
+    image: "",
     visual: "art-6",
     mark: "ARTWORK No. 06",
-    size: "medium",
     works: [
-      { title: "A MOMENT OF LIGHT", visual: "art-6", size: "medium" },
-      { title: "THE OTHER DAY", visual: "art-1", size: "tall" },
-      { title: "LASTING IMPRESSION", visual: "art-3", size: "short" }
+      {
+        title: "A MOMENT OF LIGHT",
+        image: "",
+        visual: "art-6",
+        size: "medium"
+      },
+      {
+        title: "THE OTHER DAY",
+        image: "",
+        visual: "art-1",
+        size: "tall"
+      },
+      {
+        title: "LASTING IMPRESSION",
+        image: "",
+        visual: "art-3",
+        size: "short"
+      }
     ]
   }
 
@@ -788,6 +972,7 @@ const artCreator = document.getElementById("artCreator");
 const artworkMark = document.getElementById("artworkMark");
 const progress = document.getElementById("progress");
 
+
 function renderMuseum() {
 
   const item = artworks[currentIndex];
@@ -796,8 +981,42 @@ function renderMuseum() {
 
   setTimeout(() => {
 
-    mainArtwork.className = "artwork " + item.visual;
-    artworkMark.textContent = item.mark;
+    mainArtwork.className = "artwork";
+
+    mainArtwork.replaceChildren();
+
+    if (item.image) {
+
+      const image = document.createElement("img");
+
+      image.src = item.image;
+      image.alt = item.title;
+      image.loading = "eager";
+
+      image.onerror = () => {
+        mainArtwork.className = "artwork " + item.visual;
+        mainArtwork.replaceChildren();
+
+        const mark = document.createElement("div");
+        mark.className = "artwork-mark";
+        mark.textContent = item.mark;
+
+        mainArtwork.appendChild(mark);
+      };
+
+      mainArtwork.appendChild(image);
+
+    } else {
+
+      mainArtwork.classList.add(item.visual);
+
+      const mark = document.createElement("div");
+      mark.className = "artwork-mark";
+      mark.textContent = item.mark;
+
+      mainArtwork.appendChild(mark);
+
+    }
 
     artTitle.textContent = item.title;
     artIntention.textContent = item.intention;
@@ -815,9 +1034,13 @@ function renderMuseum() {
     const dot = document.createElement("button");
 
     dot.className =
-      "progress-dot" + (index === currentIndex ? " active" : "");
+      "progress-dot" +
+      (index === currentIndex ? " active" : "");
 
-    dot.setAttribute("aria-label", "Artwork " + (index + 1));
+    dot.setAttribute(
+      "aria-label",
+      "Artwork " + (index + 1)
+    );
 
     dot.addEventListener("click", () => {
       currentIndex = index;
@@ -846,11 +1069,13 @@ function prevArtwork() {
 
 
 document.getElementById("nextButton").addEventListener(
-  "click", nextArtwork
+  "click",
+  nextArtwork
 );
 
 document.getElementById("prevButton").addEventListener(
-  "click", prevArtwork
+  "click",
+  prevArtwork
 );
 
 
@@ -861,11 +1086,14 @@ document.getElementById("prevButton").addEventListener(
 let touchStartX = 0;
 let touchStartY = 0;
 
-const artworkFrame = document.getElementById("artworkFrame");
+const artworkFrame =
+  document.getElementById("artworkFrame");
 
 artworkFrame.addEventListener("touchstart", (event) => {
+
   touchStartX = event.changedTouches[0].screenX;
   touchStartY = event.changedTouches[0].screenY;
+
 }, { passive: true });
 
 
@@ -877,7 +1105,10 @@ artworkFrame.addEventListener("touchend", (event) => {
   const diffX = endX - touchStartX;
   const diffY = endY - touchStartY;
 
-  if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+  if (
+    Math.abs(diffX) > 45 &&
+    Math.abs(diffX) > Math.abs(diffY)
+  ) {
 
     if (diffX < 0) {
       nextArtwork();
@@ -914,21 +1145,56 @@ function openExhibition() {
 
 
   const grid = document.getElementById("workGrid");
+
   grid.innerHTML = "";
+
 
   item.works.forEach((work) => {
 
     const card = document.createElement("article");
     card.className = "work-card";
 
-    const image = document.createElement("div");
-    image.className = "work-image " + work.size + " " + work.visual;
 
-    const mark = document.createElement("span");
-    mark.className = "artwork-mark";
-    mark.textContent = "ÉTRUVE";
+    const imageArea = document.createElement("div");
+    imageArea.className = "work-image";
 
-    image.appendChild(mark);
+
+    if (work.image) {
+
+      const image = document.createElement("img");
+
+      image.src = work.image;
+      image.alt = work.title;
+      image.loading = "lazy";
+
+      image.onerror = () => {
+        imageArea.classList.add(work.visual);
+        image.remove();
+
+        const mark = document.createElement("span");
+        mark.className = "artwork-mark";
+        mark.textContent = "ÉTRUVE";
+
+        imageArea.appendChild(mark);
+      };
+
+      imageArea.appendChild(image);
+
+    } else {
+
+      imageArea.classList.add(
+        work.visual,
+        work.size
+      );
+
+      const mark = document.createElement("span");
+      mark.className = "artwork-mark";
+      mark.textContent = "ÉTRUVE";
+
+      imageArea.appendChild(mark);
+
+    }
+
 
     const title = document.createElement("h3");
     title.textContent = work.title;
@@ -936,7 +1202,8 @@ function openExhibition() {
     const category = document.createElement("p");
     category.textContent = item.category;
 
-    card.appendChild(image);
+
+    card.appendChild(imageArea);
     card.appendChild(title);
     card.appendChild(category);
 
@@ -955,24 +1222,31 @@ function openExhibition() {
 }
 
 
-document.getElementById("artworkFrame").addEventListener(
-  "click", openExhibition
+artworkFrame.addEventListener("click", openExhibition);
+
+
+/* =========================
+   BACK TO MUSEUM
+========================= */
+
+document.getElementById("backButton").addEventListener(
+  "click",
+  () => {
+
+    exhibition.classList.remove("show");
+    museum.style.display = "flex";
+
+    headerLabel.textContent = "MUSEUM MODE";
+
+    window.scrollTo(0, 0);
+
+  }
 );
 
 
-document.getElementById("backButton").addEventListener("click", () => {
-
-  exhibition.classList.remove("show");
-  museum.style.display = "flex";
-
-  headerLabel.textContent = "MUSEUM MODE";
-
-  window.scrollTo(0, 0);
-
-});
-
-
-/* INITIALIZE */
+/* =========================
+   INITIALIZE
+========================= */
 
 renderMuseum();
 
@@ -980,4 +1254,3 @@ renderMuseum();
 
 </body>
 </html>
-
