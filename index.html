@@ -12,7 +12,6 @@
   --ivory: #f5f1e8;
   --charcoal: #211f1b;
   --gold: #c9a96e;
-  --muted: #aaa397;
 }
 
 * {
@@ -111,7 +110,8 @@ body {
       rgba(20,17,13,.10),
       transparent 40%,
       rgba(20,17,13,.20)
-    ),url("./images:museum-entrance.PNG");
+    ),
+    url("./images/museum-entrance.PNG");
 
   background-position: center, center 48%;
   background-size: cover, cover;
@@ -134,7 +134,7 @@ body {
   transform: scale(1);
 }
 
-/* DARK CINEMATIC OVERLAY */
+/* CINEMATIC OVERLAY */
 
 .gallery::after {
   content: "";
@@ -153,60 +153,80 @@ body {
 }
 
 /* =========================
-   STARS
+   SHOOTING STAR
 ========================= */
 
-.star {
+.shooting-star {
   position: absolute;
-  z-index: 5;
+  z-index: 3;
 
-  color: #e8d09b;
-  text-shadow: 0 0 15px #e8d09b;
+  top: 17%;
+  right: 8%;
 
-  animation: twinkle 3s ease-in-out infinite alternate;
+  width: 130px;
+  height: 2px;
+
+  pointer-events: none;
   opacity: 0;
+
+  transform: rotate(-35deg);
+
+  animation:
+    shootingStar 7s ease-in-out 2s infinite;
 }
 
-.intro.ready .star {
-  animation: starAppear 2s ease forwards,
-             twinkle 3s ease-in-out 2s infinite alternate;
+.shooting-star::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(233,207,155,.15),
+    rgba(255,240,205,.95)
+  );
+
+  box-shadow:
+    0 0 8px rgba(255,225,170,.7);
 }
 
-.star:nth-child(1) {
-  top: 12%;
-  left: 50%;
-  font-size: 27px;
+.shooting-star::after {
+  content: "";
+  position: absolute;
+
+  right: -3px;
+  top: -3px;
+
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+  background: #fff2ce;
+
+  box-shadow:
+    0 0 8px #fff0c5,
+    0 0 18px #e8c78c;
 }
 
-.star:nth-child(2) {
-  top: 23%;
-  right: 18%;
-  font-size: 12px;
-  animation-delay: 1s;
-}
-
-.star:nth-child(3) {
-  top: 36%;
-  left: 16%;
-  font-size: 11px;
-  animation-delay: 2s;
-}
-
-@keyframes starAppear {
-  from {
+@keyframes shootingStar {
+  0%, 15% {
     opacity: 0;
+    transform: translate(0,0) rotate(-35deg);
   }
-  to {
-    opacity: .9;
-  }
-}
 
-@keyframes twinkle {
-  from {
-    opacity: .35;
-  }
-  to {
+  18% {
     opacity: 1;
+  }
+
+  32% {
+    opacity: .85;
+    transform: translate(-260px,150px) rotate(-35deg);
+  }
+
+  36%, 100% {
+    opacity: 0;
+    transform: translate(-300px,175px) rotate(-35deg);
   }
 }
 
@@ -541,9 +561,7 @@ body {
 
   <div class="gallery">
 
-    <span class="star">✦</span>
-    <span class="star">✧</span>
-    <span class="star">✦</span>
+    <span class="shooting-star"></span>
 
     <div class="gallery-label">
       THE ART OF DISCOVERY
