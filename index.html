@@ -12,6 +12,9 @@
   --ivory: #f5f1e8;
   --charcoal: #211f1b;
   --gold: #c9a96e;
+  --greige: #d8d0c3;
+  --text: #29251f;
+  --muted: #81796e;
 }
 
 * {
@@ -31,7 +34,7 @@ body {
 }
 
 /* =========================
-   HOME / GRAND ENTRANCE
+   GRAND ENTRANCE
 ========================= */
 
 .intro {
@@ -55,66 +58,44 @@ body {
     );
 }
 
-/* =========================
-   BACKGROUND SHOOTING STAR
-   美術館写真より後ろを通過
-========================= */
-
-
-/* =========================
-   BACKGROUND SHOOTING STAR
-========================= */
+/* SHOOTING STAR */
 
 .shooting-star {
   position: absolute;
   z-index: 0;
-
-  /* スタート位置を右上へ */
   top: 4%;
   right: -15%;
-
   width: 150px;
   height: 2px;
-
   pointer-events: none;
   opacity: 0;
-
   transform: rotate(-35deg);
   transform-origin: center;
-
   animation: shootingStar 9s ease-in-out 2s infinite;
 }
 
-/* 光の尾：右上へ向かって薄くなる */
 .shooting-star::before {
   content: "";
   position: absolute;
   inset: 0;
-
   background: linear-gradient(
     90deg,
     rgba(255,240,205,.95),
     rgba(233,207,155,.35),
     transparent
   );
-
   box-shadow: 0 0 9px rgba(255,225,170,.5);
 }
 
-/* 先端：左下側 */
 .shooting-star::after {
   content: "";
   position: absolute;
-
   left: -3px;
   top: -3px;
-
   width: 7px;
   height: 7px;
-
   border-radius: 50%;
   background: #fff2ce;
-
   box-shadow:
     0 0 8px #fff0c5,
     0 0 18px #e8c78c;
@@ -125,32 +106,25 @@ body {
     opacity: 0;
     transform: translate(0, 0) rotate(-35deg);
   }
-
   15% {
     opacity: .95;
   }
-
   35% {
     opacity: .85;
     transform: translate(-85vw, 65vh) rotate(-35deg);
   }
-
   40%, 100% {
     opacity: 0;
     transform: translate(-95vw, 73vh) rotate(-35deg);
   }
 }
 
-/* CONTENT ABOVE BACKGROUND STAR */
-
 .intro > *:not(.shooting-star) {
   position: relative;
   z-index: 1;
 }
 
-/* =========================
-   LOGO
-========================= */
+/* LOGO */
 
 .logo {
   font-family: Georgia, serif;
@@ -158,7 +132,6 @@ body {
   letter-spacing: 7px;
   font-weight: 400;
   color: var(--ivory);
-
   opacity: 0;
   animation: logoAppear 1.8s ease forwards;
 }
@@ -169,7 +142,6 @@ body {
   font-family: Georgia, serif;
   font-size: 11px;
   letter-spacing: 4px;
-
   opacity: 0;
   animation: logoAppear 1.8s ease .5s forwards;
 }
@@ -185,20 +157,16 @@ body {
   }
 }
 
-/* =========================
-   MUSEUM PHOTOGRAPH
-========================= */
+/* MUSEUM PHOTOGRAPH */
 
 .gallery {
   width: min(100%, 660px);
   height: min(62vh, 700px);
   min-height: 380px;
   margin-top: 35px;
-
   position: relative;
   z-index: 2;
   overflow: hidden;
-
   background-color: #30271e;
 
   background-image:
@@ -220,7 +188,6 @@ body {
 
   opacity: 0;
   transform: scale(1.025);
-
   transition:
     opacity 2.5s ease,
     transform 3s ease;
@@ -231,13 +198,10 @@ body {
   transform: scale(1);
 }
 
-/* CINEMATIC OVERLAY */
-
 .gallery::after {
   content: "";
   position: absolute;
   inset: 0;
-
   background: linear-gradient(
     180deg,
     rgba(20,17,13,.20),
@@ -245,53 +209,41 @@ body {
     transparent 70%,
     rgba(20,17,13,.35)
   );
-
   pointer-events: none;
 }
-
-/* GALLERY LABEL */
 
 .gallery-label {
   position: absolute;
   z-index: 2;
-
   bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
-
   color: #f2e4c8;
   font-family: Georgia, serif;
   font-size: 10px;
   letter-spacing: 4px;
   white-space: nowrap;
-
   text-shadow: 0 2px 8px #000;
 }
 
-/* =========================
-   BRAND MESSAGE
-========================= */
+/* BRAND MESSAGE */
 
 .catch {
   margin-top: 36px;
-
   font-family: serif;
   font-size: clamp(25px, 4vw, 43px);
   font-weight: 400;
   letter-spacing: 4px;
-
   opacity: 0;
   transition: opacity 1.5s ease;
 }
 
 .subcatch {
   margin-top: 15px;
-
   font-family: Georgia, serif;
   color: #c2b7a5;
   font-size: 11px;
   letter-spacing: 2px;
-
   opacity: 0;
   transition: opacity 1.5s ease;
 }
@@ -301,29 +253,22 @@ body {
   opacity: 1;
 }
 
-/* =========================
-   ENTER BUTTON
-========================= */
+/* ENTER BUTTON */
 
 .enter-button {
   margin-top: 30px;
   padding: 17px 34px;
   min-width: 250px;
-
   border: 1px solid var(--gold);
   background: transparent;
   color: var(--ivory);
-
   font-family: Georgia, serif;
   font-size: 11px;
   letter-spacing: 3px;
-
   cursor: pointer;
-
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
-
   transition:
     opacity 1.2s ease,
     transform 1.2s ease,
@@ -351,15 +296,11 @@ body {
   color: #211f1b;
 }
 
-/* FOOTER */
-
 .entrance-footer {
   margin-top: 32px;
-
   color: #938878;
   font-size: 9px;
   letter-spacing: 3px;
-
   opacity: 0;
   transition: opacity 1.5s ease;
 }
@@ -369,18 +310,14 @@ body {
 }
 
 /* =========================
-   DAILY PÉPITE
+   GALLERY HOME
 ========================= */
 
 .daily {
   display: none;
   min-height: 100vh;
-
-  padding: 90px 7%;
-
-  background: #f5f1e8;
-  color: #24221e;
-  text-align: center;
+  background: var(--ivory);
+  color: var(--text);
 }
 
 .daily.show {
@@ -399,110 +336,381 @@ body {
   }
 }
 
+/* HOME HEADER */
+
+.home-header {
+  height: 82px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(80,65,45,.13);
+}
+
+.home-logo {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  letter-spacing: 4px;
+  color: var(--text);
+}
+
+.home-header-note {
+  font-family: Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #9e7d4b;
+}
+
+/* HOME INTRO */
+
+.home-welcome {
+  padding: 68px 7% 48px;
+  text-align: center;
+}
+
+.home-eyebrow {
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #9e7d4b;
+}
+
+.home-welcome h1 {
+  margin-top: 20px;
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 400;
+  letter-spacing: 3px;
+  color: var(--text);
+}
+
+.home-welcome p {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 1px;
+  line-height: 2;
+}
+
+/* =========================
+   TODAY'S PÉPITE
+========================= */
+
+.daily-feature {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 7%;
+}
+
+.daily-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
 .daily-label {
   color: #9e7d4b;
   letter-spacing: 5px;
+  font-family: Georgia, serif;
   font-size: 12px;
 }
 
-.daily h1 {
-  margin-top: 18px;
-
+.daily-heading h2 {
+  margin-top: 12px;
   font-family: Georgia, serif;
-  font-size: clamp(40px, 7vw, 65px);
+  font-size: clamp(34px, 5vw, 48px);
   font-weight: 400;
-  letter-spacing: 5px;
+  letter-spacing: 4px;
 }
 
 .daily-message {
-  margin-top: 18px;
-
-  color: #81796e;
+  margin-top: 12px;
+  color: var(--muted);
   letter-spacing: 2px;
-  font-size: 13px;
+  font-size: 12px;
+}
+
+/* FEATURE CARD */
+
+.creator-card {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  min-height: 390px;
+  background: #ebe5da;
 }
 
 .creator-photo {
-  width: 100%;
-  max-width: 850px;
-  height: 380px;
-  margin: 55px auto 0;
-
-  background:
-    linear-gradient(
-      135deg,
-      #554638,
-      #211c18 55%,
-      #9b7950
-    );
-
+  min-height: 390px;
+  position: relative;
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: center;
   overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 50% 35%,
+      #a99578 0%,
+      #665442 42%,
+      #29231d 100%
+    );
+}
+
+.creator-photo::before {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border: 1px solid rgba(240,220,180,.35);
+  border-radius: 50%;
+}
+
+.creator-photo::after {
+  content: "";
+  position: absolute;
+  width: 145px;
+  height: 145px;
+  border: 1px solid rgba(240,220,180,.25);
+  border-radius: 50%;
 }
 
 .photo-placeholder {
+  position: relative;
+  z-index: 1;
   color: #e9dfc9;
   letter-spacing: 4px;
+  font-family: Georgia, serif;
   font-size: 12px;
-  padding-bottom: 25px;
+  text-align: center;
+  line-height: 2;
 }
 
 .creator-info {
-  max-width: 850px;
-  margin: 35px auto 0;
-  text-align: left;
+  padding: 50px 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .creator-category {
   color: #9e7d4b;
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 3px;
 }
 
-.creator-info h2 {
-  margin-top: 15px;
-
+.creator-info h3 {
+  margin-top: 18px;
   font-family: Georgia, serif;
-  font-size: 32px;
+  font-size: clamp(25px, 3vw, 34px);
   font-weight: 400;
   letter-spacing: 2px;
 }
 
 .creator-info p {
-  margin-top: 18px;
-
+  margin-top: 22px;
   color: #777066;
-  line-height: 2;
-  font-size: 14px;
+  line-height: 2.1;
+  font-size: 13px;
 }
 
 .creator-link {
-  margin-top: 28px;
-  display: inline-block;
-
-  padding-bottom: 8px;
+  margin-top: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  width: fit-content;
+  padding-bottom: 9px;
   border-bottom: 1px solid #c9a96e;
-
   color: #725b38;
   letter-spacing: 2px;
-  font-size: 12px;
+  font-size: 11px;
+  font-family: Georgia, serif;
 }
 
-.daily-note {
-  margin-top: 65px;
+.creator-link span {
+  font-size: 16px;
+}
 
+.sample-note {
+  margin-top: 12px;
+  color: #a39a8e;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* =========================
+   EXPLORE THE GALLERY
+========================= */
+
+.explore-section {
+  max-width: 1100px;
+  margin: 100px auto 0;
+  padding: 0 7%;
+}
+
+.section-heading {
+  text-align: center;
+}
+
+.section-heading .eyebrow {
   color: #9e7d4b;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.section-heading h2 {
+  margin-top: 15px;
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 5vw, 42px);
+  font-weight: 400;
   letter-spacing: 3px;
+}
+
+.section-heading p {
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2;
+}
+
+/* EXPLORE GRID */
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-top: 42px;
+}
+
+.explore-card {
+  min-height: 230px;
+  padding: 35px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  background: #e7e0d5;
+  color: var(--text);
+  transition: transform .4s ease, background .4s ease;
+}
+
+.explore-card:hover {
+  transform: translateY(-5px);
+  background: #ded5c7;
+}
+
+.explore-card::before {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(158,125,75,.22);
+  border-radius: 50%;
+  right: -35px;
+  top: -45px;
+}
+
+.explore-card::after {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border: 1px solid rgba(158,125,75,.18);
+  border-radius: 50%;
+  right: -5px;
+  top: -15px;
+}
+
+.explore-number {
+  position: absolute;
+  top: 25px;
+  left: 35px;
+  color: #a28a68;
+  font-family: Georgia, serif;
   font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.explore-card h3 {
+  position: relative;
+  z-index: 1;
+  font-family: Georgia, serif;
+  font-size: clamp(21px, 3vw, 28px);
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.explore-card p {
+  position: relative;
+  z-index: 1;
+  margin-top: 10px;
+  color: #766d60;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.explore-card .coming {
+  position: relative;
+  z-index: 1;
+  margin-top: 20px;
+  color: #9e7d4b;
+  font-family: Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* =========================
+   BRAND MESSAGE
+========================= */
+
+.home-story {
+  margin-top: 110px;
+  padding: 85px 7%;
+  text-align: center;
+  background: #29251f;
+  color: var(--ivory);
+}
+
+.home-story .eyebrow {
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.home-story h2 {
+  margin-top: 24px;
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 400;
+  letter-spacing: 3px;
+}
+
+.home-story p {
+  max-width: 600px;
+  margin: 25px auto 0;
+  color: #c2b7a5;
+  font-size: 12px;
+  line-height: 2.3;
+  letter-spacing: 1px;
+}
+
+.home-footer {
+  padding: 35px 7%;
+  text-align: center;
+  color: #938878;
+  background: #211f1b;
+  font-family: Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 3px;
 }
 
 /* =========================
    MOBILE
 ========================= */
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
 
   .intro {
     padding: 35px 6% 30px;
@@ -519,7 +727,6 @@ body {
     min-height: 380px;
     max-height: 520px;
     margin-top: 30px;
-
     background-position: center, center center;
   }
 
@@ -543,12 +750,77 @@ body {
     margin-top: 25px;
   }
 
-  .creator-photo {
-    height: 260px;
+  .home-header {
+    height: 70px;
+    padding: 0 6%;
   }
 
-  .daily {
-    padding: 70px 7%;
+  .home-logo {
+    font-size: 21px;
+  }
+
+  .home-header-note {
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+
+  .home-welcome {
+    padding: 55px 6% 40px;
+  }
+
+  .home-welcome h1 {
+    font-size: 31px;
+    line-height: 1.5;
+  }
+
+  .home-welcome p {
+    font-size: 11px;
+  }
+
+  .daily-feature {
+    padding: 0 6%;
+  }
+
+  .creator-card {
+    grid-template-columns: 1fr;
+  }
+
+  .creator-photo {
+    min-height: 260px;
+  }
+
+  .creator-info {
+    padding: 35px 8%;
+  }
+
+  .creator-info h3 {
+    font-size: 28px;
+  }
+
+  .explore-section {
+    margin-top: 80px;
+    padding: 0 6%;
+  }
+
+  .explore-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  .explore-card {
+    min-height: 180px;
+    padding: 28px;
+  }
+
+  .explore-number {
+    left: 28px;
+    top: 20px;
+  }
+
+  .home-story {
+    margin-top: 80px;
+    padding: 70px 8%;
   }
 }
 
@@ -568,11 +840,12 @@ body {
 
 <body>
 
-<!-- HOME / GRAND ENTRANCE -->
+<!-- =========================
+     GRAND ENTRANCE
+========================= -->
 
 <section class="intro" id="intro">
 
-  <!-- 背景を流れる星 -->
   <span class="shooting-star"></span>
 
   <div class="logo">ÉTRUVE</div>
@@ -581,13 +854,10 @@ body {
     EVERY STAR HAS A STORY.
   </div>
 
-  <!-- 美術館の写真 -->
   <div class="gallery">
-
     <div class="gallery-label">
       THE ART OF DISCOVERY
     </div>
-
   </div>
 
   <div class="catch">
@@ -608,49 +878,226 @@ body {
 
 </section>
 
-<!-- TODAY'S PÉPITE -->
+
+<!-- =========================
+     GALLERY HOME
+========================= -->
 
 <section class="daily" id="daily">
 
-  <div class="daily-label">TODAY'S PÉPITE</div>
+  <!-- HEADER -->
 
-  <h1>PÉPITE</h1>
+  <header class="home-header">
 
-  <div class="daily-message">
-    今日、出会った才能。
-  </div>
+    <div class="home-logo">ÉTRUVE</div>
 
-  <div class="creator-photo">
-    <div class="photo-placeholder">
-      DISCOVER A NEW STAR
-    </div>
-  </div>
-
-  <div class="creator-info">
-
-    <div class="creator-category">
-      ARTIST / CREATOR
+    <div class="home-header-note">
+      THE GALLERY
     </div>
 
-    <h2>CREATOR NAME</h2>
+  </header>
+
+
+  <!-- WELCOME -->
+
+  <section class="home-welcome">
+
+    <div class="home-eyebrow">
+      WELCOME TO ÉTRUVE
+    </div>
+
+    <h1>
+      まだ見ぬ輝きと、出会う。
+    </h1>
 
     <p>
-      まだ知られていない才能。
-      そこには、ひとりのクリエイターが歩んできた
-      物語があります。
+      ここには、まだ知られていない才能と、<br>
+      それぞれの物語があります。
     </p>
 
-    <div class="creator-link">
-      DISCOVER CREATOR →
+  </section>
+
+
+  <!-- TODAY'S PÉPITE -->
+
+  <section class="daily-feature">
+
+    <div class="daily-heading">
+
+      <div class="daily-label">
+        TODAY'S PÉPITE
+      </div>
+
+      <h2>PÉPITE</h2>
+
+      <div class="daily-message">
+        今日、出会った才能。
+      </div>
+
     </div>
 
-  </div>
 
-  <div class="daily-note">
-    EVERY STAR HAS A STORY.
-  </div>
+    <div class="creator-card">
+
+      <div class="creator-photo" id="creatorPhoto">
+
+        <div class="photo-placeholder">
+          A NEW STAR<br>
+          IS WAITING TO BE DISCOVERED
+        </div>
+
+      </div>
+
+
+      <div class="creator-info">
+
+        <div class="creator-category" id="creatorCategory">
+          ARTIST / CREATOR
+        </div>
+
+        <h3 id="creatorName">
+          CREATOR NAME
+        </h3>
+
+        <p id="creatorDescription">
+          まだ知られていない才能。
+          そこには、ひとりのクリエイターが歩んできた
+          物語があります。
+        </p>
+
+        <div class="creator-link">
+          DISCOVER CREATOR <span>→</span>
+        </div>
+
+        <div class="sample-note">
+          ※現在は表示テスト用の仮データです
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- EXPLORE -->
+
+  <section class="explore-section">
+
+    <div class="section-heading">
+
+      <div class="eyebrow">
+        FIND YOUR CONSTELLATION
+      </div>
+
+      <h2>EXPLORE THE GALLERY</h2>
+
+      <p>
+        あなたの心に響く作品や、<br>
+        まだ出会っていないクリエイターを探してみよう。
+      </p>
+
+    </div>
+
+
+    <div class="explore-grid">
+
+      <div class="explore-card">
+
+        <div class="explore-number">01</div>
+
+        <h3>DISCOVER</h3>
+
+        <p>作品から、新しい才能と出会う。</p>
+
+        <div class="coming">
+          COMING SOON
+        </div>
+
+      </div>
+
+
+      <div class="explore-card">
+
+        <div class="explore-number">02</div>
+
+        <h3>EXHIBITION</h3>
+
+        <p>クリエイターの世界を訪れる。</p>
+
+        <div class="coming">
+          COMING SOON
+        </div>
+
+      </div>
+
+
+      <div class="explore-card">
+
+        <div class="explore-number">03</div>
+
+        <h3>CREATORS</h3>
+
+        <p>人から、新しい才能を探す。</p>
+
+        <div class="coming">
+          COMING SOON
+        </div>
+
+      </div>
+
+
+      <div class="explore-card">
+
+        <div class="explore-number">04</div>
+
+        <h3>SPECIAL COLLECTION</h3>
+
+        <p>テーマごとに広がる、特別な出会い。</p>
+
+        <div class="coming">
+          COMING SOON
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- BRAND STORY -->
+
+  <section class="home-story">
+
+    <div class="eyebrow">
+      THE CONSTELLATION
+    </div>
+
+    <h2>
+      Every discovery<br>
+      creates a connection.
+    </h2>
+
+    <p>
+      ひとつの才能が見つかる。<br>
+      その才能を誰かが応援する。<br>
+      そして、出会いが新しいつながりを生み出していく。<br><br>
+      ÉTRUVEは、クリエイターと人々が出会い、<br>
+      それぞれの輝きがつながっていく場所です。
+    </p>
+
+  </section>
+
+
+  <!-- FOOTER -->
+
+  <footer class="home-footer">
+    ÉTRUVE · EVERY STAR HAS A STORY.
+  </footer>
 
 </section>
+
 
 <script>
 window.addEventListener("load", () => {
@@ -659,17 +1106,89 @@ window.addEventListener("load", () => {
   const daily = document.getElementById("daily");
   const enterButton = document.getElementById("enterButton");
 
-  // オープニング演出
+
+  /* =========================
+     TODAY'S PÉPITE SAMPLE DATA
+
+     ※現在は仮データ
+     ※後からSupabaseに接続
+  ========================= */
+
+  const creators = [
+
+    {
+      name: "PÉPITE 001",
+      category: "ARTIST / VISUAL ART",
+      description:
+        "色や形、素材の組み合わせから新しい表現を生み出す。まだ知られていない、その人だけの世界がここにあります。"
+    },
+
+    {
+      name: "PÉPITE 002",
+      category: "CRAFT / HANDMADE",
+      description:
+        "ひとつひとつ丁寧に作られた作品。細部に込められたこだわりと、作り手の想いに触れてみてください。"
+    },
+
+    {
+      name: "PÉPITE 003",
+      category: "PHOTOGRAPHY",
+      description:
+        "日常の中にある一瞬を切り取る。何気ない景色が、誰かの視点を通して特別な作品へと変わります。"
+    },
+
+    {
+      name: "PÉPITE 004",
+      category: "DESIGN / CREATIVE",
+      description:
+        "自由な発想から生まれるデザイン。まだ見たことのない表現との出会いが、あなたを待っています。"
+    }
+
+  ];
+
+
+  /* =========================
+     RANDOM CREATOR
+
+     ページ読み込みごとに抽選
+     同じページ内では固定
+  ========================= */
+
+  const selectedIndex = Math.floor(
+    Math.random() * creators.length
+  );
+
+  const selectedCreator = creators[selectedIndex];
+
+
+  document.getElementById("creatorName").textContent =
+    selectedCreator.name;
+
+  document.getElementById("creatorCategory").textContent =
+    selectedCreator.category;
+
+  document.getElementById("creatorDescription").textContent =
+    selectedCreator.description;
+
+
+  /* =========================
+     OPENING ANIMATION
+  ========================= */
+
   setTimeout(() => {
     intro.classList.add("ready");
   }, 800);
 
-  // ボタンを表示
+
   setTimeout(() => {
     intro.classList.add("enter-ready");
   }, 3200);
 
-  // ボタンを押したときだけ次の画面へ
+
+  /* =========================
+     ENTER THE GALLERY
+  ========================= */
+
   enterButton.addEventListener("click", () => {
 
     intro.style.transition = "opacity 1s ease";
