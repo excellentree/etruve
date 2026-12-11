@@ -68,103 +68,88 @@ body {
 
 /* ARCHITECTURE */
 
+
+/* REAL MUSEUM ENTRANCE */
+
 .gallery {
   width: min(100%, 660px);
-  height: min(49vh, 510px);
-  min-height: 290px;
+  height: min(62vh, 700px);
+  min-height: 380px;
   margin-top: 35px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    #171613,
-    #4a4032 55%,
-    #171613
-  );
-  box-shadow: 0 25px 80px #0008;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(20, 17, 13, .12),
+      transparent 40%,
+      rgba(20, 17, 13, .18)
+    ),
+    url("images/museum-entrance.png")
+    center 48% / cover no-repeat;
+
+  box-shadow:
+    0 25px 70px rgba(0,0,0,.4),
+    inset 0 0 45px rgba(0,0,0,.15);
 }
 
-/* Main arch */
-
-.gallery::before {
+.gallery::after {
   content: "";
   position: absolute;
-  width: 72%;
-  height: 120%;
-  left: 14%;
-  bottom: -20%;
-  border: 18px solid #b7a58a;
-  border-bottom: none;
-  border-radius: 50% 50% 0 0;
-  background:
-    radial-gradient(
-      ellipse at 50% 40%,
-      #e4cda0 0%,
-      #aa9066 22%,
-      #514332 55%,
-      #211d18 100%
-    );
-  box-shadow:
-    inset 0 0 45px #211b13,
-    0 0 0 8px #625440,
-    0 0 0 12px #29241d;
-}
-
-/* Gallery interior */
-
-.gallery-interior {
-  position: absolute;
-  z-index: 1;
-  left: 28%;
-  right: 28%;
-  top: 24%;
-  bottom: 0;
-  background:
-    linear-gradient(
-      180deg,
-      #d8bd8b,
-      #897354 40%,
-      #30271d 100%
-    );
-  clip-path: polygon(
-    0 25%, 50% 0, 100% 25%, 100% 100%, 0 100%
-  );
-  opacity: .7;
-}
-
-.gallery-light {
-  position: absolute;
-  z-index: 2;
-  width: 28%;
-  height: 65%;
-  left: 36%;
-  top: 27%;
+  inset: 0;
   background: linear-gradient(
     180deg,
-    #f1dfb5,
-    #b79b6c 60%,
-    transparent
+    rgba(20,17,13,.25),
+    transparent 35%,
+    transparent 75%,
+    rgba(20,17,13,.35)
   );
-  filter: blur(22px);
-  opacity: .65;
+  pointer-events: none;
 }
 
-.gallery-floor {
+/* STAR EFFECT */
+
+.star {
   position: absolute;
-  z-index: 3;
-  left: 12%;
-  right: 12%;
-  bottom: 0;
-  height: 24%;
-  background:
-    linear-gradient(
-      180deg,
-      transparent,
-      #b49a70 30%,
-      #403528 100%
-    );
-  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
-  opacity: .7;
+  z-index: 5;
+  color: #e8d09b;
+  text-shadow: 0 0 15px #e8d09b;
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+
+.star:nth-child(1) {
+  top: 12%;
+  left: 50%;
+  font-size: 27px;
+}
+
+.star:nth-child(2) {
+  top: 23%;
+  right: 18%;
+  font-size: 12px;
+  animation-delay: 1s;
+}
+
+.star:nth-child(3) {
+  top: 36%;
+  left: 16%;
+  font-size: 11px;
+  animation-delay: 2s;
+}
+
+.gallery-label {
+  position: absolute;
+  z-index: 6;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #f2e4c8;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  white-space: nowrap;
+  text-shadow: 0 2px 8px #000;
 }
 
 /* Stars */
@@ -440,19 +425,18 @@ body {
     EVERY STAR HAS A STORY.
   </div>
 
-  <div class="gallery">
-    <div class="gallery-interior"></div>
-    <div class="gallery-light"></div>
-    <div class="gallery-floor"></div>
 
-    <span class="star">✦</span>
-    <span class="star">✧</span>
-    <span class="star">✦</span>
+<div class="gallery">
 
-    <div class="gallery-label">
-      THE ART OF DISCOVERY
-    </div>
+  <span class="star">✦</span>
+  <span class="star">✧</span>
+  <span class="star">✦</span>
+
+  <div class="gallery-label">
+    THE ART OF DISCOVERY
   </div>
+
+</div>
 
   <div class="catch">
     まだ見ぬ輝きと、出会う。
