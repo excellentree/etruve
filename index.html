@@ -43,6 +43,7 @@ body {
   justify-content: center;
   text-align: center;
   position: relative;
+  isolation: isolate;
   overflow: hidden;
 
   background:
@@ -54,7 +55,92 @@ body {
     );
 }
 
-/* LOGO */
+/* =========================
+   BACKGROUND SHOOTING STAR
+   美術館写真より後ろを通過
+========================= */
+
+.shooting-star {
+  position: absolute;
+  z-index: 0;
+  top: 12%;
+  right: -15%;
+
+  width: 150px;
+  height: 2px;
+
+  pointer-events: none;
+  opacity: 0;
+
+  transform: rotate(-35deg);
+  transform-origin: right center;
+
+  animation: shootingStar 9s ease-in-out 2s infinite;
+}
+
+.shooting-star::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(233,207,155,.15),
+    rgba(255,240,205,.95)
+  );
+
+  box-shadow: 0 0 9px rgba(255,225,170,.65);
+}
+
+.shooting-star::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -3px;
+
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: #fff2ce;
+
+  box-shadow:
+    0 0 8px #fff0c5,
+    0 0 18px #e8c78c;
+}
+
+@keyframes shootingStar {
+  0%, 12% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-35deg);
+  }
+
+  15% {
+    opacity: .95;
+  }
+
+  35% {
+    opacity: .85;
+    transform: translate(-85vw, 65vh) rotate(-35deg);
+  }
+
+  40%, 100% {
+    opacity: 0;
+    transform: translate(-95vw, 73vh) rotate(-35deg);
+  }
+}
+
+/* CONTENT ABOVE BACKGROUND STAR */
+
+.intro > *:not(.shooting-star) {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================
+   LOGO
+========================= */
 
 .logo {
   font-family: Georgia, serif;
@@ -100,6 +186,7 @@ body {
   margin-top: 35px;
 
   position: relative;
+  z-index: 2;
   overflow: hidden;
 
   background-color: #30271e;
@@ -110,7 +197,8 @@ body {
       rgba(20,17,13,.10),
       transparent 40%,
       rgba(20,17,13,.20)
-    ),url("./images:museum-entrance.PNG");
+    ),
+    url("./images:museum-entrance.PNG");
 
   background-position: center, center 48%;
   background-size: cover, cover;
@@ -151,89 +239,11 @@ body {
   pointer-events: none;
 }
 
-/* =========================
-   SHOOTING STAR
-========================= */
-
-.shooting-star {
-  position: absolute;
-  z-index: 3;
-
-  top: 17%;
-  right: 8%;
-
-  width: 130px;
-  height: 2px;
-
-  pointer-events: none;
-  opacity: 0;
-
-  transform: rotate(-35deg);
-
-  animation:
-    shootingStar 7s ease-in-out 2s infinite;
-}
-
-.shooting-star::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(233,207,155,.15),
-    rgba(255,240,205,.95)
-  );
-
-  box-shadow:
-    0 0 8px rgba(255,225,170,.7);
-}
-
-.shooting-star::after {
-  content: "";
-  position: absolute;
-
-  right: -3px;
-  top: -3px;
-
-  width: 7px;
-  height: 7px;
-
-  border-radius: 50%;
-  background: #fff2ce;
-
-  box-shadow:
-    0 0 8px #fff0c5,
-    0 0 18px #e8c78c;
-}
-
-@keyframes shootingStar {
-  0%, 15% {
-    opacity: 0;
-    transform: translate(0,0) rotate(-35deg);
-  }
-
-  18% {
-    opacity: 1;
-  }
-
-  32% {
-    opacity: .85;
-    transform: translate(-260px,150px) rotate(-35deg);
-  }
-
-  36%, 100% {
-    opacity: 0;
-    transform: translate(-300px,175px) rotate(-35deg);
-  }
-}
-
 /* GALLERY LABEL */
 
 .gallery-label {
   position: absolute;
-  z-index: 6;
+  z-index: 2;
 
   bottom: 18px;
   left: 50%;
@@ -552,15 +562,17 @@ body {
 
 <section class="intro" id="intro">
 
+  <!-- 背景を流れる星 -->
+  <span class="shooting-star"></span>
+
   <div class="logo">ÉTRUVE</div>
 
   <div class="english">
     EVERY STAR HAS A STORY.
   </div>
 
+  <!-- 美術館の写真 -->
   <div class="gallery">
-
-    <span class="shooting-star"></span>
 
     <div class="gallery-label">
       THE ART OF DISCOVERY
@@ -637,12 +649,12 @@ window.addEventListener("load", () => {
   const daily = document.getElementById("daily");
   const enterButton = document.getElementById("enterButton");
 
-  // 自動オープニング演出
+  // オープニング演出
   setTimeout(() => {
     intro.classList.add("ready");
   }, 800);
 
-  // 演出後にボタンを表示
+  // ボタンを表示
   setTimeout(() => {
     intro.classList.add("enter-ready");
   }, 3200);
