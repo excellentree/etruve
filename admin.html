@@ -568,6 +568,7 @@ const loginMessage = document.getElementById("loginMessage");
    AUTH / ADMIN CHECK
 ================================= */
 
+
 async function checkAdmin() {
   const {
     data: { session },
@@ -575,7 +576,7 @@ async function checkAdmin() {
   } = await db.auth.getSession();
 
   if (error || !session) {
-    showLogin();
+    showLogin("ログイン状態を確認できません。");
     return;
   }
 
@@ -587,14 +588,18 @@ async function checkAdmin() {
     .eq("user_id", currentUser.id)
     .maybeSingle();
 
-  if (adminError || !data) {
-    await db.auth.signOut();
-    currentUser = null;
-    showLogin("管理者権限が確認できません。");
+  if (adminError) {
+    console.error("Admin check error:", adminError);
+    showLogin("権限確認エラー: " + adminError.message);
     return;
   }
 
-  showAdmin();
+  if (!data) {
+    showLogin("このアカウントは管理者登録されていません。");
+    return;
+  }
+
+  await showAdmin();
 }
 
 function showLogin(message = "") {
