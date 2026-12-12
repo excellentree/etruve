@@ -1186,6 +1186,316 @@ $("creatorForm").addEventListener("submit",async e=>{
  }
 });
 
+/* WORK REGISTRATION */
+let workSelectedFile = null;
+let workPreviewUrl = "";
+
+function showWorkPreview(url){
+ if(url){
+  $("workPreview").src = url;
+  $("workPreview").style.display = "block";
+ }else{
+  $("workPreview").src = "";
+  $("workPreview").style.display = "none";
+ }
+}
+
+async function openWorkModal(work = null){
+ $("workForm").reset();
+ $("workFormError").textContent = "";
+ $("workId").value = work?.id || "";
+ $("workModalTitle").textContent =
+  work ? "作品を編集" : "作品新規登録";
+
+ workSelectedFile = null;
+ $("workFile").value = "";
+
+ if(workPreviewUrl){
+  URL.revokeObjectURL(workPreviewUrl);
+  workPreviewUrl = "";
+ }
+
+ $("workUploadStatus").textContent = "作品画像を選択してください。";
+
+ // クリエイター一覧を取得
+ const {data, error} = await db.from("creators")
+  .select("id,display_name")
+  .order("display_name");
+
+ if(error){
+  $("workFormError").textContent =
+   "クリエイター一覧を取得できませんでした: " + error.message;
+  return;
+ }
+
+ const select = $("workCreator");
+ select.innerHTML =
+  '<option value="">クリエイターを選択してください</option>';
+
+ (data || []).forEach(c => {
+  const option = document.createElement("option");
+  option.value = c.id;
+  option.textContent = c.display_name;
+  select.appendChild(option);
+ });
+
+ if(work){
+  $("workCreator").value = work.creator_id || "";
+  $("workTitle").value = work.title || "";
+  $("workDescription").value = work.description || "";
+  $("workGenre").value = work.genre || "";
+  $("workImageUrl").value = work.image_url || "";
+  $("workOrder").value = work.display_order ?? 0;
+  $("workPublished").checked = !!work.is_published;
+
+  showWorkPreview(work.image_url || "");
+ }else{
+  $("workOrder").value = 0;
+  $("workPublished").checked = false;
+  showWorkPreview("");
+ }
+
+ $("workModal").classList.remove("hidden");
+}
+
+function closeWorkModal(){
+ $("workModal").classList.add("hidden");
+}
+
+$("addWork").addEventListener("click", () => openWorkModal());
+
+$("cancelWork").addEventListener("click", closeWorkModal);
+
+$("workModal").addEventListener("click", e => {
+ if(e.target === $("workModal")) closeWorkModal();
+});
+
+// 写真選択
+$("selectWorkImage").addEventListener("click", () => {
+ $("workFile").click();
+});
+
+$("workFile").addEventListener("change", () => {
+ const file = $("workFile").files[0];
+ if(!file) return;
+
+ const allowed = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif"
+ ];
+
+ if(!allowed.includes(file.type)){
+  $("workUploadStatus").textContent =
+   "JPEG・PNG・WEBP・GIF形式を選択してください。";
+  $("workFile").value = "";
+  workSelectedFile = null;
+  return;
+ }
+
+ if(file.size > 10 * 1024 * 1024){
+  $("workUploadStatus").textContent =
+   "画像は10MB以内にしてください。";
+  $("workFile").value = "";
+  workSelectedFile = null;
+  return;
+ }
+
+ workSelectedFile = file;
+
+ if(workPreviewUrl){
+  URL.revokeObjectURL(workPreviewUrl);
+ }
+
+ workPreviewUrl = URL.createObjectURL(file);
+ showWorkPreview(workPreviewUrl);
+
+ $("workUploadStatus").textContent =
+  "画像を選択しました。アップロードできます。";
+});
+
+// 作品画像をR2へアップロード
+$("uploadWorkImage").addEventListener("click", async () => {
+ const file = workSelectedFile;
+
+ if(!file){
+  $("workUploadStatus").textContent =
+   "先に作品画像を選択してください。";
+  return;
+ }
+
+ const enteredToken = $("uploadToken").value.trim();
+
+ if(enteredToken){
+  uploadToken = enteredToken;
+ }
+
+ if(!uploadToken){
+  $("workUploadStatus").textContent =
+   "先にクリエイター登録画面でUPLOAD TOKENを入力してください。";
+  return;
+ }
+
+ const button = $("uploadWorkImage");
+ button.disabled = true;
+ button.textContent = "アップロード中...";
+
+ try{
+  const baseName = (
+   $("workTitle").value.trim() || "work"
+  )
+   .toLowerCase()
+   .replace(/[^a-z0-9_-]/g, "-")
+   .replace(/-+/g, "-")
+   .replace(/^-|-$/g, "")
+   .slice(0, 55) || "work";
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("filename", baseName + "-" + Date.now());
+
+  const response = await fetch(IMAGE_API_URL, {
+   method: "POST",
+   headers: {
+    Authorization: "Bearer " + uploadToken
+   },
+   body: formData
+  });
+
+  const result = await response.json();
+
+  if(!response.ok || !result.success){
+   throw new Error(result.error || "アップロードに失敗しました。");
+  }
+
+  if(!result.url){
+   throw new Error("画像URLを取得できませんでした。");
+  }
+
+  $("workImageUrl").value = result.url;
+  showWorkPreview(result.url);
+
+  $("workUploadStatus").textContent =
+   "アップロード完了！画像URLを設定しました。";
+
+  workSelectedFile = null;
+  $("workFile").value = "";
+
+  if(workPreviewUrl){
+   URL.revokeObjectURL(workPreviewUrl);
+   workPreviewUrl = "";
+  }
+
+ }catch(error){
+  $("workUploadStatus").textContent = "エラー：" + error.message;
+
+ }finally{
+  button.disabled = false;
+  button.textContent = "R2へアップロード";
+ }
+});
+
+// 作品保存・更新
+$("workForm").addEventListener("submit", async e => {
+ e.preventDefault();
+
+ $("workFormError").textContent = "";
+
+ const id = $("workId").value;
+ const imageUrl = $("workImageUrl").value.trim();
+
+ if(!imageUrl){
+  $("workFormError").textContent =
+   "作品画像をアップロードしてください。";
+  return;
+ }
+
+ const payload = {
+  creator_id: $("workCreator").value,
+  title: $("workTitle").value.trim(),
+  description: $("workDescription").value.trim(),
+  image_url: imageUrl,
+  genre: $("workGenre").value.trim(),
+  display_order: Number($("workOrder").value) || 0,
+  is_published: $("workPublished").checked,
+  updated_at: new Date().toISOString()
+ };
+
+ if(!payload.creator_id || !payload.title){
+  $("workFormError").textContent =
+   "クリエイターと作品タイトルを入力してください。";
+  return;
+ }
+
+ const button = $("saveWork");
+ button.disabled = true;
+ button.textContent = "保存中...";
+
+ try{
+  let error;
+
+  if(id){
+   ({error} = await db.from("works")
+    .update(payload)
+    .eq("id", id));
+  }else{
+   payload.created_at = new Date().toISOString();
+   ({error} = await db.from("works").insert(payload));
+  }
+
+  if(error) throw error;
+
+  closeWorkModal();
+  await loadWorks();
+  await loadDashboard();
+
+ }catch(error){
+  $("workFormError").textContent =
+   "保存できませんでした: " + error.message;
+
+ }finally{
+  button.disabled = false;
+  button.textContent = "保存する";
+ }
+});
+
+// 作品の編集・削除
+$("worksList").addEventListener("click", async e => {
+ const edit = e.target.closest("[data-work-edit]");
+ const del = e.target.closest("[data-work-delete]");
+
+ if(edit){
+  const {data, error} = await db.from("works")
+   .select("*")
+   .eq("id", edit.dataset.workEdit)
+   .single();
+
+  if(error){
+   alert("作品を取得できませんでした: " + error.message);
+   return;
+  }
+
+  await openWorkModal(data);
+ }
+
+ if(del){
+  if(!confirm("この作品を削除しますか？")) return;
+
+  const {error} = await db.from("works")
+   .delete()
+   .eq("id", del.dataset.workDelete);
+
+  if(error){
+   alert("削除できませんでした: " + error.message);
+   return;
+  }
+
+  await loadWorks();
+  await loadDashboard();
+ }
+});
+
 /* WORKS */
 async function loadWorks(){
  $("worksList").innerHTML=
