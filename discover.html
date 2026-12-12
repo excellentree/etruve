@@ -773,6 +773,7 @@ Supabase 接続確認中...
 </div>
 <script>
   
+
 /* =========================
    SUPABASE CONNECTION
 ========================= */
@@ -788,287 +789,131 @@ const db = window.supabase.createClient(
   SUPABASE_ANON_KEY
 );
 
+const $ = id => document.getElementById(id);
+
+let artworks = [];
+let currentIndex = 0;
+let currentCreator = null;
+let suppressArtworkClick = false;
+
 /* =========================
-   SUPABASE CONNECTION TEST
+   CONNECTION STATUS
 ========================= */
 
+function setStatus(message, success = true){
+  const status = $("connectionStatus");
 
-async function testSupabaseConnection() {
+  status.textContent = message;
+  status.style.background = success ? "#287a50" : "#a83232";
+}
 
-  const status = document.getElementById("connectionStatus");
+/* =========================
+   LOAD PUBLISHED WORKS
+========================= */
 
-  status.textContent = "Supabase 接続確認中...";
+async function loadArtworks(){
 
-  try {
+  setStatus("作品を読み込んでいます...");
 
-    const result = await Promise.race([
+  try{
 
-      db
-        .from("creators")
-        .select("id")
-        .limit(1),
-
-      new Promise((_, reject) =>
-        setTimeout(
-          () => reject(new Error("接続がタイムアウトしました")),
-          10000
+    const { data, error } = await db
+      .from("works")
+      .select(`
+        id,
+        creator_id,
+        title,
+        description,
+        image_url,
+        genre,
+        display_order,
+        is_published,
+        creators!inner (
+          id,
+          display_name,
+          genre,
+          bio,
+          introduction,
+          slug,
+          is_published
         )
-      )
+      `)
+      .eq("is_published", true)
+      .eq("creators.is_published", true)
+      .order("display_order", { ascending: true });
 
-    ]);
+    if(error) throw error;
 
-    if (result.error) {
-      throw result.error;
+    artworks = (data || []).map(work => {
+
+      const creator = Array.isArray(work.creators)
+        ? work.creators[0]
+        : work.creators;
+
+      return {
+        id: work.id,
+        creatorId: work.creator_id,
+        title: work.title || "UNTITLED",
+        intention: work.description || "",
+        image: work.image_url || "",
+        category: work.genre || creator?.genre || "",
+        creator: creator?.display_name || "CREATOR",
+        creatorData: creator
+      };
+
+    }).filter(work => work.creatorData);
+
+    if(!artworks.length){
+
+      setStatus("公開中の作品はまだありません。");
+
+      $("artTitle").textContent = "NO ARTWORKS YET";
+      $("artIntention").textContent =
+        "新しい作品との出会いをお楽しみに。";
+      $("artCreator").textContent = "ÉTRUVE";
+
+      $("mainArtwork").className = "artwork";
+      $("mainArtwork").replaceChildren();
+
+      $("progress").innerHTML = "";
+
+      return;
     }
 
-    status.textContent = "Supabase 接続成功！";
-    status.style.background = "#287a50";
+    setStatus("作品の読み込みに成功しました！");
 
-    console.log("Supabase connected!", result.data);
+    currentIndex = 0;
+    renderMuseum();
 
-  } catch (error) {
+  }catch(error){
 
-    console.error("Supabase error:", error);
+    console.error("作品取得エラー:", error);
 
-    status.textContent =
-      "接続失敗：" + error.message;
-
-    status.style.background = "#a83232";
+    setStatus("読み込み失敗：" + error.message, false);
 
   }
 }
-
-testSupabaseConnection();
-
-
-
-/* =========================
-   ARTWORK DATA
-
-   image に画像URLを設定すると
-   実際の作品画像を表示する。
-
-   image が空欄の場合は仮画像を表示。
-========================= */
-
-const artworks = [
-
-  {
-    title: "THE FIRST LIGHT",
-    intention: "光が生まれる、その瞬間を表現しました。",
-    creator: "CREATOR 01",
-    category: "VISUAL ARTIST",
-    story: "色と光の重なりから、日常の中にある小さな変化を表現しています。",
-    image: "",
-    visual: "art-1",
-    mark: "ARTWORK No. 01",
-    works: [
-      {
-        title: "THE FIRST LIGHT",
-        image: "",
-        visual: "art-1",
-        size: "tall"
-      },
-      {
-        title: "SILENT MOMENT",
-        image: "",
-        visual: "art-3",
-        size: "short"
-      },
-      {
-        title: "AFTER THE RAIN",
-        image: "",
-        visual: "art-5",
-        size: "medium"
-      }
-    ]
-  },
-
-  {
-    title: "A QUIET LANDSCAPE",
-    intention: "静かな風景の中に、心の動きを見つけました。",
-    creator: "CREATOR 02",
-    category: "ARTIST",
-    story: "自然の色や形を通して、見る人それぞれの記憶に触れる作品を制作しています。",
-    image: "",
-    visual: "art-2",
-    mark: "ARTWORK No. 02",
-    works: [
-      {
-        title: "A QUIET LANDSCAPE",
-        image: "",
-        visual: "art-2",
-        size: "medium"
-      },
-      {
-        title: "MEMORY OF GREEN",
-        image: "",
-        visual: "art-4",
-        size: "tall"
-      },
-      {
-        title: "BEYOND THE HORIZON",
-        image: "",
-        visual: "art-6",
-        size: "short"
-      }
-    ]
-  },
-
-  {
-    title: "LINES OF MEMORY",
-    intention: "記憶に残る風景を、線と色で描きました。",
-    creator: "CREATOR 03",
-    category: "DESIGNER",
-    story: "日々の景色や感情を、独自の視点でデザインへと落とし込んでいます。",
-    image: "",
-    visual: "art-3",
-    mark: "ARTWORK No. 03",
-    works: [
-      {
-        title: "LINES OF MEMORY",
-        image: "",
-        visual: "art-3",
-        size: "tall"
-      },
-      {
-        title: "FORM AND LIGHT",
-        image: "",
-        visual: "art-5",
-        size: "short"
-      },
-      {
-        title: "A NEW SHAPE",
-        image: "",
-        visual: "art-1",
-        size: "medium"
-      }
-    ]
-  },
-
-  {
-    title: "THE SHAPE OF NATURE",
-    intention: "自然が持つ、静かな美しさを切り取りました。",
-    creator: "CREATOR 04",
-    category: "PHOTOGRAPHER",
-    story: "身近な自然の中にある美しさや、何気ない瞬間を作品にしています。",
-    image: "",
-    visual: "art-4",
-    mark: "ARTWORK No. 04",
-    works: [
-      {
-        title: "THE SHAPE OF NATURE",
-        image: "",
-        visual: "art-4",
-        size: "medium"
-      },
-      {
-        title: "GOLDEN HOUR",
-        image: "",
-        visual: "art-6",
-        size: "tall"
-      },
-      {
-        title: "STILLNESS",
-        image: "",
-        visual: "art-2",
-        size: "short"
-      }
-    ]
-  },
-
-  {
-    title: "BETWEEN TWO WORLDS",
-    intention: "異なるものが重なり、新しい表情が生まれる。",
-    creator: "CREATOR 05",
-    category: "ARTIST",
-    story: "異なる素材や色の組み合わせから、新しい表現を探求しています。",
-    image: "",
-    visual: "art-5",
-    mark: "ARTWORK No. 05",
-    works: [
-      {
-        title: "BETWEEN TWO WORLDS",
-        image: "",
-        visual: "art-5",
-        size: "tall"
-      },
-      {
-        title: "ANOTHER SIDE",
-        image: "",
-        visual: "art-2",
-        size: "short"
-      },
-      {
-        title: "FRAGMENTS",
-        image: "",
-        visual: "art-4",
-        size: "medium"
-      }
-    ]
-  },
-
-  {
-    title: "A MOMENT OF LIGHT",
-    intention: "一瞬の光がつくる、特別な時間。",
-    creator: "CREATOR 06",
-    category: "CREATIVE ARTIST",
-    story: "日常の中にある一瞬の輝きを、自分らしい表現で残しています。",
-    image: "",
-    visual: "art-6",
-    mark: "ARTWORK No. 06",
-    works: [
-      {
-        title: "A MOMENT OF LIGHT",
-        image: "",
-        visual: "art-6",
-        size: "medium"
-      },
-      {
-        title: "THE OTHER DAY",
-        image: "",
-        visual: "art-1",
-        size: "tall"
-      },
-      {
-        title: "LASTING IMPRESSION",
-        image: "",
-        visual: "art-3",
-        size: "short"
-      }
-    ]
-  }
-
-];
-
 
 /* =========================
    MUSEUM DISPLAY
 ========================= */
 
-let currentIndex = 0;
+function renderMuseum(){
 
-const mainArtwork = document.getElementById("mainArtwork");
-const artTitle = document.getElementById("artTitle");
-const artIntention = document.getElementById("artIntention");
-const artCreator = document.getElementById("artCreator");
-const artworkMark = document.getElementById("artworkMark");
-const progress = document.getElementById("progress");
-
-
-function renderMuseum() {
+  if(!artworks.length) return;
 
   const item = artworks[currentIndex];
+
+  const mainArtwork = $("mainArtwork");
 
   mainArtwork.style.opacity = "0";
 
   setTimeout(() => {
 
     mainArtwork.className = "artwork";
-
     mainArtwork.replaceChildren();
 
-    if (item.image) {
+    if(item.image){
 
       const image = document.createElement("img");
 
@@ -1077,42 +922,42 @@ function renderMuseum() {
       image.loading = "eager";
 
       image.onerror = () => {
-        mainArtwork.className = "artwork " + item.visual;
+
         mainArtwork.replaceChildren();
 
         const mark = document.createElement("div");
         mark.className = "artwork-mark";
-        mark.textContent = item.mark;
+        mark.textContent = "ÉTRUVE";
 
         mainArtwork.appendChild(mark);
+        mainArtwork.style.opacity = "1";
+
       };
 
       mainArtwork.appendChild(image);
 
-    } else {
-
-      mainArtwork.classList.add(item.visual);
+    }else{
 
       const mark = document.createElement("div");
       mark.className = "artwork-mark";
-      mark.textContent = item.mark;
+      mark.textContent = "ÉTRUVE";
 
       mainArtwork.appendChild(mark);
 
     }
 
-    artTitle.textContent = item.title;
-    artIntention.textContent = item.intention;
-    artCreator.textContent = "BY " + item.creator;
+    $("artTitle").textContent = item.title;
+    $("artIntention").textContent = item.intention;
+    $("artCreator").textContent = "BY " + item.creator;
 
     mainArtwork.style.opacity = "1";
 
   }, 180);
 
+  // プログレスドット
+  $("progress").innerHTML = "";
 
-  progress.innerHTML = "";
-
-  artworks.forEach((item, index) => {
+  artworks.forEach((work, index) => {
 
     const dot = document.createElement("button");
 
@@ -1125,42 +970,49 @@ function renderMuseum() {
       "Artwork " + (index + 1)
     );
 
-    dot.addEventListener("click", () => {
+    dot.addEventListener("click", event => {
+
+      event.stopPropagation();
+
       currentIndex = index;
       renderMuseum();
+
     });
 
-    progress.appendChild(dot);
+    $("progress").appendChild(dot);
 
   });
 
 }
 
+/* =========================
+   NEXT / PREVIOUS
+========================= */
 
-function nextArtwork() {
-  currentIndex = (currentIndex + 1) % artworks.length;
+function nextArtwork(){
+
+  if(!artworks.length) return;
+
+  currentIndex =
+    (currentIndex + 1) % artworks.length;
+
   renderMuseum();
+
 }
 
+function prevArtwork(){
 
-function prevArtwork() {
+  if(!artworks.length) return;
+
   currentIndex =
     (currentIndex - 1 + artworks.length) % artworks.length;
 
   renderMuseum();
+
 }
 
-
-document.getElementById("nextButton").addEventListener(
-  "click",
-  nextArtwork
-);
-
-document.getElementById("prevButton").addEventListener(
-  "click",
-  prevArtwork
-);
-
+$("nextButton").addEventListener("click", nextArtwork);
+$("prevButton").addEventListener("click", prevArtwork);
 
 /* =========================
    TOUCH / SWIPE
@@ -1169,18 +1021,16 @@ document.getElementById("prevButton").addEventListener(
 let touchStartX = 0;
 let touchStartY = 0;
 
-const artworkFrame =
-  document.getElementById("artworkFrame");
+const artworkFrame = $("artworkFrame");
 
-artworkFrame.addEventListener("touchstart", (event) => {
+artworkFrame.addEventListener("touchstart", event => {
 
   touchStartX = event.changedTouches[0].screenX;
   touchStartY = event.changedTouches[0].screenY;
 
 }, { passive: true });
 
-
-artworkFrame.addEventListener("touchend", (event) => {
+artworkFrame.addEventListener("touchend", event => {
 
   const endX = event.changedTouches[0].screenX;
   const endY = event.changedTouches[0].screenY;
@@ -1188,150 +1038,185 @@ artworkFrame.addEventListener("touchend", (event) => {
   const diffX = endX - touchStartX;
   const diffY = endY - touchStartY;
 
-  if (
+  if(
     Math.abs(diffX) > 45 &&
     Math.abs(diffX) > Math.abs(diffY)
-  ) {
+  ){
 
-    if (diffX < 0) {
+    suppressArtworkClick = true;
+
+    if(diffX < 0){
       nextArtwork();
-    } else {
+    }else{
       prevArtwork();
     }
+
+    setTimeout(() => {
+      suppressArtworkClick = false;
+    }, 400);
 
   }
 
 }, { passive: true });
 
-
 /* =========================
    EXHIBITION MODE
 ========================= */
 
-const museum = document.getElementById("museum");
-const exhibition = document.getElementById("exhibition");
-const headerLabel = document.getElementById("headerLabel");
+async function openExhibition(){
 
-
-function openExhibition() {
+  if(!artworks.length || suppressArtworkClick) return;
 
   const item = artworks[currentIndex];
 
-  document.getElementById("exhibitionName").textContent =
-    item.creator;
+  currentCreator = item.creatorId;
 
-  document.getElementById("exhibitionCategory").textContent =
-    item.category;
+  const creator = item.creatorData;
 
-  document.getElementById("exhibitionStory").textContent =
-    item.story;
+  $("exhibitionName").textContent =
+    creator.display_name || item.creator;
 
+  $("exhibitionCategory").textContent =
+    creator.genre || "CREATOR";
 
-  const grid = document.getElementById("workGrid");
+  $("exhibitionStory").textContent =
+    creator.introduction ||
+    creator.bio ||
+    "作品を通して、その人だけの世界に触れる。";
 
-  grid.innerHTML = "";
+  const grid = $("workGrid");
 
+  grid.innerHTML =
+    '<div style="text-align:center;padding:40px;color:#81796e;">作品を読み込んでいます...</div>';
 
-  item.works.forEach((work) => {
+  // 同じクリエイターの公開作品を取得
+  const { data, error } = await db
+    .from("works")
+    .select(`
+      id,
+      title,
+      description,
+      image_url,
+      genre,
+      display_order,
+      is_published,
+      creator_id,
+      creators!inner (
+        id,
+        is_published
+      )
+    `)
+    .eq("creator_id", currentCreator)
+    .eq("is_published", true)
+    .eq("creators.is_published", true)
+    .order("display_order", { ascending: true });
 
-    const card = document.createElement("article");
-    card.className = "work-card";
+  if(error){
 
+    console.error("個展作品取得エラー:", error);
 
-    const imageArea = document.createElement("div");
-    imageArea.className = "work-image";
+    grid.innerHTML =
+      '<div style="text-align:center;padding:40px;color:#a94b43;">作品を取得できませんでした。</div>';
 
+  }else{
 
-    if (work.image) {
+    grid.innerHTML = "";
 
-      const image = document.createElement("img");
+    (data || []).forEach(work => {
 
-      image.src = work.image;
-      image.alt = work.title;
-      image.loading = "lazy";
+      const card = document.createElement("article");
+      card.className = "work-card";
 
-      image.onerror = () => {
-        imageArea.classList.add(work.visual);
-        image.remove();
+      const imageArea = document.createElement("div");
+      imageArea.className = "work-image";
+
+      if(work.image_url){
+
+        const image = document.createElement("img");
+
+        image.src = work.image_url;
+        image.alt = work.title || "";
+        image.loading = "lazy";
+
+        image.onerror = () => {
+          imageArea.innerHTML = "";
+          imageArea.className = "work-image art-1";
+
+          const mark = document.createElement("span");
+          mark.className = "artwork-mark";
+          mark.textContent = "ÉTRUVE";
+
+          imageArea.appendChild(mark);
+        };
+
+        imageArea.appendChild(image);
+
+      }else{
+
+        imageArea.classList.add("art-1");
 
         const mark = document.createElement("span");
         mark.className = "artwork-mark";
         mark.textContent = "ÉTRUVE";
 
         imageArea.appendChild(mark);
-      };
 
-      imageArea.appendChild(image);
+      }
 
-    } else {
+      const title = document.createElement("h3");
+      title.textContent = work.title || "UNTITLED";
 
-      imageArea.classList.add(
-        work.visual,
-        work.size
-      );
+      const description = document.createElement("p");
+      description.textContent = work.description || "";
 
-      const mark = document.createElement("span");
-      mark.className = "artwork-mark";
-      mark.textContent = "ÉTRUVE";
+      card.appendChild(imageArea);
+      card.appendChild(title);
+      card.appendChild(description);
 
-      imageArea.appendChild(mark);
+      grid.appendChild(card);
+
+    });
+
+    if(!data || !data.length){
+
+      grid.innerHTML =
+        '<div style="text-align:center;padding:40px;color:#81796e;">公開中の作品はありません。</div>';
 
     }
 
+  }
 
-    const title = document.createElement("h3");
-    title.textContent = work.title;
+  $("museum").style.display = "none";
+  $("exhibition").classList.add("show");
 
-    const category = document.createElement("p");
-    category.textContent = item.category;
-
-
-    card.appendChild(imageArea);
-    card.appendChild(title);
-    card.appendChild(category);
-
-    grid.appendChild(card);
-
-  });
-
-
-  museum.style.display = "none";
-  exhibition.classList.add("show");
-
-  headerLabel.textContent = "EXHIBITION MODE";
+  $("headerLabel").textContent = "EXHIBITION MODE";
 
   window.scrollTo(0, 0);
 
 }
 
-
 artworkFrame.addEventListener("click", openExhibition);
-
 
 /* =========================
    BACK TO MUSEUM
 ========================= */
 
-document.getElementById("backButton").addEventListener(
-  "click",
-  () => {
+$("backButton").addEventListener("click", () => {
 
-    exhibition.classList.remove("show");
-    museum.style.display = "flex";
+  $("exhibition").classList.remove("show");
+  $("museum").style.display = "flex";
 
-    headerLabel.textContent = "MUSEUM MODE";
+  $("headerLabel").textContent = "MUSEUM MODE";
 
-    window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
 
-  }
-);
-
+});
 
 /* =========================
    INITIALIZE
 ========================= */
 
-renderMuseum();
+loadArtworks();
 
 </script>
 
