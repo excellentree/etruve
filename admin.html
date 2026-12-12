@@ -13,7 +13,6 @@ body{margin:0;background:var(--ivory);color:var(--ink);font-family:Arial,"Noto S
 button,input,textarea{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-
 .login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#fffdf8,transparent 65%),var(--ivory)}
 .login-card{width:100%;max-width:420px;padding:48px 36px;background:var(--paper);border:1px solid var(--line);text-align:center}
 .logo{font:34px Georgia,serif;letter-spacing:5px}
@@ -24,7 +23,6 @@ button{cursor:pointer}
 .login-card .primary{width:100%;padding:15px}
 .message,.error{color:var(--red);font-size:13px}
 .message{min-height:22px;margin-top:15px}
-
 .layout{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
 .sidebar{padding:35px 22px;background:var(--ink);color:white}
 .brand{font:24px Georgia,serif;letter-spacing:3px}
@@ -58,7 +56,6 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
 .small.dark{background:var(--ink);color:var(--gold)}
 .small.red{color:var(--red)}
 .empty,.loading{padding:30px;text-align:center;color:var(--muted);font-size:13px}
-
 .modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:#211f1bcc}
 .modal-card{width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:25px;background:var(--ivory)}
 .modal h2{margin:0 0 18px;font:400 27px Georgia,serif}
@@ -71,7 +68,6 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
 .field textarea{min-height:80px;resize:vertical}
 .check{display:flex;align-items:center;gap:9px;font-size:13px}
 .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-
 @media(max-width:800px){
 .layout{grid-template-columns:1fr}
 .sidebar{padding:20px}
@@ -112,18 +108,14 @@ h1{font-size:29px}
 <aside class="sidebar">
 <div class="brand">ÉTRUVE</div>
 <div class="subbrand">ADMINISTRATION</div>
-
 <div class="nav-label">MAIN</div>
 <button class="nav active" data-page="dashboard">Dashboard</button>
-
 <div class="nav-label">MANAGEMENT</div>
 <button class="nav" data-page="creators">Creators</button>
 <button class="nav" data-page="works">Works</button>
-
 <div class="nav-label">CONTENT</div>
 <button class="nav" data-page="pepite">Today's PÉPITE</button>
 <button class="nav" data-page="collections">Special Collection</button>
-
 <div class="nav-label">SYSTEM</div>
 <button class="nav" data-page="settings">Settings</button>
 </aside>
@@ -157,7 +149,7 @@ h1{font-size:29px}
 <div class="panel">
 <div class="toolbar">
 <input id="creatorSearch" class="search" placeholder="クリエイター名・ジャンルで検索">
-<button id="addCreator" class="primary">＋ ADD CREATOR</button>
+<button id="addCreator" class="primary">＋ クリエイターを新規登録</button>
 </div>
 <div id="creatorsList" class="loading">Loading...</div>
 </div>
@@ -193,9 +185,9 @@ h1{font-size:29px}
 
 <div id="creatorModal" class="modal hidden">
 <div class="modal-card">
-<h2 id="modalTitle">Add Creator</h2>
+<h2 id="modalTitle">クリエイター新規登録</h2>
 <div class="note">
-creators.user_id は必須です。登録するクリエイター本人の Supabase Auth UID（UUID）を入力してください。メールアドレスではありません。
+ユーザーIDは必須です。登録するクリエイター本人のSupabase認証ID（UUID）を入力してください。メールアドレスではありません。編集時は変更できません。
 </div>
 
 <form id="creatorForm">
@@ -203,72 +195,72 @@ creators.user_id は必須です。登録するクリエイター本人の Supab
 <div class="form-grid">
 
 <div class="field full">
-<label for="userId">AUTH USER ID (UUID) *</label>
+<label for="userId">ユーザーID（認証用UUID） *</label>
 <input id="userId" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
 </div>
 
 <div class="field">
-<label for="displayName">DISPLAY NAME *</label>
+<label for="displayName">クリエイター名 *</label>
 <input id="displayName" required maxlength="120">
 </div>
 
 <div class="field">
-<label for="slug">SLUG</label>
+<label for="slug">公開URL用ID（スラッグ）</label>
 <input id="slug" maxlength="120">
 </div>
 
 <div class="field">
-<label for="genre">GENRE</label>
+<label for="genre">ジャンル</label>
 <input id="genre">
 </div>
 
 <div class="field">
-<label for="avatarUrl">AVATAR URL</label>
+<label for="avatarUrl">プロフィール画像URL</label>
 <input id="avatarUrl" type="url">
 </div>
 
 <div class="field full">
-<label for="bio">BIO</label>
+<label for="bio">自己紹介</label>
 <textarea id="bio"></textarea>
 </div>
 
 <div class="field full">
-<label for="introduction">INTRODUCTION</label>
+<label for="introduction">クリエイター紹介</label>
 <textarea id="introduction"></textarea>
 </div>
 
 <div class="field">
-<label for="websiteUrl">WEBSITE URL</label>
+<label for="websiteUrl">公式サイトURL</label>
 <input id="websiteUrl" type="url">
 </div>
 
 <div class="field">
-<label for="shopUrl">SHOP URL</label>
+<label for="shopUrl">オンラインショップURL</label>
 <input id="shopUrl" type="url">
 </div>
 
 <div class="field">
-<label for="instagramUrl">INSTAGRAM URL</label>
+<label for="instagramUrl">Instagram URL</label>
 <input id="instagramUrl" type="url">
 </div>
 
 <div class="field">
-<label for="contactUrl">CONTACT URL</label>
+<label for="contactUrl">お問い合わせ先URL</label>
 <input id="contactUrl" type="url">
 </div>
 
 <div class="field full">
 <label class="check">
 <input id="isPublished" type="checkbox">
-公開する（PUBLISHED）
+公開する
 </label>
 </div>
 </div>
 
 <div id="formError" class="error"></div>
 <div class="form-actions">
-<button type="button" id="cancelModal" class="outline">CANCEL</button>
-<button id="saveCreator" class="primary" type="submit">SAVE CREATOR</button>
+<button type="button" id="cancelModal" class="outline">キャンセル</button>
+<button id="saveCreator" class="primary" type="submit">保存する</button>
 </div>
 </form>
 </div>
@@ -277,22 +269,16 @@ creators.user_id は必須です。登録するクリエイター本人の Supab
 <script>
 const SUPABASE_URL="https://soqoegeahclxxcnvugod.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-
-let currentUser=null;
-let creatorCache=[];
+let currentUser=null,creatorCache=[];
 
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-
-function date(v){
- return v?new Date(v).toLocaleDateString("ja-JP"):"—";
-}
+function date(v){return v?new Date(v).toLocaleDateString("ja-JP"):"—";}
 
 function showLogin(msg=""){
  $("loginScreen").classList.remove("hidden");
@@ -302,41 +288,25 @@ function showLogin(msg=""){
 
 async function checkAdmin(){
  const {data:{session},error}=await db.auth.getSession();
-
- if(error||!session){
-  showLogin();
-  return;
- }
+ if(error||!session){showLogin();return;}
 
  currentUser=session.user;
 
- const {data,error:ae}=await db
-  .from("admin_users")
-  .select("user_id")
-  .eq("user_id",currentUser.id)
-  .maybeSingle();
+ const {data,error:ae}=await db.from("admin_users")
+  .select("user_id").eq("user_id",currentUser.id).maybeSingle();
 
- if(ae){
-  showLogin("管理者確認エラー: "+ae.message);
-  return;
- }
-
- if(!data){
-  showLogin("このアカウントは管理者登録されていません。");
-  return;
- }
+ if(ae){showLogin("管理者確認エラー: "+ae.message);return;}
+ if(!data){showLogin("このアカウントは管理者登録されていません。");return;}
 
  $("loginScreen").classList.add("hidden");
  $("adminLayout").classList.remove("hidden");
  $("adminEmail").textContent=currentUser.email||"";
-
  await loadDashboard();
 }
 
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
- $("loginMessage").textContent="Signing in...";
+ $("loginMessage").textContent="ログイン中...";
 
  const {error}=await db.auth.signInWithPassword({
   email:$("email").value.trim(),
@@ -347,7 +317,6 @@ $("loginForm").addEventListener("submit",async e=>{
   $("loginMessage").textContent="ログインできませんでした。入力内容を確認してください。";
   return;
  }
-
  await checkAdmin();
 });
 
@@ -358,41 +327,33 @@ $("logout").addEventListener("click",async()=>{
 });
 
 async function loadDashboard(){
- $("recentCreators").innerHTML='<div class="loading">Loading...</div>';
+ $("recentCreators").innerHTML='<div class="loading">読み込み中...</div>';
 
  const [c,w]=await Promise.all([
-  db.from("creators")
-   .select("id,display_name,genre,is_published,created_at")
-   .order("created_at",{ascending:false}),
+  db.from("creators").select("id,display_name,genre,is_published,created_at").order("created_at",{ascending:false}),
   db.from("works").select("id")
  ]);
 
  if(c.error||w.error){
-  $("recentCreators").innerHTML=
-   '<div class="error">取得エラー: '+esc((c.error||w.error).message)+'</div>';
+  $("recentCreators").innerHTML='<div class="error">取得エラー: '+esc((c.error||w.error).message)+'</div>';
   return;
  }
 
  creatorCache=c.data||[];
-
  $("creatorCount").textContent=creatorCache.length;
  $("publishedCount").textContent=creatorCache.filter(x=>x.is_published).length;
  $("workCount").textContent=(w.data||[]).length;
-
  renderCreators("recentCreators",creatorCache.slice(0,5),false);
 }
 
 async function loadCreators(){
- $("creatorsList").innerHTML='<div class="loading">Loading...</div>';
+ $("creatorsList").innerHTML='<div class="loading">読み込み中...</div>';
 
- const {data,error}=await db
-  .from("creators")
-  .select("*")
-  .order("created_at",{ascending:false});
+ const {data,error}=await db.from("creators")
+  .select("*").order("created_at",{ascending:false});
 
  if(error){
-  $("creatorsList").innerHTML=
-   '<div class="error">取得できませんでした: '+esc(error.message)+'</div>';
+  $("creatorsList").innerHTML='<div class="error">取得できませんでした: '+esc(error.message)+'</div>';
   return;
  }
 
@@ -402,12 +363,10 @@ async function loadCreators(){
 
 function filterCreators(){
  const q=$("creatorSearch").value.trim().toLowerCase();
-
  const a=creatorCache.filter(c=>
   (c.display_name||"").toLowerCase().includes(q)||
   (c.genre||"").toLowerCase().includes(q)
  );
-
  renderCreators("creatorsList",a,true);
 }
 
@@ -421,20 +380,14 @@ function renderCreators(target,items,actions){
   <tr>
    <td>${esc(c.display_name||"名称未設定")}</td>
    <td>${esc(c.genre||"—")}</td>
-   <td>
-    <span class="status ${c.is_published?"published":""}">
-     ${c.is_published?"PUBLISHED":"DRAFT"}
-    </span>
-   </td>
+   <td><span class="status ${c.is_published?"published":""}">${c.is_published?"公開中":"下書き"}</span></td>
    <td>${date(c.created_at)}</td>
    ${actions?`
    <td>
     <div class="actions">
-     <button class="small" data-edit="${c.id}">EDIT</button>
-     <button class="small dark" data-toggle="${c.id}" data-state="${c.is_published}">
-      ${c.is_published?"UNPUBLISH":"PUBLISH"}
-     </button>
-     <button class="small red" data-delete="${c.id}">DELETE</button>
+     <button class="small" data-edit="${c.id}">編集</button>
+     <button class="small dark" data-toggle="${c.id}" data-state="${c.is_published}">${c.is_published?"非公開にする":"公開する"}</button>
+     <button class="small red" data-delete="${c.id}">削除</button>
     </div>
    </td>`:""}
   </tr>
@@ -443,19 +396,13 @@ function renderCreators(target,items,actions){
  $(target).innerHTML=`
   <div class="table-wrap">
    <table>
-    <thead>
-     <tr>
-      <th>CREATOR</th>
-      <th>GENRE</th>
-      <th>STATUS</th>
-      <th>REGISTERED</th>
-      ${actions?"<th>ACTIONS</th>":""}
-     </tr>
-    </thead>
+    <thead><tr>
+     <th>クリエイター名</th><th>ジャンル</th><th>公開状態</th><th>登録日</th>
+     ${actions?"<th>操作</th>":""}
+    </tr></thead>
     <tbody>${rows}</tbody>
    </table>
-  </div>
- `;
+  </div>`;
 }
 
 $("creatorSearch").addEventListener("input",filterCreators);
@@ -464,7 +411,7 @@ function openModal(c=null){
  $("creatorForm").reset();
  $("formError").textContent="";
  $("creatorId").value=c?.id||"";
- $("modalTitle").textContent=c?"Edit Creator":"Add Creator";
+ $("modalTitle").textContent=c?"クリエイター情報を編集":"クリエイター新規登録";
 
  const fields={
   userId:"user_id",
@@ -480,22 +427,16 @@ function openModal(c=null){
   contactUrl:"contact_url"
  };
 
- Object.entries(fields).forEach(([el,key])=>{
-  $(el).value=c?.[key]||"";
- });
-
+ Object.entries(fields).forEach(([el,key])=>$(el).value=c?.[key]||"");
  $("userId").readOnly=!!c;
  $("isPublished").checked=!!c?.is_published;
  $("creatorModal").classList.remove("hidden");
 }
 
-function closeModal(){
- $("creatorModal").classList.add("hidden");
-}
+function closeModal(){$("creatorModal").classList.add("hidden");}
 
 $("addCreator").addEventListener("click",()=>openModal());
 $("cancelModal").addEventListener("click",closeModal);
-
 $("creatorModal").addEventListener("click",e=>{
  if(e.target===$("creatorModal"))closeModal();
 });
@@ -512,38 +453,22 @@ $("creatorsList").addEventListener("click",async e=>{
 
  if(toggle){
   const next=toggle.dataset.state!=="true";
-
   if(!confirm(next?"このクリエイターを公開しますか？":"このクリエイターを非公開にしますか？"))return;
 
-  const {error}=await db
-   .from("creators")
-   .update({
-    is_published:next,
-    updated_at:new Date().toISOString()
-   })
+  const {error}=await db.from("creators")
+   .update({is_published:next,updated_at:new Date().toISOString()})
    .eq("id",toggle.dataset.toggle);
 
-  if(error){
-   alert("更新できませんでした: "+error.message);
-   return;
-  }
-
+  if(error){alert("更新できませんでした: "+error.message);return;}
   await loadCreators();
   await loadDashboard();
  }
 
  if(del){
-  if(!confirm("このクリエイターを削除します。関連作品への影響を確認しましたか？"))return;
+  if(!confirm("このクリエイターを削除します。よろしいですか？"))return;
 
-  const {error}=await db
-   .from("creators")
-   .delete()
-   .eq("id",del.dataset.delete);
-
-  if(error){
-   alert("削除できませんでした: "+error.message);
-   return;
-  }
+  const {error}=await db.from("creators").delete().eq("id",del.dataset.delete);
+  if(error){alert("削除できませんでした: "+error.message);return;}
 
   await loadCreators();
   await loadDashboard();
@@ -572,19 +497,17 @@ $("creatorForm").addEventListener("submit",async e=>{
   updated_at:new Date().toISOString()
  };
 
- if(!id){
-  payload.created_at=new Date().toISOString();
- }
+ if(!id)payload.created_at=new Date().toISOString();
 
  $("saveCreator").disabled=true;
- $("saveCreator").textContent="SAVING...";
+ $("saveCreator").textContent="保存中...";
 
  const result=id
   ?await db.from("creators").update(payload).eq("id",id)
   :await db.from("creators").insert(payload);
 
  $("saveCreator").disabled=false;
- $("saveCreator").textContent="SAVE CREATOR";
+ $("saveCreator").textContent="保存する";
 
  if(result.error){
   $("formError").textContent="保存できませんでした: "+result.error.message;
@@ -597,16 +520,14 @@ $("creatorForm").addEventListener("submit",async e=>{
 });
 
 async function loadWorks(){
- $("worksList").innerHTML='<div class="loading">Loading...</div>';
+ $("worksList").innerHTML='<div class="loading">読み込み中...</div>';
 
- const {data,error}=await db
-  .from("works")
+ const {data,error}=await db.from("works")
   .select("id,title,genre,is_published,created_at")
   .order("display_order",{ascending:true});
 
  if(error){
-  $("worksList").innerHTML=
-   '<div class="error">取得できませんでした: '+esc(error.message)+'</div>';
+  $("worksList").innerHTML='<div class="error">取得できませんでした: '+esc(error.message)+'</div>';
   return;
  }
 
@@ -618,50 +539,28 @@ async function loadWorks(){
  $("worksList").innerHTML=`
   <div class="table-wrap">
    <table>
-    <thead>
+    <thead><tr><th>作品名</th><th>ジャンル</th><th>公開状態</th><th>登録日</th></tr></thead>
+    <tbody>${data.map(w=>`
      <tr>
-      <th>TITLE</th>
-      <th>GENRE</th>
-      <th>STATUS</th>
-      <th>REGISTERED</th>
-     </tr>
-    </thead>
-    <tbody>
-     ${data.map(w=>`
-      <tr>
-       <td>${esc(w.title||"無題")}</td>
-       <td>${esc(w.genre||"—")}</td>
-       <td>
-        <span class="status ${w.is_published?"published":""}">
-         ${w.is_published?"PUBLISHED":"DRAFT"}
-        </span>
-       </td>
-       <td>${date(w.created_at)}</td>
-      </tr>
-     `).join("")}
+      <td>${esc(w.title||"無題")}</td>
+      <td>${esc(w.genre||"—")}</td>
+      <td><span class="status ${w.is_published?"published":""}">${w.is_published?"公開中":"下書き"}</span></td>
+      <td>${date(w.created_at)}</td>
+     </tr>`).join("")}
     </tbody>
    </table>
-  </div>
- `;
+  </div>`;
 }
 
-document.querySelectorAll(".nav").forEach(b=>{
- b.addEventListener("click",async()=>{
-  document.querySelectorAll(".nav").forEach(x=>
-   x.classList.toggle("active",x===b)
-  );
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",async()=>{
+ document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ $(b.dataset.page+"Page").classList.remove("hidden");
 
-  document.querySelectorAll(".page").forEach(x=>
-   x.classList.add("hidden")
-  );
-
-  $(b.dataset.page+"Page").classList.remove("hidden");
-
-  if(b.dataset.page==="creators")await loadCreators();
-  if(b.dataset.page==="works")await loadWorks();
-  if(b.dataset.page==="dashboard")await loadDashboard();
- });
-});
+ if(b.dataset.page==="creators")await loadCreators();
+ if(b.dataset.page==="works")await loadWorks();
+ if(b.dataset.page==="dashboard")await loadDashboard();
+}));
 
 db.auth.onAuthStateChange(event=>{
  if(event==="SIGNED_OUT"){
