@@ -391,6 +391,98 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
  </div>
 </div>
 
+<!-- WORK MODAL -->
+<div id="workModal" class="modal hidden">
+ <div class="modal-card">
+  <h2 id="workModalTitle">作品新規登録</h2>
+
+  <div class="note">
+   登録した作品は、選択したクリエイターの個展ページに紐付けられます。
+  </div>
+
+  <form id="workForm">
+   <input id="workId" type="hidden">
+
+   <div class="form-grid">
+
+    <div class="field full">
+     <label for="workCreator">クリエイター *</label>
+     <select id="workCreator" required>
+      <option value="">クリエイターを選択してください</option>
+     </select>
+    </div>
+
+    <div class="field full">
+     <label>作品画像 *</label>
+     <div class="avatar-upload">
+      <img id="workPreview" class="avatar-preview"
+       style="display:none;" alt="作品画像プレビュー">
+
+      <input id="workFile" class="avatar-file-input"
+       type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+
+      <div class="avatar-upload-actions">
+       <button type="button" id="selectWorkImage" class="outline">
+        写真を選択
+       </button>
+       <button type="button" id="uploadWorkImage" class="primary">
+        R2へアップロード
+       </button>
+      </div>
+
+      <div id="workUploadStatus" class="avatar-upload-status">
+       作品画像を選択してください。
+      </div>
+
+      <input id="workImageUrl" type="url"
+       placeholder="アップロード後に画像URLが入ります">
+     </div>
+    </div>
+
+    <div class="field full">
+     <label for="workTitle">作品タイトル *</label>
+     <input id="workTitle" required maxlength="200">
+    </div>
+
+    <div class="field full">
+     <label for="workDescription">作品説明</label>
+     <textarea id="workDescription"
+      placeholder="作品についての説明"></textarea>
+    </div>
+
+    <div class="field">
+     <label for="workGenre">ジャンル</label>
+     <input id="workGenre">
+    </div>
+
+    <div class="field">
+     <label for="workOrder">表示順</label>
+     <input id="workOrder" type="number" min="0" value="0">
+    </div>
+
+    <div class="field full">
+     <label class="check">
+      <input id="workPublished" type="checkbox">
+      公開する
+     </label>
+    </div>
+
+   </div>
+
+   <div id="workFormError" class="error"></div>
+
+   <div class="form-actions">
+    <button type="button" id="cancelWork" class="outline">
+     キャンセル
+    </button>
+    <button type="submit" id="saveWork" class="primary">
+     保存する
+    </button>
+   </div>
+  </form>
+ </div>
+</div>
+
 <script>
 const SUPABASE_URL="https://soqoegeahclxxcnvugod.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
