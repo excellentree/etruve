@@ -779,29 +779,54 @@ const db = window.supabase.createClient(
    SUPABASE CONNECTION TEST
 ========================= */
 
-asyncasync function testSupabaseConnection() {
+
+async function testSupabaseConnection() {
 
   const status = document.getElementById("connectionStatus");
 
-  const { data, error } = await db
-    .from("creators")
-    .select("id")
-    .limit(1);
+  status.textContent = "Supabase 接続確認中...";
 
-  if (error) {
-    console.error(error);
-    status.textContent = "Supabase 接続失敗";
+  try {
+
+    const result = await Promise.race([
+
+      db
+        .from("creators")
+        .select("id")
+        .limit(1),
+
+      new Promise((_, reject) =>
+        setTimeout(
+          () => reject(new Error("接続がタイムアウトしました")),
+          10000
+        )
+      )
+
+    ]);
+
+    if (result.error) {
+      throw result.error;
+    }
+
+    status.textContent = "Supabase 接続成功！";
+    status.style.background = "#287a50";
+
+    console.log("Supabase connected!", result.data);
+
+  } catch (error) {
+
+    console.error("Supabase error:", error);
+
+    status.textContent =
+      "接続失敗：" + error.message;
+
     status.style.background = "#a83232";
-    return;
+
   }
-
-  console.log("Supabase connected!", data);
-
-  status.textContent = "Supabase 接続成功！";
-  status.style.background = "#287a50";
 }
 
 testSupabaseConnection();
+
 
 
 /* =========================
