@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#211f1b">
 <title>DISCOVER — ÉTRUVE</title>
 
-<!-- URLにcreatorがある場合、最初の描画前に判定 -->
 <script>
   if (new URLSearchParams(window.location.search).has("creator")) {
     document.documentElement.classList.add("direct-exhibition");
@@ -73,12 +72,7 @@ button {
   width: 55px;
   height: 1px;
   margin-top: 8px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--gold),
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
   animation: loadingPulse 1.5s ease-in-out infinite;
 }
 
@@ -93,7 +87,6 @@ button {
   }
 }
 
-/* 直接個展を開く場合はMuseumを最初から隠す */
 html.direct-exhibition #museum {
   display: none !important;
 }
@@ -145,7 +138,6 @@ html.direct-exhibition #directLoading {
   align-items: center;
   position: relative;
   overflow: hidden;
-
   background:
     radial-gradient(
       ellipse at 50% 48%,
@@ -204,14 +196,12 @@ html.direct-exhibition #directLoading {
   top: 28%;
   right: -260px;
   transform: rotate(-28deg);
-
   background: linear-gradient(
     90deg,
     transparent,
     rgba(225,198,147,.5),
     rgba(255,238,201,.9)
   );
-
   box-shadow: 0 0 10px rgba(225,198,147,.3);
   animation: trailMove 13s linear infinite;
   pointer-events: none;
@@ -274,15 +264,13 @@ html.direct-exhibition #directLoading {
   min-height: 330px;
   margin: 38px auto 0;
   padding: 13px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
+  position: relative;
   background: rgba(239,230,213,.08);
   border: 1px solid rgba(201,169,110,.35);
   box-shadow: 0 25px 70px rgba(0,0,0,.35);
-
   cursor: pointer;
 }
 
@@ -290,11 +278,9 @@ html.direct-exhibition #directLoading {
   width: 100%;
   height: 100%;
   position: relative;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   overflow: hidden;
   transition: opacity .35s ease;
 }
@@ -319,6 +305,63 @@ html.direct-exhibition #directLoading {
     rgba(0,0,0,.12)
   );
   pointer-events: none;
+}
+
+/* SWIPE HINT */
+
+.swipe-hint {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  color: rgba(255,248,232,.82);
+  font-family: Georgia, serif;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+  text-shadow: 0 2px 12px rgba(0,0,0,.65);
+}
+
+.swipe-hint.show {
+  opacity: 1;
+}
+
+.swipe-hint.hide {
+  opacity: 0;
+}
+
+.swipe-hint-label {
+  font-size: 11px;
+  letter-spacing: 5px;
+}
+
+.swipe-hint-arrows {
+  font-size: 23px;
+  letter-spacing: 8px;
+  animation: swipeMotion 1.8s ease-in-out infinite;
+}
+
+.swipe-hint-sub {
+  font-size: 8px;
+  letter-spacing: 3px;
+  opacity: .8;
+}
+
+@keyframes swipeMotion {
+  0%, 100% {
+    transform: translateX(0);
+    opacity: .55;
+  }
+  50% {
+    transform: translateX(8px);
+    opacity: 1;
+  }
 }
 
 /* PLACEHOLDER ARTWORK */
@@ -540,7 +583,6 @@ html.direct-exhibition #directLoading {
   width: 100%;
   margin-bottom: 22px;
   break-inside: avoid;
-
   color: #29251f;
   text-decoration: none;
   cursor: default;
@@ -564,33 +606,20 @@ html.direct-exhibition #directLoading {
   width: 100%;
   height: auto;
   object-fit: contain;
-  transition: transform .5s ease;
-}
-
-/* 作品画像の演出 */
-
-.work-image {
-  overflow: hidden;
-}
-
-.work-image img {
   transition:
     transform .7s cubic-bezier(.2,.7,.2,1),
     opacity .7s ease;
 }
 
-/* PC：ホバー時 */
 .work-card.is-clickable:hover .work-image img {
   transform: scale(1.04);
   opacity: .88;
 }
 
-/* タップ時 */
 .work-card.is-clickable:active .work-image img {
   transform: scale(1.02);
 }
 
-/* スマホ：タップ時の演出 */
 @media (hover: none) {
   .work-card.is-clickable:active .work-image img {
     transform: scale(1.025);
@@ -640,11 +669,9 @@ html.direct-exhibition #directLoading {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-
   max-width: 650px;
   margin: 55px auto 0;
   padding-top: 28px;
-
   border-top: 1px solid rgba(201,169,110,.35);
 }
 
@@ -654,16 +681,13 @@ html.direct-exhibition #directLoading {
   justify-content: center;
   min-width: 130px;
   padding: 12px 20px;
-
   border: 1px solid #c9a96e;
   color: #8c7655;
   background: transparent;
-
   text-decoration: none;
   font-family: Georgia, serif;
   font-size: 10px;
   letter-spacing: 2px;
-
   transition: .3s ease;
 }
 
@@ -728,6 +752,14 @@ html.direct-exhibition #directLoading {
     margin-top: 23px;
   }
 
+  .swipe-hint-label {
+    font-size: 10px;
+  }
+
+  .swipe-hint-arrows {
+    font-size: 21px;
+  }
+
   .exhibition {
     padding: 95px 6% 50px;
   }
@@ -778,9 +810,7 @@ html.direct-exhibition #directLoading {
 
 <body>
 
-<!-- =========================
-     DIRECT EXHIBITION LOADING
-========================= -->
+<!-- DIRECT EXHIBITION LOADING -->
 
 <div id="directLoading">
   <div class="loading-logo">ÉTRUVE</div>
@@ -788,10 +818,7 @@ html.direct-exhibition #directLoading {
   <div class="loading-line"></div>
 </div>
 
-
-<!-- =========================
-     HEADER
-========================= -->
+<!-- HEADER -->
 
 <header class="header">
 
@@ -805,10 +832,7 @@ html.direct-exhibition #directLoading {
 
 </header>
 
-
-<!-- =========================
-     MUSEUM MODE
-========================= -->
+<!-- MUSEUM MODE -->
 
 <main class="museum" id="museum">
 
@@ -839,8 +863,6 @@ html.direct-exhibition #directLoading {
       作品との出会いから、まだ知らない才能を見つける。
     </p>
 
-    <!-- ARTWORK -->
-
     <div class="artwork-frame" id="artworkFrame">
 
       <div class="artwork art-1" id="mainArtwork">
@@ -851,9 +873,15 @@ html.direct-exhibition #directLoading {
 
       </div>
 
-    </div>
+      <!-- SWIPE GUIDE -->
 
-    <!-- ARTWORK INFORMATION -->
+      <div class="swipe-hint" id="swipeHint">
+        <div class="swipe-hint-label">SWIPE</div>
+        <div class="swipe-hint-arrows">← →</div>
+        <div class="swipe-hint-sub">DISCOVER MORE</div>
+      </div>
+
+    </div>
 
     <div class="art-info">
 
@@ -870,8 +898,6 @@ html.direct-exhibition #directLoading {
       </div>
 
     </div>
-
-    <!-- CONTROLS -->
 
     <div class="museum-controls">
 
@@ -895,10 +921,7 @@ html.direct-exhibition #directLoading {
 
 </main>
 
-
-<!-- =========================
-     EXHIBITION MODE
-========================= -->
+<!-- EXHIBITION MODE -->
 
 <section class="exhibition" id="exhibition">
 
@@ -926,16 +949,11 @@ html.direct-exhibition #directLoading {
 
   </div>
 
-  <!-- WORKS FIRST -->
-
   <div class="work-grid" id="workGrid"></div>
-
-  <!-- CREATOR LINKS AFTER WORKS -->
 
   <div class="creator-links" id="creatorLinks"></div>
 
 </section>
-
 
 <div id="connectionStatus"
 style="
@@ -976,6 +994,112 @@ let artworks = [];
 let currentIndex = 0;
 let currentCreator = null;
 let suppressArtworkClick = false;
+let swipeHintTimer = null;
+
+const LAST_START_KEY = "etruve_last_museum_creator";
+const SWIPE_HINT_KEY = "etruve_swipe_hint_seen";
+
+
+/* =========================
+   LOCAL STORAGE SAFE ACCESS
+========================= */
+
+function getSavedValue(key){
+
+  try {
+    return localStorage.getItem(key);
+  } catch(error) {
+    return null;
+  }
+
+}
+
+function saveValue(key, value){
+
+  try {
+    localStorage.setItem(key, value);
+  } catch(error) {
+    // ストレージが使えない場合も通常動作を継続
+  }
+
+}
+
+
+/* =========================
+   SWIPE HINT
+========================= */
+
+function showSwipeHint(){
+
+  const hint = $("swipeHint");
+
+  if(!hint) return;
+
+  // 一度案内を見たユーザーには再表示しない
+  if(getSavedValue(SWIPE_HINT_KEY) === "true") return;
+
+  hint.classList.add("show");
+
+  swipeHintTimer = setTimeout(() => {
+    hint.classList.remove("show");
+    hint.classList.add("hide");
+  }, 3500);
+
+}
+
+
+function hideSwipeHint(){
+
+  const hint = $("swipeHint");
+
+  if(!hint) return;
+
+  if(swipeHintTimer){
+    clearTimeout(swipeHintTimer);
+  }
+
+  hint.classList.remove("show");
+  hint.classList.add("hide");
+
+  saveValue(SWIPE_HINT_KEY, "true");
+
+}
+
+
+/* =========================
+   RANDOM START
+========================= */
+
+function selectRandomStartingCreator(){
+
+  if(!artworks.length) return;
+
+  const previousCreatorId = getSavedValue(LAST_START_KEY);
+
+  let candidates = artworks;
+
+  // 前回と同じクリエイターを避ける
+  if(artworks.length > 1 && previousCreatorId){
+
+    candidates = artworks.filter(item =>
+      String(item.creatorId) !== String(previousCreatorId)
+    );
+
+  }
+
+  const randomIndex = Math.floor(
+    Math.random() * candidates.length
+  );
+
+  const selected = candidates[randomIndex];
+
+  currentIndex = artworks.findIndex(item =>
+    String(item.creatorId) === String(selected.creatorId)
+  );
+
+  saveValue(LAST_START_KEY, String(selected.creatorId));
+
+}
 
 
 /* =========================
@@ -1065,7 +1189,6 @@ async function loadArtworks(){
 
     if(error) throw error;
 
-
     // クリエイターごとに代表作品を1点だけ選ぶ
     // display_order が最も小さい作品を採用
 
@@ -1111,16 +1234,16 @@ async function loadArtworks(){
       $("progress").innerHTML = "";
 
       return;
+
     }
 
     setStatus("作品の読み込みに成功しました！");
 
-    currentIndex = 0;
-    renderMuseum();
-
   }catch(error){
 
     console.error("作品取得エラー:", error);
+
+    artworks = [];
 
     setStatus("読み込み失敗：" + error.message, false);
 
@@ -1211,6 +1334,8 @@ function renderMuseum(){
 
       event.stopPropagation();
 
+      hideSwipeHint();
+
       currentIndex = index;
       renderMuseum();
 
@@ -1249,8 +1374,19 @@ function prevArtwork(){
 
 }
 
-$("nextButton").addEventListener("click", nextArtwork);
-$("prevButton").addEventListener("click", prevArtwork);
+$("nextButton").addEventListener("click", () => {
+
+  hideSwipeHint();
+  nextArtwork();
+
+});
+
+$("prevButton").addEventListener("click", () => {
+
+  hideSwipeHint();
+  prevArtwork();
+
+});
 
 
 /* =========================
@@ -1284,6 +1420,8 @@ artworkFrame.addEventListener("touchend", event => {
   ){
 
     suppressArtworkClick = true;
+
+    hideSwipeHint();
 
     if(diffX < 0){
       nextArtwork();
@@ -1363,6 +1501,8 @@ function renderCreatorLinks(creator){
 async function openExhibition(){
 
   if(!artworks.length || suppressArtworkClick) return;
+
+  hideSwipeHint();
 
   const item = artworks[currentIndex];
 
@@ -1444,7 +1584,7 @@ async function openExhibition(){
         card.rel = "noopener noreferrer";
         card.setAttribute(
           "aria-label",
-          work.title + " - VISIT SHOP"
+          (work.title || "作品") + " - VISIT SHOP"
         );
 
       }
@@ -1515,7 +1655,6 @@ async function openExhibition(){
   // 作品一覧の後に外部リンクを表示
   renderCreatorLinks(creator);
 
-
   $("museum").style.display = "none";
   $("exhibition").classList.add("show");
 
@@ -1536,7 +1675,6 @@ $("backButton").addEventListener("click", () => {
 
   $("exhibition").classList.remove("show");
 
-  // 直接個展モードを解除
   document.documentElement.classList.remove("direct-exhibition");
 
   $("directLoading").style.display = "none";
@@ -1544,6 +1682,9 @@ $("backButton").addEventListener("click", () => {
   $("museum").style.display = "flex";
 
   $("headerLabel").textContent = "MUSEUM MODE";
+
+  // 個展から戻ったときは現在の作品位置を維持
+  renderMuseum();
 
   window.scrollTo(0, 0);
 
@@ -1565,54 +1706,64 @@ async function initializeDiscover(){
   // 公開作品を読み込む
   await loadArtworks();
 
-  // 通常アクセスならMuseum Mode
-  if(!creatorId) return;
 
-  // 作品の読み込みに失敗した場合
-  if(!artworks.length){
+  // PÉPITEなどからの直接アクセス
+  if(creatorId){
 
-    setStatus(
-      "作品を読み込めませんでした。",
-      false
+    if(!artworks.length){
+
+      setStatus(
+        "作品を読み込めませんでした。",
+        false
+      );
+
+      $("directLoading").style.display = "none";
+      document.documentElement.classList.remove("direct-exhibition");
+      $("museum").style.display = "flex";
+
+      return;
+    }
+
+    const targetIndex = artworks.findIndex(item =>
+      String(item.creatorId) === String(creatorId)
     );
 
-    $("directLoading").style.display = "none";
-    document.documentElement.classList.remove("direct-exhibition");
+    if(targetIndex === -1){
 
-    $("museum").style.display = "flex";
+      setStatus(
+        "指定されたクリエイターは公開されていません。",
+        false
+      );
+
+      $("directLoading").style.display = "none";
+      document.documentElement.classList.remove("direct-exhibition");
+      $("museum").style.display = "flex";
+
+      return;
+    }
+
+    // 指定クリエイターを優先
+    currentIndex = targetIndex;
+
+    await openExhibition();
+
+    $("directLoading").style.display = "none";
 
     return;
   }
 
-  // 指定されたクリエイターを検索
-  const targetIndex = artworks.findIndex(item =>
-    String(item.creatorId) === String(creatorId)
-  );
 
-  // クリエイターが見つからない場合
-  if(targetIndex === -1){
+  // 通常アクセス：ランダムなクリエイターから開始
+  if(artworks.length){
 
-    setStatus(
-      "指定されたクリエイターは公開されていません。",
-      false
-    );
+    selectRandomStartingCreator();
 
-    $("directLoading").style.display = "none";
-    document.documentElement.classList.remove("direct-exhibition");
+    renderMuseum();
 
-    $("museum").style.display = "flex";
+    // 初回だけスワイプ案内を表示
+    showSwipeHint();
 
-    return;
   }
-
-  // 対象クリエイターを選択
-  currentIndex = targetIndex;
-
-  // そのまま個展を開く
-  await openExhibition();
-
-  // 個展の表示準備ができたらローディングを終了
-  $("directLoading").style.display = "none";
 
 }
 
