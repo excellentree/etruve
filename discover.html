@@ -7,6 +7,13 @@
 <meta name="theme-color" content="#211f1b">
 <title>DISCOVER — ÉTRUVE</title>
 
+<!-- URLにcreatorがある場合、最初の描画前に判定 -->
+<script>
+  if (new URLSearchParams(window.location.search).has("creator")) {
+    document.documentElement.classList.add("direct-exhibition");
+  }
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -31,6 +38,68 @@ body {
 
 button {
   font: inherit;
+}
+
+/* =========================
+   DIRECT EXHIBITION LOADING
+========================= */
+
+#directLoading {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--ivory);
+  color: #8c7655;
+  font-family: Georgia, serif;
+}
+
+#directLoading .loading-logo {
+  font-size: 25px;
+  letter-spacing: 6px;
+}
+
+#directLoading .loading-text {
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: #a99a83;
+}
+
+#directLoading .loading-line {
+  width: 55px;
+  height: 1px;
+  margin-top: 8px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold),
+    transparent
+  );
+  animation: loadingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes loadingPulse {
+  0%, 100% {
+    opacity: .3;
+    transform: scaleX(.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* 直接個展を開く場合はMuseumを最初から隠す */
+html.direct-exhibition #museum {
+  display: none !important;
+}
+
+html.direct-exhibition #directLoading {
+  display: flex;
 }
 
 /* =========================
@@ -498,7 +567,6 @@ button {
   transition: transform .5s ease;
 }
 
-
 /* 作品画像の演出 */
 
 .work-image {
@@ -529,7 +597,6 @@ button {
     opacity: .88;
   }
 }
-
 
 .work-image.tall {
   height: 360px;
@@ -710,6 +777,17 @@ button {
 </head>
 
 <body>
+
+<!-- =========================
+     DIRECT EXHIBITION LOADING
+========================= -->
+
+<div id="directLoading">
+  <div class="loading-logo">ÉTRUVE</div>
+  <div class="loading-text">LOADING EXHIBITION</div>
+  <div class="loading-line"></div>
+</div>
+
 
 <!-- =========================
      HEADER
@@ -1457,6 +1535,12 @@ artworkFrame.addEventListener("click", openExhibition);
 $("backButton").addEventListener("click", () => {
 
   $("exhibition").classList.remove("show");
+
+  // 直接個展モードを解除
+  document.documentElement.classList.remove("direct-exhibition");
+
+  $("directLoading").style.display = "none";
+
   $("museum").style.display = "flex";
 
   $("headerLabel").textContent = "MUSEUM MODE";
@@ -1472,31 +1556,51 @@ $("backButton").addEventListener("click", () => {
 
 async function initializeDiscover(){
 
-  // まず公開作品を読み込む
-  await loadArtworks();
-
-  // URLからクリエイターIDを取得
   const params = new URLSearchParams(
     window.location.search
   );
 
   const creatorId = params.get("creator");
 
-  // 通常アクセスならMuseum Modeのまま
+  // 公開作品を読み込む
+  await loadArtworks();
+
+  // 通常アクセスならMuseum Mode
   if(!creatorId) return;
+
+  // 作品の読み込みに失敗した場合
+  if(!artworks.length){
+
+    setStatus(
+      "作品を読み込めませんでした。",
+      false
+    );
+
+    $("directLoading").style.display = "none";
+    document.documentElement.classList.remove("direct-exhibition");
+
+    $("museum").style.display = "flex";
+
+    return;
+  }
 
   // 指定されたクリエイターを検索
   const targetIndex = artworks.findIndex(item =>
     String(item.creatorId) === String(creatorId)
   );
 
-  // 見つからなかった場合
+  // クリエイターが見つからない場合
   if(targetIndex === -1){
 
     setStatus(
       "指定されたクリエイターは公開されていません。",
       false
     );
+
+    $("directLoading").style.display = "none";
+    document.documentElement.classList.remove("direct-exhibition");
+
+    $("museum").style.display = "flex";
 
     return;
   }
@@ -1507,10 +1611,12 @@ async function initializeDiscover(){
   // そのまま個展を開く
   await openExhibition();
 
+  // 個展の表示準備ができたらローディングを終了
+  $("directLoading").style.display = "none";
+
 }
 
 initializeDiscover();
-
 
 </script>
 
