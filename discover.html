@@ -757,7 +757,20 @@ button {
 
 </section>
 
-
+<div id="connectionStatus"
+style="
+position:fixed;
+bottom:15px;
+left:15px;
+z-index:9999;
+padding:10px 16px;
+background:#333;
+color:white;
+font-size:12px;
+border-radius:20px;
+">
+Supabase 接続確認中...
+</div>
 <script>
   
 /* =========================
@@ -1321,19 +1334,6 @@ document.getElementById("backButton").addEventListener(
 renderMuseum();
 
 </script>
-<div id="connectionStatus"
-style="
-position:fixed;
-bottom:15px;
-left:15px;
-z-index:9999;
-padding:10px 16px;
-background:#333;
-color:white;
-font-size:12px;
-border-radius:20px;
-">
-Supabase 接続確認中...
-</div>
+
 </body>
 </html>
