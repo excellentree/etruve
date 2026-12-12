@@ -329,20 +329,32 @@ async function loadDashboard(){
  $("recentCreators").innerHTML='<div class="loading">読み込み中...</div>';
 
  const [c,w]=await Promise.all([
-  db.from("creators").select("id,display_name,genre,is_published,created_at").order("created_at",{ascending:false}),
+  db.from("creators")
+    .select("id,display_name,genre,is_published,created_at")
+    .order("created_at",{ascending:false}),
   db.from("works").select("id")
  ]);
 
  if(c.error||w.error){
-  $("recentCreators").innerHTML='<div class="error">取得エラー: '+esc((c.error||w.error).message)+'</div>';
+  $("recentCreators").innerHTML=
+   '<div class="error">取得エラー: '+esc((c.error||w.error).message)+'</div>';
   return;
  }
 
- creatorCache=c.data||[];
- $("creatorCount").textContent=creatorCache.length;
- $("publishedCount").textContent=creatorCache.filter(x=>x.is_published).length;
- $("workCount").textContent=(w.data||[]).length;
- renderCreators("recentCreators",creatorCache.slice(0,5),false);
+ const dashboardCreators=c.data||[];
+ const works=w.data||[];
+
+ $("creatorCount").textContent=dashboardCreators.length;
+ $("publishedCount").textContent=
+  dashboardCreators.filter(x=>x.is_published).length;
+ $("workCount").textContent=works.length;
+
+ // creatorCacheは上書きしない
+ renderCreators(
+  "recentCreators",
+  dashboardCreators.slice(0,5),
+  false
+ );
 }
 
 async function loadCreators(){
