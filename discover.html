@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#211f1b">
 <title>DISCOVER — ÉTRUVE</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --ivory: #f5f1e8;
@@ -215,8 +217,6 @@ button {
   cursor: pointer;
 }
 
-/* IMAGE AREA */
-
 .artwork {
   width: 100%;
   height: 100%;
@@ -230,11 +230,6 @@ button {
   transition: opacity .35s ease;
 }
 
-/* REAL IMAGE
-   元の縦横比を維持
-   トリミングしない
-*/
-
 .artwork img {
   display: block;
   max-width: 100%;
@@ -243,8 +238,6 @@ button {
   height: auto;
   object-fit: contain;
 }
-
-/* PLACEHOLDER ARTWORK */
 
 .artwork::after {
   content: "";
@@ -258,6 +251,8 @@ button {
   );
   pointer-events: none;
 }
+
+/* PLACEHOLDER ARTWORK */
 
 .art-1 {
   background:
@@ -461,6 +456,55 @@ button {
 }
 
 /* =========================
+   CREATOR EXTERNAL LINKS
+========================= */
+
+.creator-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 30px auto 0;
+}
+
+.creator-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 130px;
+  padding: 12px 20px;
+
+  border: 1px solid #c9a96e;
+  color: #8c7655;
+  background: transparent;
+
+  text-decoration: none;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+
+  transition: .3s ease;
+}
+
+.creator-link:hover {
+  background: #c9a96e;
+  color: #211f1b;
+}
+
+.creator-link.shop {
+  background: #211f1b;
+  border-color: #211f1b;
+  color: #f5f1e8;
+}
+
+.creator-link.shop:hover {
+  background: #c9a96e;
+  border-color: #c9a96e;
+  color: #211f1b;
+}
+
+/* =========================
    MASONRY GRID
 ========================= */
 
@@ -488,16 +532,12 @@ button {
   justify-content: center;
 }
 
-/* 実画像は幅100%、高さ自動で比率維持 */
-
 .work-image img {
   display: block;
   width: 100%;
   height: auto;
   object-fit: contain;
 }
-
-/* 仮画像用サイズ */
 
 .work-image.tall {
   height: 360px;
@@ -586,6 +626,17 @@ button {
     font-size: 36px;
   }
 
+  .creator-links {
+    gap: 9px;
+    margin-top: 25px;
+  }
+
+  .creator-link {
+    min-width: 125px;
+    padding: 11px 14px;
+    font-size: 9px;
+  }
+
   .work-grid {
     columns: 2;
     column-gap: 12px;
@@ -608,7 +659,6 @@ button {
   }
 }
 </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
@@ -663,7 +713,6 @@ button {
       作品との出会いから、まだ知らない才能を見つける。
     </p>
 
-
     <!-- ARTWORK -->
 
     <div class="artwork-frame" id="artworkFrame">
@@ -677,7 +726,6 @@ button {
       </div>
 
     </div>
-
 
     <!-- ARTWORK INFORMATION -->
 
@@ -696,7 +744,6 @@ button {
       </div>
 
     </div>
-
 
     <!-- CONTROLS -->
 
@@ -751,6 +798,10 @@ button {
       作品を通して、その人だけの世界に触れる。
     </p>
 
+    <!-- CREATOR LINKS -->
+
+    <div class="creator-links" id="creatorLinks"></div>
+
   </div>
 
   <div class="work-grid" id="workGrid"></div>
@@ -771,8 +822,9 @@ border-radius:20px;
 ">
 Supabase 接続確認中...
 </div>
+
+
 <script>
-  
 
 /* =========================
    SUPABASE CONNECTION
@@ -796,16 +848,20 @@ let currentIndex = 0;
 let currentCreator = null;
 let suppressArtworkClick = false;
 
+
 /* =========================
    CONNECTION STATUS
 ========================= */
 
 function setStatus(message, success = true){
+
   const status = $("connectionStatus");
 
   status.textContent = message;
   status.style.background = success ? "#287a50" : "#a83232";
+
 }
+
 
 /* =========================
    LOAD PUBLISHED WORKS
@@ -835,6 +891,10 @@ async function loadArtworks(){
           bio,
           introduction,
           slug,
+          website_url,
+          shop_url,
+          instagram_url,
+          contact_url,
           is_published
         )
       `)
@@ -844,7 +904,7 @@ async function loadArtworks(){
 
     if(error) throw error;
 
-    
+
     // クリエイターごとに代表作品を1点だけ選ぶ
     // display_order が最も小さい作品を採用
 
@@ -906,7 +966,9 @@ async function loadArtworks(){
     setStatus("読み込み失敗：" + error.message, false);
 
   }
+
 }
+
 
 /* =========================
    MUSEUM DISPLAY
@@ -968,7 +1030,9 @@ function renderMuseum(){
 
   }, 180);
 
+
   // プログレスドット
+
   $("progress").innerHTML = "";
 
   artworks.forEach((work, index) => {
@@ -999,6 +1063,7 @@ function renderMuseum(){
 
 }
 
+
 /* =========================
    NEXT / PREVIOUS
 ========================= */
@@ -1028,6 +1093,7 @@ function prevArtwork(){
 $("nextButton").addEventListener("click", nextArtwork);
 $("prevButton").addEventListener("click", prevArtwork);
 
+
 /* =========================
    TOUCH / SWIPE
 ========================= */
@@ -1043,6 +1109,7 @@ artworkFrame.addEventListener("touchstart", event => {
   touchStartY = event.changedTouches[0].screenY;
 
 }, { passive: true });
+
 
 artworkFrame.addEventListener("touchend", event => {
 
@@ -1073,6 +1140,83 @@ artworkFrame.addEventListener("touchend", event => {
 
 }, { passive: true });
 
+
+/* =========================
+   CREATOR EXTERNAL LINKS
+========================= */
+
+function renderCreatorLinks(creator){
+
+  const linksContainer = $("creatorLinks");
+
+  linksContainer.innerHTML = "";
+
+  const creatorLinks = [
+    {
+      label: "INSTAGRAM",
+      url: creator.instagram_url
+    },
+    {
+      label: "OFFICIAL SITE",
+      url: creator.website_url
+    },
+    {
+      label: "VISIT SHOP",
+      url: creator.shop_url,
+      className: "shop"
+    },
+    {
+      label: "CONTACT",
+      url: creator.contact_url
+    }
+  ];
+
+  creatorLinks.forEach(link => {
+
+    const url = (link.url || "").trim();
+
+    if(!url) return;
+
+    // http / https のURLだけリンクとして使用
+    try{
+
+      const parsedUrl = new URL(url);
+
+      if(
+        parsedUrl.protocol !== "https:" &&
+        parsedUrl.protocol !== "http:"
+      ){
+        return;
+      }
+
+    }catch(error){
+
+      console.warn("無効なURLをスキップしました:", url);
+      return;
+
+    }
+
+    const a = document.createElement("a");
+
+    a.className =
+      "creator-link " + (link.className || "");
+
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = link.label;
+
+    linksContainer.appendChild(a);
+
+  });
+
+  // URLが登録されている場合だけ表示
+  linksContainer.style.display =
+    linksContainer.children.length ? "flex" : "none";
+
+}
+
+
 /* =========================
    EXHIBITION MODE
 ========================= */
@@ -1098,12 +1242,19 @@ async function openExhibition(){
     creator.bio ||
     "作品を通して、その人だけの世界に触れる。";
 
+
+  // クリエイターの外部リンクを表示
+  renderCreatorLinks(creator);
+
+
   const grid = $("workGrid");
 
   grid.innerHTML =
     '<div style="text-align:center;padding:40px;color:#81796e;">作品を読み込んでいます...</div>';
 
+
   // 同じクリエイターの公開作品を取得
+
   const { data, error } = await db
     .from("works")
     .select(`
@@ -1124,6 +1275,7 @@ async function openExhibition(){
     .eq("is_published", true)
     .eq("creators.is_published", true)
     .order("display_order", { ascending: true });
+
 
   if(error){
 
@@ -1153,6 +1305,7 @@ async function openExhibition(){
         image.loading = "lazy";
 
         image.onerror = () => {
+
           imageArea.innerHTML = "";
           imageArea.className = "work-image art-1";
 
@@ -1161,6 +1314,7 @@ async function openExhibition(){
           mark.textContent = "ÉTRUVE";
 
           imageArea.appendChild(mark);
+
         };
 
         imageArea.appendChild(image);
@@ -1191,6 +1345,7 @@ async function openExhibition(){
 
     });
 
+
     if(!data || !data.length){
 
       grid.innerHTML =
@@ -1199,6 +1354,7 @@ async function openExhibition(){
     }
 
   }
+
 
   $("museum").style.display = "none";
   $("exhibition").classList.add("show");
@@ -1210,6 +1366,7 @@ async function openExhibition(){
 }
 
 artworkFrame.addEventListener("click", openExhibition);
+
 
 /* =========================
    BACK TO MUSEUM
@@ -1225,6 +1382,7 @@ $("backButton").addEventListener("click", () => {
   window.scrollTo(0, 0);
 
 });
+
 
 /* =========================
    INITIALIZE
