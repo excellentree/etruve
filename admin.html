@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -6,14 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ÉTRUVE ADMIN</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--ivory:#f5f1e8;--paper:#fffdf8;--ink:#211f1b;--muted:#888278;--gold:#c9a96e;--line:#e7e0d4;--red:#a94b43}
+:root{
+ --ivory:#f5f1e8;
+ --paper:#fffdf8;
+ --ink:#211f1b;
+ --muted:#888278;
+ --gold:#c9a96e;
+ --line:#e7e0d4;
+ --red:#a94b43;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ivory);color:var(--ink);font-family:Arial,"Noto Sans JP",sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-.login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#fffdf8,transparent 65%),var(--ivory)}
+
+.login-screen{
+ min-height:100vh;display:grid;place-items:center;padding:24px;
+ background:radial-gradient(circle at 50% 35%,#fffdf8,transparent 65%),var(--ivory)
+}
 .login-card{width:100%;max-width:420px;padding:48px 36px;background:var(--paper);border:1px solid var(--line);text-align:center}
 .logo{font:34px Georgia,serif;letter-spacing:5px}
 .login-sub{margin-top:10px;font-size:10px;letter-spacing:4px;color:var(--gold)}
@@ -23,6 +35,7 @@ button{cursor:pointer}
 .login-card .primary{width:100%;padding:15px}
 .message,.error{color:var(--red);font-size:13px}
 .message{min-height:22px;margin-top:15px}
+
 .layout{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
 .sidebar{padding:35px 22px;background:var(--ink);color:white}
 .brand{font:24px Georgia,serif;letter-spacing:3px}
@@ -56,6 +69,7 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
 .small.dark{background:var(--ink);color:var(--gold)}
 .small.red{color:var(--red)}
 .empty,.loading{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+
 .modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:#211f1bcc}
 .modal-card{width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:25px;background:var(--ivory)}
 .modal h2{margin:0 0 18px;font:400 27px Georgia,serif}
@@ -72,6 +86,40 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
 .user-status{min-height:18px;font-size:12px;color:#6d604b}
 .user-id-display{padding:10px 12px;background:#eee8dc;color:#6d604b;font-size:11px;word-break:break-all}
 .field input:disabled,.field select:disabled{background:#eeeae2;color:#777}
+
+/* PROFILE IMAGE UPLOAD */
+.avatar-upload{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ padding:14px;
+ background:#f0eadd;
+ border:1px solid var(--line);
+}
+.avatar-preview{
+ width:120px;
+ height:120px;
+ object-fit:contain;
+ background:white;
+ border:1px solid var(--line);
+}
+.avatar-upload-actions{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+}
+.avatar-upload-actions button{
+ padding:10px 14px;
+}
+.avatar-upload-status{
+ min-height:18px;
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.6;
+}
+.avatar-token{margin-top:8px}
+.avatar-file-input{display:none}
+
 @media(max-width:800px){
  .layout{grid-template-columns:1fr}
  .sidebar{padding:20px}
@@ -92,6 +140,7 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
 }
 </style>
 </head>
+
 <body>
 
 <section id="loginScreen" class="login-screen">
@@ -221,8 +270,8 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
     </div>
 
     <div class="field">
-     <label for="slug">公開URL用ID（スラッグ）</label>
-     <input id="slug" maxlength="120">
+     <label for="slug">ショップURL名</label>
+     <input id="slug" maxlength="120" placeholder="例：etruve-art">
     </div>
 
     <div class="field">
@@ -230,9 +279,60 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
      <input id="genre">
     </div>
 
-    <div class="field">
-     <label for="avatarUrl">プロフィール画像URL</label>
-     <input id="avatarUrl" type="url">
+    <!-- PROFILE IMAGE -->
+    <div class="field full">
+     <label>プロフィール画像</label>
+
+     <div class="avatar-upload">
+
+      <img
+       id="avatarPreview"
+       class="avatar-preview"
+       src=""
+       alt="プロフィール画像プレビュー"
+       style="display:none;"
+      >
+
+      <input
+       id="avatarFile"
+       class="avatar-file-input"
+       type="file"
+       accept="image/jpeg,image/png,image/webp,image/gif"
+      >
+
+      <div class="avatar-upload-actions">
+       <button type="button" id="selectAvatar" class="outline">
+        画像を選択
+       </button>
+
+       <button type="button" id="uploadAvatar" class="primary">
+        R2へアップロード
+       </button>
+      </div>
+
+      <div class="field avatar-token">
+       <label for="uploadToken">UPLOAD TOKEN</label>
+       <input
+        id="uploadToken"
+        type="password"
+        autocomplete="off"
+        placeholder="アップロード用トークン"
+       >
+       <div class="user-help">
+        初回のみ入力してください。この画面を開いている間だけ保持されます。
+       </div>
+      </div>
+
+      <div id="avatarUploadStatus" class="avatar-upload-status">
+       画像を選択してください。
+      </div>
+
+      <div class="field">
+       <label for="avatarUrl">画像URL</label>
+       <input id="avatarUrl" type="url" placeholder="アップロード後に自動入力">
+      </div>
+
+     </div>
     </div>
 
     <div class="field full">
@@ -286,6 +386,10 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
 const SUPABASE_URL="https://soqoegeahclxxcnvugod.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+const IMAGE_API_URL=
+ "https://etruve-image-api.excellentree-55.workers.dev/";
+
 const $=id=>document.getElementById(id);
 
 let currentUser=null;
@@ -295,12 +399,20 @@ let authUsers=[];
 let authUsersLoaded=false;
 let authUsersLoading=false;
 
+/* IMAGE UPLOAD STATE */
+let uploadToken="";
+let avatarSelectedFile=null;
+let avatarPreviewUrl="";
+
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-function date(v){return v?new Date(v).toLocaleDateString("ja-JP"):"—";}
+
+function date(v){
+ return v?new Date(v).toLocaleDateString("ja-JP"):"—";
+}
 
 function showLogin(msg=""){
  $("loginScreen").classList.remove("hidden");
@@ -310,59 +422,87 @@ function showLogin(msg=""){
 
 async function checkAdmin(){
  const {data:{session},error}=await db.auth.getSession();
- if(error||!session){showLogin();return;}
+
+ if(error||!session){
+  showLogin();
+  return;
+ }
 
  currentUser=session.user;
 
  const {data,error:ae}=await db.from("admin_users")
-  .select("user_id").eq("user_id",currentUser.id).maybeSingle();
+  .select("user_id")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
 
- if(ae){showLogin("管理者確認エラー: "+ae.message);return;}
- if(!data){showLogin("このアカウントは管理者登録されていません。");return;}
+ if(ae){
+  showLogin("管理者確認エラー: "+ae.message);
+  return;
+ }
+
+ if(!data){
+  showLogin("このアカウントは管理者登録されていません。");
+  return;
+ }
 
  $("loginScreen").classList.add("hidden");
  $("adminLayout").classList.remove("hidden");
  $("adminEmail").textContent=currentUser.email||"";
+
  await loadDashboard();
 }
 
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  $("loginMessage").textContent="ログイン中...";
+
  const {error}=await db.auth.signInWithPassword({
   email:$("email").value.trim(),
   password:$("password").value
  });
+
  if(error){
   $("loginMessage").textContent="ログインできませんでした。入力内容を確認してください。";
   return;
  }
+
  await checkAdmin();
 });
 
 $("logout").addEventListener("click",async()=>{
  await db.auth.signOut();
+
  currentUser=null;
  authUsers=[];
  authUsersLoaded=false;
+
+ uploadToken="";
+ $("uploadToken").value="";
+
  showLogin();
 });
 
+/* DASHBOARD */
 async function loadDashboard(){
  $("recentCreators").innerHTML='<div class="loading">読み込み中...</div>';
 
  const [c,w]=await Promise.all([
-  db.from("creators").select("id,display_name,genre,is_published,created_at")
+  db.from("creators")
+   .select("id,display_name,genre,is_published,created_at")
    .order("created_at",{ascending:false}),
+
   db.from("works").select("id")
  ]);
 
  if(c.error||w.error){
-  $("recentCreators").innerHTML='<div class="error">取得エラー: '+esc((c.error||w.error).message)+'</div>';
+  $("recentCreators").innerHTML=
+   '<div class="error">取得エラー: '+esc((c.error||w.error).message)+'</div>';
   return;
  }
 
  const creators=c.data||[];
+
  $("creatorCount").textContent=creators.length;
  $("publishedCount").textContent=creators.filter(x=>x.is_published).length;
  $("workCount").textContent=(w.data||[]).length;
@@ -370,20 +510,28 @@ async function loadDashboard(){
  renderCreators("recentCreators",creators.slice(0,5),false);
 }
 
+/* CREATORS */
 async function loadCreators(){
  $("creatorsList").innerHTML='<div class="loading">読み込み中...</div>';
 
  const [c,contacts]=await Promise.all([
-  db.from("creators").select("*").order("created_at",{ascending:false}),
-  db.from("creator_contacts").select("creator_id,email")
+  db.from("creators")
+   .select("*")
+   .order("created_at",{ascending:false}),
+
+  db.from("creator_contacts")
+   .select("creator_id,email")
  ]);
 
  if(c.error){
-  $("creatorsList").innerHTML='<div class="error">取得できませんでした: '+esc(c.error.message)+'</div>';
+  $("creatorsList").innerHTML=
+   '<div class="error">取得できませんでした: '+esc(c.error.message)+'</div>';
   return;
  }
+
  if(contacts.error){
-  $("creatorsList").innerHTML='<div class="error">連絡先を取得できませんでした: '+esc(contacts.error.message)+'</div>';
+  $("creatorsList").innerHTML=
+   '<div class="error">連絡先を取得できませんでした: '+esc(contacts.error.message)+'</div>';
   return;
  }
 
@@ -402,6 +550,7 @@ function filterCreators(){
 
  const filtered=creatorCache.filter(c=>{
   const email=(contactMap[c.id]||"").toLowerCase();
+
   return (c.display_name||"").toLowerCase().includes(q)||
    (c.genre||"").toLowerCase().includes(q)||
    email.includes(q);
@@ -423,30 +572,44 @@ function renderCreators(target,items,actions){
    <td>${esc(c.display_name||"名称未設定")}</td>
    <td>${esc(c.genre||"—")}</td>
    <td>${esc(contactMap[c.id]||"—")}</td>
-   <td><span class="status ${c.is_published?"published":""}">${c.is_published?"公開中":"下書き"}</span></td>
+   <td>
+    <span class="status ${c.is_published?"published":""}">
+     ${c.is_published?"公開中":"下書き"}
+    </span>
+   </td>
    <td>${date(c.created_at)}</td>
    ${actions?`
-   <td><div class="actions">
-    <button class="small" data-edit="${esc(c.id)}">編集</button>
-    <button class="small dark" data-toggle="${esc(c.id)}" data-state="${c.is_published}">${c.is_published?"非公開にする":"公開する"}</button>
-    <button class="small red" data-delete="${esc(c.id)}">削除</button>
-   </div></td>`:""}
+   <td>
+    <div class="actions">
+     <button class="small" data-edit="${esc(c.id)}">編集</button>
+     <button class="small dark" data-toggle="${esc(c.id)}" data-state="${c.is_published}">
+      ${c.is_published?"非公開にする":"公開する"}
+     </button>
+     <button class="small red" data-delete="${esc(c.id)}">削除</button>
+    </div>
+   </td>`:""}
   </tr>
  `).join("");
 
  $(target).innerHTML=`
   <div class="table-wrap">
    <table>
-    <thead><tr>
-     <th>ショップ名</th><th>ジャンル</th><th>連絡先メール</th><th>公開状態</th><th>登録日</th>
-     ${actions?"<th>操作</th>":""}
-    </tr></thead>
+    <thead>
+     <tr>
+      <th>ショップ名</th>
+      <th>ジャンル</th>
+      <th>連絡先メール</th>
+      <th>公開状態</th>
+      <th>登録日</th>
+      ${actions?"<th>操作</th>":""}
+     </tr>
+    </thead>
     <tbody>${rows}</tbody>
    </table>
   </div>`;
 }
 
-/* Authユーザー取得 */
+/* AUTH USERS */
 async function loadAuthUsers(){
  if(authUsersLoaded)return true;
  if(authUsersLoading)return false;
@@ -455,20 +618,32 @@ async function loadAuthUsers(){
  $("userStatus").textContent="ユーザー一覧を取得しています...";
 
  try{
-  const {data,error}=await db.functions.invoke("list-auth-users",{body:{}});
-  if(error)throw new Error(error.message);
-  if(!data||!Array.isArray(data.users))throw new Error("ユーザー一覧の形式が正しくありません。");
+  const {data,error}=await db.functions.invoke(
+   "list-auth-users",
+   {body:{}}
+  );
 
-  authUsers=data.users.filter(u=>u.id&&u.email)
+  if(error)throw new Error(error.message);
+
+  if(!data||!Array.isArray(data.users)){
+   throw new Error("ユーザー一覧の形式が正しくありません。");
+  }
+
+  authUsers=data.users
+   .filter(u=>u.id&&u.email)
    .sort((a,b)=>a.email.localeCompare(b.email));
 
   authUsersLoaded=true;
   $("userStatus").textContent="既存アカウントがある場合のみ選択してください。";
+
   return true;
+
  }catch(error){
   console.error(error);
-  $("userStatus").textContent="ユーザー一覧を取得できませんでした: "+error.message;
+  $("userStatus").textContent=
+   "ユーザー一覧を取得できませんでした: "+error.message;
   return false;
+
  }finally{
   authUsersLoading=false;
  }
@@ -477,9 +652,13 @@ async function loadAuthUsers(){
 function renderUserOptions(query=""){
  const select=$("userSelect");
  const q=query.trim().toLowerCase();
- const matches=authUsers.filter(u=>u.email.toLowerCase().includes(q));
 
- select.innerHTML='<option value="">ユーザーを選択してください</option>';
+ const matches=authUsers.filter(u=>
+  u.email.toLowerCase().includes(q)
+ );
+
+ select.innerHTML=
+  '<option value="">ユーザーを選択してください</option>';
 
  matches.slice(0,100).forEach(u=>{
   const option=document.createElement("option");
@@ -489,9 +668,11 @@ function renderUserOptions(query=""){
  });
 
  if(q&&matches.length===0){
-  $("userStatus").textContent="該当するアカウントがありません。メールアドレスは連絡先として登録できます。";
+  $("userStatus").textContent=
+   "該当するアカウントがありません。メールアドレスは連絡先として登録できます。";
  }else{
-  $("userStatus").textContent=`${matches.length} 件見つかりました。必要な場合のみ選択してください。`;
+  $("userStatus").textContent=
+   `${matches.length} 件見つかりました。必要な場合のみ選択してください。`;
  }
 }
 
@@ -499,6 +680,7 @@ $("userSearch").addEventListener("input",()=>{
  $("userId").value="";
  $("userSelect").value="";
  $("userIdDisplay").classList.add("hidden");
+
  renderUserOptions($("userSearch").value);
 });
 
@@ -508,6 +690,7 @@ $("userSelect").addEventListener("change",()=>{
 
  if(selectedId){
   const selected=authUsers.find(u=>u.id===selectedId);
+
   $("userStatus").textContent="選択中: "+(selected?.email||"");
   $("userIdDisplay").textContent="紐付けUUID: "+selectedId;
   $("userIdDisplay").classList.remove("hidden");
@@ -517,10 +700,182 @@ $("userSelect").addEventListener("change",()=>{
  }
 });
 
-/* モーダル */
+/* PROFILE IMAGE PREVIEW */
+function showAvatarPreview(url){
+ if(url){
+  $("avatarPreview").src=url;
+  $("avatarPreview").style.display="block";
+ }else{
+  $("avatarPreview").src="";
+  $("avatarPreview").style.display="none";
+ }
+}
+
+$("avatarUrl").addEventListener("input",()=>{
+ if(!avatarSelectedFile){
+  showAvatarPreview($("avatarUrl").value.trim());
+ }
+});
+
+/* PROFILE IMAGE FILE SELECT */
+$("selectAvatar").addEventListener("click",()=>{
+ $("avatarFile").click();
+});
+
+$("avatarFile").addEventListener("change",()=>{
+ const file=$("avatarFile").files[0];
+
+ if(!file)return;
+
+ const allowedTypes=[
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif"
+ ];
+
+ if(!allowedTypes.includes(file.type)){
+  $("avatarUploadStatus").textContent=
+   "JPEG・PNG・WEBP・GIF形式を選択してください。";
+
+  $("avatarFile").value="";
+  avatarSelectedFile=null;
+  return;
+ }
+
+ if(file.size>10*1024*1024){
+  $("avatarUploadStatus").textContent=
+   "画像は10MB以内にしてください。";
+
+  $("avatarFile").value="";
+  avatarSelectedFile=null;
+  return;
+ }
+
+ avatarSelectedFile=file;
+
+ if(avatarPreviewUrl){
+  URL.revokeObjectURL(avatarPreviewUrl);
+ }
+
+ avatarPreviewUrl=URL.createObjectURL(file);
+
+ $("avatarPreview").src=avatarPreviewUrl;
+ $("avatarPreview").style.display="block";
+
+ $("avatarUploadStatus").textContent=
+  "画像を選択しました。アップロードできます。";
+});
+
+/* PROFILE IMAGE UPLOAD TO R2 */
+$("uploadAvatar").addEventListener("click",async()=>{
+ const file=avatarSelectedFile;
+
+ if(!file){
+  $("avatarUploadStatus").textContent=
+   "先に画像を選択してください。";
+  return;
+ }
+
+ const enteredToken=$("uploadToken").value.trim();
+
+ if(enteredToken){
+  uploadToken=enteredToken;
+ }
+
+ if(!uploadToken){
+  $("avatarUploadStatus").textContent=
+   "UPLOAD TOKENを入力してください。";
+  $("uploadToken").focus();
+  return;
+ }
+
+ const button=$("uploadAvatar");
+
+ const baseName=(
+  $("slug").value.trim()||
+  $("displayName").value.trim()||
+  "creator"
+ )
+ .toLowerCase()
+ .replace(/[^a-z0-9_-]/g,"-")
+ .replace(/-+/g,"-")
+ .replace(/^-|-$/g,"")
+ .slice(0,55)||"creator";
+
+ const fileName=baseName+"-"+Date.now();
+
+ button.disabled=true;
+ button.textContent="アップロード中...";
+
+ $("avatarUploadStatus").textContent=
+  "Cloudflare R2へアップロードしています...";
+
+ try{
+  const formData=new FormData();
+
+  formData.append("file",file);
+  formData.append("filename",fileName);
+
+  const response=await fetch(IMAGE_API_URL,{
+   method:"POST",
+   headers:{
+    Authorization:"Bearer "+uploadToken
+   },
+   body:formData
+  });
+
+  const data=await response.json();
+
+  if(!response.ok||!data.success){
+   throw new Error(data.error||"アップロードに失敗しました。");
+  }
+
+  if(!data.url){
+   throw new Error("画像URLを取得できませんでした。");
+  }
+
+  $("avatarUrl").value=data.url;
+
+  showAvatarPreview(data.url);
+
+  $("avatarUploadStatus").textContent=
+   "アップロード完了！画像URLを自動入力しました。";
+
+  avatarSelectedFile=null;
+  $("avatarFile").value="";
+
+  if(avatarPreviewUrl){
+   URL.revokeObjectURL(avatarPreviewUrl);
+   avatarPreviewUrl="";
+  }
+
+ }catch(error){
+  $("avatarUploadStatus").textContent=
+   "エラー："+error.message;
+
+ }finally{
+  button.disabled=false;
+  button.textContent="R2へアップロード";
+ }
+});
+
+/* MODAL */
 async function openModal(c=null){
  $("creatorForm").reset();
  $("formError").textContent="";
+
+ /* 画像選択状態をリセット */
+ avatarSelectedFile=null;
+ $("avatarFile").value="";
+
+ if(avatarPreviewUrl){
+  URL.revokeObjectURL(avatarPreviewUrl);
+  avatarPreviewUrl="";
+ }
+
+ $("avatarUploadStatus").textContent="画像を選択してください。";
+
  $("creatorId").value=c?.id||"";
  $("modalTitle").textContent=c?"ショップ情報を編集":"ショップ新規登録";
 
@@ -537,13 +892,19 @@ async function openModal(c=null){
   contactUrl:"contact_url"
  };
 
- Object.entries(fields).forEach(([el,key])=>$(el).value=c?.[key]||"");
+ Object.entries(fields).forEach(([el,key])=>{
+  $(el).value=c?.[key]||"";
+ });
+
+ showAvatarPreview(c?.avatar_url||"");
 
  $("contactEmail").value=c?contactMap[c.id]||"":"";
  $("isPublished").checked=!!c?.is_published;
  $("userId").value=c?.user_id||"";
  $("userSearch").value="";
- $("userSelect").innerHTML='<option value="">ユーザーを選択してください</option>';
+
+ $("userSelect").innerHTML=
+  '<option value="">ユーザーを選択してください</option>';
 
  $("userSearch").disabled=!!c;
  $("userSelect").disabled=!!c;
@@ -563,19 +924,24 @@ async function openModal(c=null){
 
  if(!c){
   const ok=await loadAuthUsers();
+
   if(ok)renderUserOptions("");
  }
 }
 
-function closeModal(){$("creatorModal").classList.add("hidden");}
+function closeModal(){
+ $("creatorModal").classList.add("hidden");
+}
 
 $("addCreator").addEventListener("click",()=>openModal());
+
 $("cancelModal").addEventListener("click",closeModal);
+
 $("creatorModal").addEventListener("click",e=>{
  if(e.target===$("creatorModal"))closeModal();
 });
 
-/* クリエイター操作 */
+/* CREATOR ACTIONS */
 $("creatorsList").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit]");
  const toggle=e.target.closest("[data-toggle]");
@@ -588,38 +954,58 @@ $("creatorsList").addEventListener("click",async e=>{
 
  if(toggle){
   const next=toggle.dataset.state!=="true";
-  if(!confirm(next?"このショップを公開しますか？":"このショップを非公開にしますか？"))return;
+
+  if(!confirm(next?"このショップを公開しますか？":"このショップを非公開にしますか？")){
+   return;
+  }
 
   const {error}=await db.from("creators")
-   .update({is_published:next,updated_at:new Date().toISOString()})
+   .update({
+    is_published:next,
+    updated_at:new Date().toISOString()
+   })
    .eq("id",toggle.dataset.toggle);
 
-  if(error){alert("更新できませんでした: "+error.message);return;}
+  if(error){
+   alert("更新できませんでした: "+error.message);
+   return;
+  }
+
   await loadCreators();
   await loadDashboard();
  }
 
  if(del){
-  if(!confirm("このショップを削除します。よろしいですか？"))return;
+  if(!confirm("このショップを削除します。よろしいですか？")){
+   return;
+  }
 
-  const {error}=await db.from("creators").delete().eq("id",del.dataset.delete);
-  if(error){alert("削除できませんでした: "+error.message);return;}
+  const {error}=await db.from("creators")
+   .delete()
+   .eq("id",del.dataset.delete);
+
+  if(error){
+   alert("削除できませんでした: "+error.message);
+   return;
+  }
 
   await loadCreators();
   await loadDashboard();
  }
 });
 
-/* 保存 */
+/* SAVE CREATOR */
 $("creatorForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  $("formError").textContent="";
 
  const id=$("creatorId").value;
  const email=$("contactEmail").value.trim().toLowerCase();
 
  if(!email||!$("contactEmail").checkValidity()){
-  $("formError").textContent="正しいメールアドレスを入力してください。";
+  $("formError").textContent=
+   "正しいメールアドレスを入力してください。";
   return;
  }
 
@@ -650,92 +1036,140 @@ $("creatorForm").addEventListener("submit",async e=>{
   let creatorId=id;
 
   if(id){
-   const {error}=await db.from("creators").update(payload).eq("id",id);
-   if(error)throw new Error("ショップ情報の保存に失敗: "+error.message);
+   const {error}=await db.from("creators")
+    .update(payload)
+    .eq("id",id);
+
+   if(error){
+    throw new Error("ショップ情報の保存に失敗: "+error.message);
+   }
+
   }else{
    const {data,error}=await db.from("creators")
-    .insert(payload).select("id").single();
-   if(error)throw new Error("ショップ登録に失敗: "+error.message);
+    .insert(payload)
+    .select("id")
+    .single();
+
+   if(error){
+    throw new Error("ショップ登録に失敗: "+error.message);
+   }
+
    creatorId=data.id;
   }
 
-  const {error:contactError}=await db.from("creator_contacts").upsert({
-   creator_id:creatorId,
-   email:email,
-   updated_at:new Date().toISOString()
-  },{onConflict:"creator_id"});
+  const {error:contactError}=await db.from("creator_contacts")
+   .upsert({
+    creator_id:creatorId,
+    email:email,
+    updated_at:new Date().toISOString()
+   },{onConflict:"creator_id"});
 
   if(contactError){
-   throw new Error("ショップ情報は保存されましたが、メールアドレスの保存に失敗しました: "+contactError.message);
+   throw new Error(
+    "ショップ情報は保存されましたが、メールアドレスの保存に失敗しました: "+
+    contactError.message
+   );
   }
 
   closeModal();
+
   await loadCreators();
   await loadDashboard();
 
  }catch(error){
   $("formError").textContent=error.message;
+
  }finally{
   $("saveCreator").disabled=false;
   $("saveCreator").textContent="保存する";
  }
 });
 
-/* Works */
+/* WORKS */
 async function loadWorks(){
- $("worksList").innerHTML='<div class="loading">読み込み中...</div>';
+ $("worksList").innerHTML=
+  '<div class="loading">読み込み中...</div>';
 
  const {data,error}=await db.from("works")
   .select("id,title,genre,is_published,created_at")
   .order("display_order",{ascending:true});
 
  if(error){
-  $("worksList").innerHTML='<div class="error">取得できませんでした: '+esc(error.message)+'</div>';
+  $("worksList").innerHTML=
+   '<div class="error">取得できませんでした: '+esc(error.message)+'</div>';
   return;
  }
 
  if(!data?.length){
-  $("worksList").innerHTML='<div class="empty">作品はまだ登録されていません。</div>';
+  $("worksList").innerHTML=
+   '<div class="empty">作品はまだ登録されていません。</div>';
   return;
  }
 
  $("worksList").innerHTML=`
   <div class="table-wrap">
    <table>
-    <thead><tr><th>作品名</th><th>ジャンル</th><th>公開状態</th><th>登録日</th></tr></thead>
-    <tbody>${data.map(w=>`
+    <thead>
      <tr>
-      <td>${esc(w.title||"無題")}</td>
-      <td>${esc(w.genre||"—")}</td>
-      <td><span class="status ${w.is_published?"published":""}">${w.is_published?"公開中":"下書き"}</span></td>
-      <td>${date(w.created_at)}</td>
-     </tr>`).join("")}
+      <th>作品名</th>
+      <th>ジャンル</th>
+      <th>公開状態</th>
+      <th>登録日</th>
+     </tr>
+    </thead>
+    <tbody>
+     ${data.map(w=>`
+      <tr>
+       <td>${esc(w.title||"無題")}</td>
+       <td>${esc(w.genre||"—")}</td>
+       <td>
+        <span class="status ${w.is_published?"published":""}">
+         ${w.is_published?"公開中":"下書き"}
+        </span>
+       </td>
+       <td>${date(w.created_at)}</td>
+      </tr>
+     `).join("")}
     </tbody>
    </table>
   </div>`;
 }
 
-/* ナビゲーション */
-document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",async()=>{
- document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x===b));
- document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
- $(b.dataset.page+"Page").classList.remove("hidden");
+/* NAVIGATION */
+document.querySelectorAll(".nav").forEach(b=>{
+ b.addEventListener("click",async()=>{
+  document.querySelectorAll(".nav").forEach(x=>{
+   x.classList.toggle("active",x===b);
+  });
 
- if(b.dataset.page==="creators")await loadCreators();
- if(b.dataset.page==="works")await loadWorks();
- if(b.dataset.page==="dashboard")await loadDashboard();
-}));
+  document.querySelectorAll(".page").forEach(x=>{
+   x.classList.add("hidden");
+  });
 
+  $(b.dataset.page+"Page").classList.remove("hidden");
+
+  if(b.dataset.page==="creators")await loadCreators();
+  if(b.dataset.page==="works")await loadWorks();
+  if(b.dataset.page==="dashboard")await loadDashboard();
+ });
+});
+
+/* AUTH STATE */
 db.auth.onAuthStateChange(event=>{
  if(event==="SIGNED_OUT"){
   currentUser=null;
   authUsers=[];
   authUsersLoaded=false;
+
+  uploadToken="";
+  $("uploadToken").value="";
+
   showLogin();
  }
 });
 
 checkAdmin();
 </script>
+
 </body>
 </html>
