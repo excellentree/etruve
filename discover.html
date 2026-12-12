@@ -424,7 +424,7 @@ button {
 
 .exhibition-head {
   max-width: 850px;
-  margin: 55px auto 65px;
+  margin: 55px auto 45px;
   text-align: center;
 }
 
@@ -456,6 +456,85 @@ button {
 }
 
 /* =========================
+   MASONRY GRID
+========================= */
+
+.work-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  columns: 3;
+  column-gap: 20px;
+}
+
+.work-card {
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 22px;
+  break-inside: avoid;
+
+  color: #29251f;
+  text-decoration: none;
+  cursor: default;
+}
+
+.work-card.is-clickable {
+  cursor: pointer;
+}
+
+.work-image {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.work-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  transition: transform .5s ease;
+}
+
+.work-card.is-clickable:hover .work-image img {
+  transform: scale(1.025);
+}
+
+.work-image.tall {
+  height: 360px;
+}
+
+.work-image.short {
+  height: 210px;
+}
+
+.work-image.medium {
+  height: 280px;
+}
+
+.work-image .artwork-mark {
+  font-size: 10px;
+}
+
+.work-card h3 {
+  margin-top: 13px;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.work-card p {
+  margin-top: 6px;
+  color: #928879;
+  font-size: 10px;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+
+/* =========================
    CREATOR EXTERNAL LINKS
 ========================= */
 
@@ -465,7 +544,12 @@ button {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 30px auto 0;
+
+  max-width: 650px;
+  margin: 55px auto 0;
+  padding-top: 28px;
+
+  border-top: 1px solid rgba(201,169,110,.35);
 }
 
 .creator-link {
@@ -502,72 +586,6 @@ button {
   background: #c9a96e;
   border-color: #c9a96e;
   color: #211f1b;
-}
-
-/* =========================
-   MASONRY GRID
-========================= */
-
-.work-grid {
-  max-width: 1100px;
-  margin: 0 auto;
-  columns: 3;
-  column-gap: 20px;
-}
-
-.work-card {
-  display: inline-block;
-  width: 100%;
-  margin-bottom: 22px;
-  break-inside: avoid;
-  cursor: pointer;
-}
-
-.work-image {
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.work-image img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-}
-
-.work-image.tall {
-  height: 360px;
-}
-
-.work-image.short {
-  height: 210px;
-}
-
-.work-image.medium {
-  height: 280px;
-}
-
-.work-image .artwork-mark {
-  font-size: 10px;
-}
-
-.work-card h3 {
-  margin-top: 13px;
-  font-family: Georgia, serif;
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 1px;
-}
-
-.work-card p {
-  margin-top: 6px;
-  color: #928879;
-  font-size: 10px;
-  letter-spacing: 1px;
 }
 
 /* =========================
@@ -619,7 +637,7 @@ button {
   }
 
   .exhibition-head {
-    margin: 45px auto 40px;
+    margin: 45px auto 35px;
   }
 
   .exhibition-head h1 {
@@ -628,7 +646,8 @@ button {
 
   .creator-links {
     gap: 9px;
-    margin-top: 25px;
+    margin-top: 40px;
+    padding-top: 24px;
   }
 
   .creator-link {
@@ -798,15 +817,18 @@ button {
       作品を通して、その人だけの世界に触れる。
     </p>
 
-    <!-- CREATOR LINKS -->
-
-    <div class="creator-links" id="creatorLinks"></div>
-
   </div>
+
+  <!-- WORKS FIRST -->
 
   <div class="work-grid" id="workGrid"></div>
 
+  <!-- CREATOR LINKS AFTER WORKS -->
+
+  <div class="creator-links" id="creatorLinks"></div>
+
 </section>
+
 
 <div id="connectionStatus"
 style="
@@ -859,6 +881,38 @@ function setStatus(message, success = true){
 
   status.textContent = message;
   status.style.background = success ? "#287a50" : "#a83232";
+
+}
+
+
+/* =========================
+   SAFE URL
+========================= */
+
+function getSafeUrl(value){
+
+  if(!value || typeof value !== "string") return "";
+
+  const url = value.trim();
+
+  try{
+
+    const parsed = new URL(url);
+
+    if(
+      parsed.protocol !== "https:" &&
+      parsed.protocol !== "http:"
+    ){
+      return "";
+    }
+
+    return parsed.href;
+
+  }catch(error){
+
+    return "";
+
+  }
 
 }
 
@@ -918,7 +972,6 @@ async function loadArtworks(){
 
       if(!creator) return;
 
-      // すでに代表作品が登録されているクリエイターはスキップ
       if(creatorMap.has(work.creator_id)) return;
 
       creatorMap.set(work.creator_id, {
@@ -934,7 +987,6 @@ async function loadArtworks(){
 
     });
 
-    // Museum Mode用データ
     artworks = Array.from(creatorMap.values());
 
     if(!artworks.length){
@@ -1173,28 +1225,9 @@ function renderCreatorLinks(creator){
 
   creatorLinks.forEach(link => {
 
-    const url = (link.url || "").trim();
+    const url = getSafeUrl(link.url);
 
     if(!url) return;
-
-    // http / https のURLだけリンクとして使用
-    try{
-
-      const parsedUrl = new URL(url);
-
-      if(
-        parsedUrl.protocol !== "https:" &&
-        parsedUrl.protocol !== "http:"
-      ){
-        return;
-      }
-
-    }catch(error){
-
-      console.warn("無効なURLをスキップしました:", url);
-      return;
-
-    }
 
     const a = document.createElement("a");
 
@@ -1210,7 +1243,6 @@ function renderCreatorLinks(creator){
 
   });
 
-  // URLが登録されている場合だけ表示
   linksContainer.style.display =
     linksContainer.children.length ? "flex" : "none";
 
@@ -1242,15 +1274,13 @@ async function openExhibition(){
     creator.bio ||
     "作品を通して、その人だけの世界に触れる。";
 
-
-  // クリエイターの外部リンクを表示
-  renderCreatorLinks(creator);
-
-
   const grid = $("workGrid");
 
   grid.innerHTML =
     '<div style="text-align:center;padding:40px;color:#81796e;">作品を読み込んでいます...</div>';
+
+  $("creatorLinks").innerHTML = "";
+  $("creatorLinks").style.display = "none";
 
 
   // 同じクリエイターの公開作品を取得
@@ -1288,10 +1318,29 @@ async function openExhibition(){
 
     grid.innerHTML = "";
 
+    const shopUrl = getSafeUrl(creator.shop_url);
+
     (data || []).forEach(work => {
 
-      const card = document.createElement("article");
-      card.className = "work-card";
+      // ショップURLがある場合はカード全体をリンクにする
+      const card = document.createElement(
+        shopUrl ? "a" : "article"
+      );
+
+      card.className =
+        "work-card" + (shopUrl ? " is-clickable" : "");
+
+      if(shopUrl){
+
+        card.href = shopUrl;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+        card.setAttribute(
+          "aria-label",
+          work.title + " - VISIT SHOP"
+        );
+
+      }
 
       const imageArea = document.createElement("div");
       imageArea.className = "work-image";
@@ -1354,6 +1403,10 @@ async function openExhibition(){
     }
 
   }
+
+
+  // 作品一覧の後に外部リンクを表示
+  renderCreatorLinks(creator);
 
 
   $("museum").style.display = "none";
