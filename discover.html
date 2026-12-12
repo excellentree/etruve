@@ -844,24 +844,38 @@ async function loadArtworks(){
 
     if(error) throw error;
 
-    artworks = (data || []).map(work => {
+    
+    // クリエイターごとに代表作品を1点だけ選ぶ
+    // display_order が最も小さい作品を採用
+
+    const creatorMap = new Map();
+
+    (data || []).forEach(work => {
 
       const creator = Array.isArray(work.creators)
         ? work.creators[0]
         : work.creators;
 
-      return {
+      if(!creator) return;
+
+      // すでに代表作品が登録されているクリエイターはスキップ
+      if(creatorMap.has(work.creator_id)) return;
+
+      creatorMap.set(work.creator_id, {
         id: work.id,
         creatorId: work.creator_id,
         title: work.title || "UNTITLED",
         intention: work.description || "",
         image: work.image_url || "",
-        category: work.genre || creator?.genre || "",
-        creator: creator?.display_name || "CREATOR",
+        category: work.genre || creator.genre || "",
+        creator: creator.display_name || "CREATOR",
         creatorData: creator
-      };
+      });
 
-    }).filter(work => work.creatorData);
+    });
+
+    // Museum Mode用データ
+    artworks = Array.from(creatorMap.values());
 
     if(!artworks.length){
 
