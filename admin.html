@@ -1,1 +1,871 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ÉTRUVE ADMIN</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --ivory:#f5f1e8;
+  --paper:#fffdf8;
+  --charcoal:#211f1b;
+  --muted:#888278;
+  --gold:#c9a96e;
+  --line:#e7e0d4;
+  --danger:#a94b43;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--ivory);
+  color:var(--charcoal);
+  font-family:Arial,"Noto Sans JP",sans-serif;
+}
+
+button,input {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+.hidden {
+  display:none !important;
+}
+
+/* LOGIN */
+
+.login-screen {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:
+    radial-gradient(circle at 50% 35%,#fffdf8,transparent 65%),
+    var(--ivory);
+}
+
+.login-card {
+  width:100%;
+  max-width:420px;
+  padding:48px 36px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  text-align:center;
+}
+
+.logo {
+  font-family:Georgia,serif;
+  font-size:34px;
+  letter-spacing:5px;
+}
+
+.login-subtitle {
+  margin-top:10px;
+  font-size:10px;
+  letter-spacing:4px;
+  color:var(--gold);
+}
+
+.login-title {
+  margin:45px 0 25px;
+  font-family:Georgia,serif;
+  font-size:23px;
+  font-weight:400;
+}
+
+.login-card input {
+  width:100%;
+  padding:15px;
+  margin-bottom:13px;
+  border:1px solid var(--line);
+  background:white;
+  outline:none;
+}
+
+.primary-button {
+  width:100%;
+  padding:15px;
+  border:0;
+  background:var(--charcoal);
+  color:white;
+  letter-spacing:2px;
+}
+
+.primary-button:hover {
+  background:#403b32;
+}
+
+.message {
+  min-height:22px;
+  margin-top:15px;
+  font-size:13px;
+  color:var(--danger);
+}
+
+/* ADMIN LAYOUT */
+
+.admin-layout {
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:245px 1fr;
+}
+
+.sidebar {
+  background:var(--charcoal);
+  color:white;
+  padding:35px 22px;
+}
+
+.sidebar-logo {
+  font-family:Georgia,serif;
+  font-size:24px;
+  letter-spacing:3px;
+  margin-bottom:8px;
+}
+
+.sidebar-label {
+  font-size:9px;
+  color:var(--gold);
+  letter-spacing:3px;
+  margin-bottom:45px;
+}
+
+.nav-label {
+  color:#9b958b;
+  font-size:10px;
+  letter-spacing:2px;
+  margin:28px 10px 12px;
+}
+
+.nav-button {
+  display:block;
+  width:100%;
+  padding:13px 12px;
+  margin:4px 0;
+  border:0;
+  background:transparent;
+  color:#d7d1c7;
+  text-align:left;
+  font-size:13px;
+}
+
+.nav-button:hover,
+.nav-button.active {
+  background:#39352e;
+  color:var(--gold);
+}
+
+.main {
+  min-width:0;
+  padding:35px 5%;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-bottom:25px;
+  border-bottom:1px solid var(--line);
+}
+
+.topbar-label {
+  font-size:10px;
+  letter-spacing:3px;
+  color:var(--muted);
+}
+
+.topbar-right {
+  display:flex;
+  align-items:center;
+  gap:18px;
+  font-size:12px;
+}
+
+.logout-button {
+  padding:9px 15px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--charcoal);
+}
+
+.page-heading {
+  margin:40px 0 8px;
+  font-family:Georgia,serif;
+  font-size:34px;
+  font-weight:400;
+}
+
+.page-description {
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:35px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  margin-bottom:40px;
+}
+
+.stat-card {
+  padding:25px;
+  background:var(--paper);
+  border:1px solid var(--line);
+}
+
+.stat-label {
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:2px;
+}
+
+.stat-number {
+  margin-top:17px;
+  font-family:Georgia,serif;
+  font-size:38px;
+}
+
+.section-heading {
+  margin:35px 0 18px;
+  font-family:Georgia,serif;
+  font-size:22px;
+  font-weight:400;
+}
+
+.panel {
+  background:var(--paper);
+  border:1px solid var(--line);
+  padding:22px;
+  margin-bottom:25px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+  min-width:550px;
+}
+
+th,td {
+  padding:15px 12px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+}
+
+th {
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1px;
+  font-weight:400;
+}
+
+.status {
+  display:inline-block;
+  padding:5px 9px;
+  background:#eee8dc;
+  color:#6d604b;
+  font-size:10px;
+}
+
+.status.published {
+  background:#e7eee5;
+  color:#526c50;
+}
+
+.empty {
+  padding:30px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.error-text {
+  color:var(--danger);
+  font-size:13px;
+  padding:12px 0;
+}
+
+.loading {
+  color:var(--muted);
+  font-size:13px;
+  padding:20px 0;
+}
+
+@media(max-width:800px) {
+  .admin-layout {
+    grid-template-columns:1fr;
+  }
+
+  .sidebar {
+    padding:20px;
+  }
+
+  .sidebar-label {
+    margin-bottom:20px;
+  }
+
+  .nav-label {
+    margin-top:15px;
+  }
+
+  .nav-button {
+    display:inline-block;
+    width:auto;
+    margin-right:4px;
+  }
+
+  .main {
+    padding:25px 18px;
+  }
+
+  .stats {
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+
+  .stat-card {
+    padding:18px;
+  }
+
+  .stat-number {
+    font-size:30px;
+  }
+
+  .page-heading {
+    font-size:29px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="logo">ÉTRUVE</div>
+    <div class="login-subtitle">ADMINISTRATION</div>
+
+    <h1 class="login-title">Welcome Back</h1>
+
+    <form id="loginForm">
+      <input
+        id="email"
+        type="email"
+        placeholder="Email address"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button class="primary-button" type="submit">
+        SIGN IN
+      </button>
+    </form>
+
+    <div id="loginMessage" class="message"></div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<div id="adminLayout" class="admin-layout hidden">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">ÉTRUVE</div>
+    <div class="sidebar-label">ADMINISTRATION</div>
+
+    <div class="nav-label">MAIN</div>
+
+    <button class="nav-button active" data-page="dashboard">
+      Dashboard
+    </button>
+
+    <div class="nav-label">MANAGEMENT</div>
+
+    <button class="nav-button" data-page="creators">
+      Creators
+    </button>
+
+    <button class="nav-button" data-page="works">
+      Works
+    </button>
+
+    <div class="nav-label">CONTENT</div>
+
+    <button class="nav-button" data-page="pepite">
+      Today's PÉPITE
+    </button>
+
+    <button class="nav-button" data-page="collections">
+      Special Collection
+    </button>
+
+    <div class="nav-label">SYSTEM</div>
+
+    <button class="nav-button" data-page="settings">
+      Settings
+    </button>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div class="topbar-label">ÉTRUVE / ADMIN</div>
+
+      <div class="topbar-right">
+        <span id="adminEmail"></span>
+        <button id="logoutButton" class="logout-button">
+          LOG OUT
+        </button>
+      </div>
+    </header>
+
+    <section id="dashboardPage" class="page">
+      <h1 class="page-heading">Dashboard</h1>
+      <p class="page-description">
+        Welcome to the ÉTRUVE administration.
+      </p>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">CREATORS</div>
+          <div id="creatorCount" class="stat-number">—</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">PUBLISHED CREATORS</div>
+          <div id="publishedCreatorCount" class="stat-number">—</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">WORKS</div>
+          <div id="workCount" class="stat-number">—</div>
+        </div>
+      </div>
+
+      <h2 class="section-heading">Recent Creators</h2>
+
+      <div class="panel">
+        <div id="recentCreators" class="loading">
+          Loading...
+        </div>
+      </div>
+    </section>
+
+    <section id="creatorsPage" class="page hidden">
+      <h1 class="page-heading">Creators</h1>
+      <p class="page-description">
+        Manage registered creators.
+      </p>
+
+      <div class="panel">
+        <div id="creatorsList" class="loading">
+          Loading...
+        </div>
+      </div>
+    </section>
+
+    <section id="worksPage" class="page hidden">
+      <h1 class="page-heading">Works</h1>
+      <p class="page-description">
+        Manage published works.
+      </p>
+
+      <div class="panel">
+        <div id="worksList" class="loading">
+          Loading...
+        </div>
+      </div>
+    </section>
+
+    <section id="pepitePage" class="page hidden">
+      <h1 class="page-heading">Today's PÉPITE</h1>
+      <p class="page-description">
+        Manage the featured creator of the day.
+      </p>
+      <div class="panel">
+        <div class="empty">
+          PÉPITE management will be added next.
+        </div>
+      </div>
+    </section>
+
+    <section id="collectionsPage" class="page hidden">
+      <h1 class="page-heading">Special Collection</h1>
+      <p class="page-description">
+        Manage special collections.
+      </p>
+      <div class="panel">
+        <div class="empty">
+          Collection management will be added next.
+        </div>
+      </div>
+    </section>
+
+    <section id="settingsPage" class="page hidden">
+      <h1 class="page-heading">Settings</h1>
+      <p class="page-description">
+        Administration settings.
+      </p>
+      <div class="panel">
+        <div class="empty">
+          Settings will be added next.
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* =================================
+   SUPABASE SETTINGS
+================================= */
+
+// 既存サイトで使用しているURLとanon keyを設定
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let currentUser = null;
+
+/* =================================
+   ELEMENTS
+================================= */
+
+const loginScreen = document.getElementById("loginScreen");
+const adminLayout = document.getElementById("adminLayout");
+const loginMessage = document.getElementById("loginMessage");
+
+/* =================================
+   AUTH / ADMIN CHECK
+================================= */
+
+async function checkAdmin() {
+  const {
+    data: { session },
+    error
+  } = await db.auth.getSession();
+
+  if (error || !session) {
+    showLogin();
+    return;
+  }
+
+  currentUser = session.user;
+
+  const { data, error: adminError } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if (adminError || !data) {
+    await db.auth.signOut();
+    currentUser = null;
+    showLogin("管理者権限が確認できません。");
+    return;
+  }
+
+  showAdmin();
+}
+
+function showLogin(message = "") {
+  loginScreen.classList.remove("hidden");
+  adminLayout.classList.add("hidden");
+  loginMessage.textContent = message;
+}
+
+async function showAdmin() {
+  loginScreen.classList.add("hidden");
+  adminLayout.classList.remove("hidden");
+
+  document.getElementById("adminEmail").textContent =
+    currentUser.email || "";
+
+  await loadDashboard();
+}
+
+/* =================================
+   LOGIN
+================================= */
+
+document.getElementById("loginForm")
+.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  loginMessage.textContent = "Signing in...";
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    loginMessage.textContent =
+      "ログインできませんでした。入力内容を確認してください。";
+    return;
+  }
+
+  await checkAdmin();
+});
+
+/* =================================
+   LOGOUT
+================================= */
+
+document.getElementById("logoutButton")
+.addEventListener("click", async () => {
+  await db.auth.signOut();
+  currentUser = null;
+  showLogin();
+});
+
+/* =================================
+   DASHBOARD
+================================= */
+
+async function loadDashboard() {
+  const [creatorsResult, worksResult] = await Promise.all([
+    db.from("creators").select("id,is_published,display_name"),
+    db.from("works").select("id")
+  ]);
+
+  if (creatorsResult.error || worksResult.error) {
+    document.getElementById("recentCreators").innerHTML =
+      '<div class="error-text">データを取得できませんでした。SupabaseのRLS設定を確認してください。</div>';
+    return;
+  }
+
+  const creators = creatorsResult.data || [];
+  const works = worksResult.data || [];
+
+  document.getElementById("creatorCount").textContent =
+    creators.length;
+
+  document.getElementById("publishedCreatorCount").textContent =
+    creators.filter(c => c.is_published).length;
+
+  document.getElementById("workCount").textContent =
+    works.length;
+
+  renderCreators(
+    "recentCreators",
+    creators.slice(0, 5)
+  );
+}
+
+/* =================================
+   CREATORS
+================================= */
+
+async function loadCreators() {
+  const container = document.getElementById("creatorsList");
+  container.innerHTML = '<div class="loading">Loading...</div>';
+
+  const { data, error } = await db
+    .from("creators")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.innerHTML =
+      '<div class="error-text">クリエイターを取得できませんでした。RLS設定を確認してください。</div>';
+    return;
+  }
+
+  renderCreators("creatorsList", data || []);
+}
+
+function renderCreators(targetId, creators) {
+  const container = document.getElementById(targetId);
+
+  if (!creators.length) {
+    container.innerHTML =
+      '<div class="empty">クリエイターはまだ登録されていません。</div>';
+    return;
+  }
+
+  const rows = creators.map(creator => `
+    <tr>
+      <td>${escapeHTML(creator.display_name || "名称未設定")}</td>
+      <td>${escapeHTML(creator.genre || "—")}</td>
+      <td>
+        <span class="status ${creator.is_published ? "published" : ""}">
+          ${creator.is_published ? "PUBLISHED" : "DRAFT"}
+        </span>
+      </td>
+      <td>${formatDate(creator.created_at)}</td>
+    </tr>
+  `).join("");
+
+  container.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>CREATOR</th>
+            <th>GENRE</th>
+            <th>STATUS</th>
+            <th>REGISTERED</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* =================================
+   WORKS
+================================= */
+
+async function loadWorks() {
+  const container = document.getElementById("worksList");
+  container.innerHTML = '<div class="loading">Loading...</div>';
+
+  const { data, error } = await db
+    .from("works")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    container.innerHTML =
+      '<div class="error-text">作品を取得できませんでした。RLS設定を確認してください。</div>';
+    return;
+  }
+
+  renderWorks(data || []);
+}
+
+function renderWorks(works) {
+  const container = document.getElementById("worksList");
+
+  if (!works.length) {
+    container.innerHTML =
+      '<div class="empty">作品はまだ登録されていません。</div>';
+    return;
+  }
+
+  const rows = works.map(work => `
+    <tr>
+      <td>${escapeHTML(work.title || "無題")}</td>
+      <td>${escapeHTML(work.genre || "—")}</td>
+      <td>
+        <span class="status ${work.is_published ? "published" : ""}">
+          ${work.is_published ? "PUBLISHED" : "DRAFT"}
+        </span>
+      </td>
+      <td>${formatDate(work.created_at)}</td>
+    </tr>
+  `).join("");
+
+  container.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>TITLE</th>
+            <th>GENRE</th>
+            <th>STATUS</th>
+            <th>REGISTERED</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* =================================
+   NAVIGATION
+================================= */
+
+document.querySelectorAll(".nav-button")
+.forEach(button => {
+  button.addEventListener("click", async () => {
+    const page = button.dataset.page;
+
+    document.querySelectorAll(".nav-button")
+      .forEach(b => b.classList.remove("active"));
+
+    button.classList.add("active");
+
+    document.querySelectorAll(".page")
+      .forEach(p => p.classList.add("hidden"));
+
+    document.getElementById(page + "Page")
+      .classList.remove("hidden");
+
+    if (page === "creators") await loadCreators();
+    if (page === "works") await loadWorks();
+  });
+});
+
+/* =================================
+   HELPERS
+================================= */
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+
+  return new Date(value).toLocaleDateString("ja-JP");
+}
+
+/* =================================
+   START
+================================= */
+
+db.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    showLogin();
+  }
+});
+
+checkAdmin();
+</script>
+
+</body>
+</html>
+
