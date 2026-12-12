@@ -779,7 +779,9 @@ const db = window.supabase.createClient(
    SUPABASE CONNECTION TEST
 ========================= */
 
-async function testSupabaseConnection() {
+asyncasync function testSupabaseConnection() {
+
+  const status = document.getElementById("connectionStatus");
 
   const { data, error } = await db
     .from("creators")
@@ -787,11 +789,16 @@ async function testSupabaseConnection() {
     .limit(1);
 
   if (error) {
-    console.error("Supabase connection error:", error);
+    console.error(error);
+    status.textContent = "Supabase 接続失敗";
+    status.style.background = "#a83232";
     return;
   }
 
-  console.log("ÉTRUVE Supabase connected!", data);
+  console.log("Supabase connected!", data);
+
+  status.textContent = "Supabase 接続成功！";
+  status.style.background = "#287a50";
 }
 
 testSupabaseConnection();
@@ -1289,6 +1296,19 @@ document.getElementById("backButton").addEventListener(
 renderMuseum();
 
 </script>
-
+<div id="connectionStatus"
+style="
+position:fixed;
+bottom:15px;
+left:15px;
+z-index:9999;
+padding:10px 16px;
+background:#333;
+color:white;
+font-size:12px;
+border-radius:20px;
+">
+Supabase 接続確認中...
+</div>
 </body>
 </html>
