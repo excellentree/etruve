@@ -498,9 +498,38 @@ button {
   transition: transform .5s ease;
 }
 
-.work-card.is-clickable:hover .work-image img {
-  transform: scale(1.025);
+
+/* 作品画像の演出 */
+
+.work-image {
+  overflow: hidden;
 }
+
+.work-image img {
+  transition:
+    transform .7s cubic-bezier(.2,.7,.2,1),
+    opacity .7s ease;
+}
+
+/* PC：ホバー時 */
+.work-card.is-clickable:hover .work-image img {
+  transform: scale(1.04);
+  opacity: .88;
+}
+
+/* タップ時 */
+.work-card.is-clickable:active .work-image img {
+  transform: scale(1.02);
+}
+
+/* スマホ：タップ時の演出 */
+@media (hover: none) {
+  .work-card.is-clickable:active .work-image img {
+    transform: scale(1.025);
+    opacity: .88;
+  }
+}
+
 
 .work-image.tall {
   height: 360px;
