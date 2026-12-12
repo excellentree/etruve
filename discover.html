@@ -775,6 +775,27 @@ const db = window.supabase.createClient(
   SUPABASE_ANON_KEY
 );
 
+/* =========================
+   SUPABASE CONNECTION TEST
+========================= */
+
+async function testSupabaseConnection() {
+
+  const { data, error } = await db
+    .from("creators")
+    .select("id")
+    .limit(1);
+
+  if (error) {
+    console.error("Supabase connection error:", error);
+    return;
+  }
+
+  console.log("ÉTRUVE Supabase connected!", data);
+}
+
+testSupabaseConnection();
+
 
 /* =========================
    ARTWORK DATA
