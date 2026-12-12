@@ -1470,7 +1470,47 @@ $("backButton").addEventListener("click", () => {
    INITIALIZE
 ========================= */
 
-loadArtworks();
+async function initializeDiscover(){
+
+  // まず公開作品を読み込む
+  await loadArtworks();
+
+  // URLからクリエイターIDを取得
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  const creatorId = params.get("creator");
+
+  // 通常アクセスならMuseum Modeのまま
+  if(!creatorId) return;
+
+  // 指定されたクリエイターを検索
+  const targetIndex = artworks.findIndex(item =>
+    String(item.creatorId) === String(creatorId)
+  );
+
+  // 見つからなかった場合
+  if(targetIndex === -1){
+
+    setStatus(
+      "指定されたクリエイターは公開されていません。",
+      false
+    );
+
+    return;
+  }
+
+  // 対象クリエイターを選択
+  currentIndex = targetIndex;
+
+  // そのまま個展を開く
+  await openExhibition();
+
+}
+
+initializeDiscover();
+
 
 </script>
 
