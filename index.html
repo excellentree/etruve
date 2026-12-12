@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#211f1b">
 <title>ÉTRUVE — Every Star Has a Story.</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --ivory: #f5f1e8;
@@ -429,23 +431,14 @@ body {
   font-size: 12px;
 }
 
-/* FEATURE CARD */
+/* PÉPITE IMAGE */
 
-.creator-card {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  min-height: 390px;
-  background: #ebe5da;
-}
-
-.creator-photo {
+.pepite-image-link {
+  display: block;
+  width: 100%;
   min-height: 390px;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
-
   background:
     radial-gradient(
       circle at 50% 35%,
@@ -453,29 +446,37 @@ body {
       #665442 42%,
       #29231d 100%
     );
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.creator-photo::before {
-  content: "";
+.pepite-image-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 390px;
+  object-fit: cover;
+  transition:
+    transform .8s cubic-bezier(.2,.7,.2,1),
+    opacity .8s ease;
+}
+
+.pepite-image-link:hover img {
+  transform: scale(1.035);
+  opacity: .92;
+}
+
+.pepite-image-link:active img {
+  transform: scale(1.015);
+}
+
+.pepite-placeholder {
   position: absolute;
-  width: 210px;
-  height: 210px;
-  border: 1px solid rgba(240,220,180,.35);
-  border-radius: 50%;
-}
-
-.creator-photo::after {
-  content: "";
-  position: absolute;
-  width: 145px;
-  height: 145px;
-  border: 1px solid rgba(240,220,180,.25);
-  border-radius: 50%;
-}
-
-.photo-placeholder {
-  position: relative;
-  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
   color: #e9dfc9;
   letter-spacing: 4px;
   font-family: Georgia, serif;
@@ -484,57 +485,8 @@ body {
   line-height: 2;
 }
 
-.creator-info {
-  padding: 50px 9%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.creator-category {
-  color: #9e7d4b;
-  font-size: 10px;
-  letter-spacing: 3px;
-}
-
-.creator-info h3 {
-  margin-top: 18px;
-  font-family: Georgia, serif;
-  font-size: clamp(25px, 3vw, 34px);
-  font-weight: 400;
-  letter-spacing: 2px;
-}
-
-.creator-info p {
-  margin-top: 22px;
-  color: #777066;
-  line-height: 2.1;
-  font-size: 13px;
-}
-
-.creator-link {
-  margin-top: 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  width: fit-content;
-  padding-bottom: 9px;
-  border-bottom: 1px solid #c9a96e;
-  color: #725b38;
-  letter-spacing: 2px;
-  font-size: 11px;
-  font-family: Georgia, serif;
-}
-
-.creator-link span {
-  font-size: 16px;
-}
-
-.sample-note {
-  margin-top: 12px;
-  color: #a39a8e;
-  font-size: 10px;
-  letter-spacing: 1px;
+.pepite-image-link.has-image .pepite-placeholder {
+  display: none;
 }
 
 /* =========================
@@ -782,20 +734,12 @@ body {
     padding: 0 6%;
   }
 
-  .creator-card {
-    grid-template-columns: 1fr;
+  .pepite-image-link {
+    min-height: 300px;
   }
 
-  .creator-photo {
-    min-height: 260px;
-  }
-
-  .creator-info {
-    padding: 35px 8%;
-  }
-
-  .creator-info h3 {
-    font-size: 28px;
+  .pepite-image-link img {
+    min-height: 300px;
   }
 
   .explore-section {
@@ -886,8 +830,6 @@ body {
 
 <section class="daily" id="daily">
 
-  <!-- HEADER -->
-
   <header class="home-header">
 
     <div class="home-logo">ÉTRUVE</div>
@@ -937,46 +879,28 @@ body {
 
     </div>
 
+    <!-- 画像だけ。タップすると個展へ -->
 
-    <div class="creator-card">
+    <a
+      href="#"
+      class="pepite-image-link"
+      id="pepiteLink"
+      aria-label="PÉPITEのクリエイターの個展を見る"
+    >
 
-      <div class="creator-photo" id="creatorPhoto">
-
-        <div class="photo-placeholder">
-          A NEW STAR<br>
-          IS WAITING TO BE DISCOVERED
-        </div>
-
+      <div class="pepite-placeholder" id="pepitePlaceholder">
+        A NEW STAR<br>
+        IS WAITING TO BE DISCOVERED
       </div>
 
+      <img
+        id="pepiteImage"
+        src=""
+        alt="Today's PÉPITE"
+        style="display:none;"
+      >
 
-      <div class="creator-info">
-
-        <div class="creator-category" id="creatorCategory">
-          ARTIST / CREATOR
-        </div>
-
-        <h3 id="creatorName">
-          CREATOR NAME
-        </h3>
-
-        <p id="creatorDescription">
-          まだ知られていない才能。
-          そこには、ひとりのクリエイターが歩んできた
-          物語があります。
-        </p>
-
-        <div class="creator-link">
-          DISCOVER CREATOR <span>→</span>
-        </div>
-
-        <div class="sample-note">
-          ※現在は表示テスト用の仮データです
-        </div>
-
-      </div>
-
-    </div>
+    </a>
 
   </section>
 
@@ -1003,31 +927,19 @@ body {
 
     <div class="explore-grid">
 
-      
-<a href="./discover.html" class="explore-card">
+      <a href="./discover.html" class="explore-card">
 
-  <div class="explore-number">01</div>
-
-  <h3>DISCOVER</h3>
-
-  <p>作品から、新しい才能と出会う。</p>
-
-  <div class="coming">
-    COMING SOON
-  </div>
-
-</a>
-
+        <div class="explore-number">01</div>
 
         <h3>DISCOVER</h3>
 
         <p>作品から、新しい才能と出会う。</p>
 
         <div class="coming">
-          COMING SOON
+          EXPLORE
         </div>
 
-      </div>
+      </a>
 
 
       <div class="explore-card">
@@ -1103,8 +1015,6 @@ body {
   </section>
 
 
-  <!-- FOOTER -->
-
   <footer class="home-footer">
     ÉTRUVE · EVERY STAR HAS A STORY.
   </footer>
@@ -1113,85 +1023,166 @@ body {
 
 
 <script>
-window.addEventListener("load", () => {
 
-  const intro = document.getElementById("intro");
-  const daily = document.getElementById("daily");
-  const enterButton = document.getElementById("enterButton");
+/* =========================
+   SUPABASE CONNECTION
+========================= */
+
+const SUPABASE_URL =
+  "https://soqoegeahclxxcnvugod.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 
 
-  /* =========================
-     TODAY'S PÉPITE SAMPLE DATA
+/* =========================
+   ELEMENTS
+========================= */
 
-     ※現在は仮データ
-     ※後からSupabaseに接続
-  ========================= */
+const intro = document.getElementById("intro");
+const daily = document.getElementById("daily");
+const enterButton = document.getElementById("enterButton");
 
-  const creators = [
+const pepiteLink = document.getElementById("pepiteLink");
+const pepiteImage = document.getElementById("pepiteImage");
+const pepitePlaceholder =
+  document.getElementById("pepitePlaceholder");
 
-    {
-      name: "PÉPITE 001",
-      category: "ARTIST / VISUAL ART",
-      description:
-        "色や形、素材の組み合わせから新しい表現を生み出す。まだ知られていない、その人だけの世界がここにあります。"
-    },
 
-    {
-      name: "PÉPITE 002",
-      category: "CRAFT / HANDMADE",
-      description:
-        "ひとつひとつ丁寧に作られた作品。細部に込められたこだわりと、作り手の想いに触れてみてください。"
-    },
+/* =========================
+   LOAD TODAY'S PÉPITE
+========================= */
 
-    {
-      name: "PÉPITE 003",
-      category: "PHOTOGRAPHY",
-      description:
-        "日常の中にある一瞬を切り取る。何気ない景色が、誰かの視点を通して特別な作品へと変わります。"
-    },
+async function loadPépite(){
 
-    {
-      name: "PÉPITE 004",
-      category: "DESIGN / CREATIVE",
-      description:
-        "自由な発想から生まれるデザイン。まだ見たことのない表現との出会いが、あなたを待っています。"
+  try{
+
+    const { data, error } = await db
+      .from("works")
+      .select(`
+        id,
+        creator_id,
+        title,
+        image_url,
+        display_order,
+        is_published,
+        creators!inner (
+          id,
+          display_name,
+          is_published
+        )
+      `)
+      .eq("is_published", true)
+      .eq("creators.is_published", true)
+      .order("display_order", { ascending: true });
+
+    if(error) throw error;
+
+
+    // クリエイターごとに代表作品を1点選ぶ
+    // display_order が最も小さい作品を採用
+
+    const creatorMap = new Map();
+
+    (data || []).forEach(work => {
+
+      const creator = Array.isArray(work.creators)
+        ? work.creators[0]
+        : work.creators;
+
+      if(!creator) return;
+
+      if(creatorMap.has(work.creator_id)) return;
+
+      // 画像のない作品はPÉPITEの候補にしない
+      if(!work.image_url) return;
+
+      creatorMap.set(work.creator_id, {
+        creatorId: work.creator_id,
+        creatorName: creator.display_name || "CREATOR",
+        workId: work.id,
+        image: work.image_url
+      });
+
+    });
+
+
+    const candidates = Array.from(creatorMap.values());
+
+    if(!candidates.length){
+
+      console.warn("PÉPITE候補がありません。");
+      return;
+
     }
 
-  ];
+
+    // ページ読み込み時にランダム抽選
+    // 同じページを開いている間は選択を維持
+
+    const selectedIndex = Math.floor(
+      Math.random() * candidates.length
+    );
+
+    const selectedCreator = candidates[selectedIndex];
 
 
-  /* =========================
-     RANDOM CREATOR
+    // 画像を設定
 
-     ページ読み込みごとに抽選
-     同じページ内では固定
-  ========================= */
+    pepiteImage.src = selectedCreator.image;
 
-  const selectedIndex = Math.floor(
-    Math.random() * creators.length
-  );
+    pepiteImage.alt =
+      selectedCreator.creatorName + " の代表作品";
 
-  const selectedCreator = creators[selectedIndex];
+    pepiteImage.style.display = "block";
+
+    pepiteImage.onload = () => {
+
+      pepiteLink.classList.add("has-image");
+      pepitePlaceholder.style.display = "none";
+
+    };
+
+    pepiteImage.onerror = () => {
+
+      pepiteImage.style.display = "none";
+      pepitePlaceholder.style.display = "flex";
+      pepiteLink.classList.remove("has-image");
+
+    };
 
 
-  document.getElementById("creatorName").textContent =
-    selectedCreator.name;
-
-  document.getElementById("creatorCategory").textContent =
-    selectedCreator.category;
-
-  document.getElementById("creatorDescription").textContent =
-    selectedCreator.description;
+    // 個展ページへクリエイターIDを渡す
+    pepiteLink.href =
+      "./discover.html?creator=" +
+      encodeURIComponent(selectedCreator.creatorId);
 
 
-  /* =========================
-     OPENING ANIMATION
-  ========================= */
+  }catch(error){
+
+    console.error("PÉPITE取得エラー:", error);
+
+  }
+
+}
+
+
+/* =========================
+   OPENING ANIMATION
+========================= */
+
+window.addEventListener("load", () => {
+
+  loadPépite();
 
   setTimeout(() => {
     intro.classList.add("ready");
   }, 800);
-
 
   setTimeout(() => {
     intro.classList.add("enter-ready");
@@ -1219,6 +1210,7 @@ window.addEventListener("load", () => {
   });
 
 });
+
 </script>
 
 </body>
