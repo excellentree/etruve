@@ -206,11 +206,20 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
    </div>
   </section>
 
-  <section id="worksPage" class="page hidden">
-   <h1>Works</h1>
-   <p class="desc">Manage registered works.</p>
-   <div class="panel" id="worksList"><div class="loading">Loading...</div></div>
-  </section>
+  <
+<section id="worksPage" class="page hidden">
+ <h1>Works</h1>
+ <p class="desc">Manage registered works.</p>
+
+ <div class="panel">
+  <div class="toolbar">
+   <input id="workSearch" class="search" placeholder="作品名・ジャンルで検索">
+   <button id="addWork" class="primary">＋ 作品を新規登録</button>
+  </div>
+  <div id="worksList" class="loading">Loading...</div>
+ </div>
+</section>
+
 
   <section id="pepitePage" class="page hidden">
    <h1>Today's PÉPITE</h1>
