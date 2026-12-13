@@ -1,1 +1,1000 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f1e8">
+
+<title>CREATOR — ÉTRUVE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --ivory: #f5f1e8;
+  --charcoal: #211f1b;
+  --gold: #c9a96e;
+  --text: #29251f;
+  --muted: #81796e;
+  --line: rgba(80,65,45,.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--ivory);
+  color: var(--text);
+  font-family: "Helvetica Neue", sans-serif;
+}
+
+/* HEADER */
+
+.header {
+  height: 82px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--ivory);
+}
+
+.logo {
+  color: var(--text);
+  text-decoration: none;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  letter-spacing: 4px;
+}
+
+.back-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* MAIN */
+
+.main {
+  width: min(1050px, 86%);
+  margin: 0 auto;
+}
+
+/* LOADING */
+
+.status {
+  min-height: 65vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 3px;
+  line-height: 2.2;
+}
+
+/* PROFILE */
+
+.profile {
+  padding: 75px 0 85px;
+}
+
+.profile-top {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 65px;
+  align-items: center;
+}
+
+.profile-image {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 35%,
+      #d8cbb5,
+      #b7a78e 60%,
+      #85745e
+    );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,.8);
+  font-family: Georgia, serif;
+  font-size: 60px;
+}
+
+.profile-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-eyebrow {
+  color: #9e7d4b;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 5px;
+}
+
+.profile-name {
+  margin-top: 22px;
+  font-family: Georgia, serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  letter-spacing: 2px;
+  overflow-wrap: anywhere;
+}
+
+.profile-genre {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 8px 15px;
+  border: 1px solid rgba(158,125,75,.45);
+  color: #9e7d4b;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.profile-bio {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 2.3;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.profile-introduction {
+  margin-top: 22px;
+  color: #665e53;
+  font-size: 12px;
+  line-height: 2.3;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* LINKS */
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.social-link {
+  display: inline-block;
+  padding: 11px 17px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+  font-family: Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 1px;
+  transition: all .3s ease;
+}
+
+.social-link:hover {
+  background: var(--charcoal);
+  color: var(--ivory);
+  border-color: var(--charcoal);
+}
+
+/* SECTION */
+
+.section {
+  padding: 75px 0;
+  border-top: 1px solid var(--line);
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.section-eyebrow {
+  color: #9e7d4b;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.section-heading h2 {
+  margin-top: 15px;
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 400;
+  letter-spacing: 3px;
+}
+
+.section-heading p {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* WORKS */
+
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.work-card {
+  min-width: 0;
+}
+
+.work-image {
+  width: 100%;
+  aspect-ratio: 4 / 4.5;
+  overflow: hidden;
+  background: #e7e0d5;
+}
+
+.work-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .7s ease;
+}
+
+.work-card:hover .work-image img {
+  transform: scale(1.04);
+}
+
+.work-title {
+  margin-top: 16px;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+}
+
+.work-description {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+/* EMPTY WORKS */
+
+.empty-works {
+  padding: 45px 15px;
+  text-align: center;
+  color: var(--muted);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  line-height: 2;
+  grid-column: 1 / -1;
+}
+
+/* EXHIBITION */
+
+.exhibition {
+  padding: 85px 20px;
+  background: var(--charcoal);
+  color: var(--ivory);
+  text-align: center;
+}
+
+.exhibition-eyebrow {
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 5px;
+}
+
+.exhibition h2 {
+  margin-top: 20px;
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 400;
+  letter-spacing: 3px;
+}
+
+.exhibition p {
+  margin-top: 18px;
+  color: #c2b7a5;
+  font-size: 11px;
+  line-height: 2;
+}
+
+.exhibition-button {
+  display: inline-block;
+  margin-top: 35px;
+  padding: 16px 32px;
+  border: 1px solid var(--gold);
+  color: var(--ivory);
+  text-decoration: none;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  transition: all .3s ease;
+}
+
+.exhibition-button:hover {
+  background: var(--gold);
+  color: var(--charcoal);
+}
+
+/* FOOTER */
+
+.footer {
+  padding: 35px 7%;
+  background: var(--charcoal);
+  color: #938878;
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+
+  .header {
+    height: 70px;
+    padding: 0 6%;
+  }
+
+  .logo {
+    font-size: 21px;
+  }
+
+  .main {
+    width: 88%;
+  }
+
+  .profile {
+    padding: 45px 0 60px;
+  }
+
+  .profile-top {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .profile-image {
+    width: 100%;
+    max-height: 470px;
+    aspect-ratio: 4 / 4.5;
+  }
+
+  .profile-name {
+    margin-top: 16px;
+    font-size: 36px;
+  }
+
+  .profile-bio {
+    margin-top: 22px;
+    font-size: 12px;
+  }
+
+  .section {
+    padding: 60px 0;
+  }
+
+  .works-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px 13px;
+  }
+
+  .work-title {
+    font-size: 15px;
+  }
+
+  .work-description {
+    font-size: 10px;
+  }
+
+  .exhibition {
+    padding: 70px 20px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="header">
+
+  <a href="./index.html" class="logo">
+    ÉTRUVE
+  </a>
+
+  <a href="./creators.html" class="back-link">
+    ← CREATORS
+  </a>
+
+</header>
+
+
+<!-- LOADING -->
+
+<div class="status" id="loading">
+  LOADING CREATOR...
+</div>
+
+
+<!-- CREATOR CONTENT -->
+
+<main id="creatorContent" class="hidden">
+
+  <div class="main">
+
+    <!-- PROFILE -->
+
+    <section class="profile">
+
+      <div class="profile-top">
+
+        <div class="profile-image" id="profileImage">
+          É
+        </div>
+
+        <div class="profile-info">
+
+          <div class="profile-eyebrow">
+            THE BIRTH OF A STAR
+          </div>
+
+          <h1 class="profile-name" id="creatorName">
+          </h1>
+
+          <div class="profile-genre hidden" id="creatorGenre">
+          </div>
+
+          <p class="profile-bio hidden" id="creatorBio">
+          </p>
+
+          <p class="profile-introduction hidden" id="creatorIntroduction">
+          </p>
+
+          <div class="social-links" id="socialLinks">
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- WORKS -->
+
+    <section class="section">
+
+      <div class="section-heading">
+
+        <div class="section-eyebrow">
+          THE CREATIVE WORLD
+        </div>
+
+        <h2>SELECTED WORKS</h2>
+
+        <p>
+          クリエイターの作品をご覧ください。
+        </p>
+
+      </div>
+
+      <div class="works-grid" id="worksGrid">
+
+        <div class="empty-works">
+          LOADING WORKS...
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+
+  <!-- EXHIBITION -->
+
+  <section class="exhibition">
+
+    <div class="exhibition-eyebrow">
+      THE EXHIBITION
+    </div>
+
+    <h2>
+      Explore the world.
+    </h2>
+
+    <p>
+      このクリエイターの世界を、もっと深く。
+    </p>
+
+    <a
+      href="#"
+      class="exhibition-button"
+      id="exhibitionButton"
+    >
+      VIEW EXHIBITION →
+    </a>
+
+  </section>
+
+</main>
+
+
+<!-- ERROR -->
+
+<div class="status hidden" id="errorMessage">
+  CREATOR NOT FOUND
+  <br>
+  <a
+    href="./creators.html"
+    style="color:#9e7d4b;display:inline-block;margin-top:20px;"
+  >
+    BACK TO CREATORS
+  </a>
+</div>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+  ÉTRUVE · EVERY STAR HAS A STORY.
+</footer>
+
+
+<script>
+
+/* =========================
+   SUPABASE CONNECTION
+========================= */
+
+const SUPABASE_URL =
+  "https://soqoegeahclxxcnvugod.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const loading = document.getElementById("loading");
+
+const creatorContent =
+  document.getElementById("creatorContent");
+
+const errorMessage =
+  document.getElementById("errorMessage");
+
+const profileImage =
+  document.getElementById("profileImage");
+
+const creatorName =
+  document.getElementById("creatorName");
+
+const creatorGenre =
+  document.getElementById("creatorGenre");
+
+const creatorBio =
+  document.getElementById("creatorBio");
+
+const creatorIntroduction =
+  document.getElementById("creatorIntroduction");
+
+const socialLinks =
+  document.getElementById("socialLinks");
+
+const worksGrid =
+  document.getElementById("worksGrid");
+
+const exhibitionButton =
+  document.getElementById("exhibitionButton");
+
+
+/* =========================
+   SAFE URL
+========================= */
+
+function safeUrl(value) {
+
+  if(!value) return null;
+
+  try {
+
+    const url = new URL(value);
+
+    if(
+      url.protocol !== "https:" &&
+      url.protocol !== "http:"
+    ) {
+      return null;
+    }
+
+    return url.href;
+
+  } catch(error) {
+
+    return null;
+
+  }
+
+}
+
+
+/* =========================
+   CREATE SOCIAL LINK
+========================= */
+
+function addSocialLink(label, value) {
+
+  const url = safeUrl(value);
+
+  if(!url) return;
+
+  const link = document.createElement("a");
+
+  link.className = "social-link";
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = label;
+
+  socialLinks.appendChild(link);
+
+}
+
+
+/* =========================
+   LOAD CREATOR
+========================= */
+
+async function loadCreator() {
+
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  const creatorId = params.get("id");
+
+  if(!creatorId) {
+
+    showError();
+    return;
+
+  }
+
+
+  try {
+
+    /* CREATOR DATA */
+
+    const { data: creator, error } = await db
+      .from("creators")
+      .select(`
+        id,
+        display_name,
+        slug,
+        genre,
+        avatar_url,
+        bio,
+        introduction,
+        website_url,
+        shop_url,
+        instagram_url,
+        contact_url,
+        is_published
+      `)
+      .eq("id", creatorId)
+      .eq("is_published", true)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(!creator) {
+
+      showError();
+      return;
+
+    }
+
+
+    /* PROFILE */
+
+    document.title =
+      (creator.display_name || "CREATOR") +
+      " — ÉTRUVE";
+
+    creatorName.textContent =
+      creator.display_name || "CREATOR";
+
+
+    /* IMAGE */
+
+    profileImage.textContent =
+      (creator.display_name || "É").trim().charAt(0).toUpperCase();
+
+    if(creator.avatar_url) {
+
+      const img = document.createElement("img");
+
+      img.src = creator.avatar_url;
+
+      img.alt =
+        (creator.display_name || "CREATOR") +
+        "のプロフィール画像";
+
+      img.onerror = () => {
+        img.remove();
+      };
+
+      profileImage.appendChild(img);
+
+    }
+
+
+    /* GENRE */
+
+    if(creator.genre) {
+
+      creatorGenre.textContent = creator.genre;
+      creatorGenre.classList.remove("hidden");
+
+    }
+
+
+    /* BIO */
+
+    if(creator.bio) {
+
+      creatorBio.textContent = creator.bio;
+      creatorBio.classList.remove("hidden");
+
+    }
+
+
+    /* INTRODUCTION */
+
+    if(creator.introduction) {
+
+      creatorIntroduction.textContent =
+        creator.introduction;
+
+      creatorIntroduction.classList.remove("hidden");
+
+    }
+
+
+    /* SOCIAL LINKS */
+
+    addSocialLink("INSTAGRAM", creator.instagram_url);
+
+    addSocialLink("WEBSITE", creator.website_url);
+
+    addSocialLink("SHOP", creator.shop_url);
+
+    addSocialLink("CONTACT", creator.contact_url);
+
+
+    /* EXHIBITION LINK */
+
+    exhibitionButton.href =
+      "./discover.html?creator=" +
+      encodeURIComponent(creator.id);
+
+
+    /* WORKS */
+
+    await loadWorks(creator.id);
+
+
+    /* SHOW CONTENT */
+
+    loading.classList.add("hidden");
+
+    creatorContent.classList.remove("hidden");
+
+
+  } catch(error) {
+
+    console.error("CREATOR取得エラー:", error);
+
+    showError();
+
+  }
+
+}
+
+
+/* =========================
+   LOAD WORKS
+========================= */
+
+async function loadWorks(creatorId) {
+
+  worksGrid.innerHTML = "";
+
+  try {
+
+    const { data, error } = await db
+      .from("works")
+      .select(`
+        id,
+        creator_id,
+        title,
+        description,
+        image_url,
+        display_order,
+        is_published
+      `)
+      .eq("creator_id", creatorId)
+      .eq("is_published", true)
+      .order("display_order", { ascending: true });
+
+    if(error) throw error;
+
+
+    const works = data || [];
+
+    if(!works.length) {
+
+      worksGrid.innerHTML = `
+        <div class="empty-works">
+          WORKS WILL BE AVAILABLE SOON.
+        </div>
+      `;
+
+      return;
+
+    }
+
+
+    works.forEach(work => {
+
+      const card = document.createElement("article");
+
+      card.className = "work-card";
+
+
+      /* IMAGE */
+
+      const imageArea = document.createElement("div");
+
+      imageArea.className = "work-image";
+
+
+      if(work.image_url) {
+
+        const img = document.createElement("img");
+
+        img.src = work.image_url;
+
+        img.alt = work.title || "CREATOR WORK";
+
+        img.loading = "lazy";
+
+        img.onerror = () => {
+          img.remove();
+        };
+
+        imageArea.appendChild(img);
+
+      }
+
+
+      /* TITLE */
+
+      const title = document.createElement("h3");
+
+      title.className = "work-title";
+
+      title.textContent =
+        work.title || "UNTITLED";
+
+
+      /* DESCRIPTION */
+
+      const description = document.createElement("p");
+
+      description.className = "work-description";
+
+      description.textContent =
+        work.description || "";
+
+
+      card.appendChild(imageArea);
+      card.appendChild(title);
+
+      if(work.description) {
+        card.appendChild(description);
+      }
+
+      worksGrid.appendChild(card);
+
+    });
+
+
+  } catch(error) {
+
+    console.error("WORKS取得エラー:", error);
+
+    worksGrid.innerHTML = `
+      <div class="empty-works">
+        作品を読み込めませんでした。
+      </div>
+    `;
+
+  }
+
+}
+
+
+/* =========================
+   ERROR
+========================= */
+
+function showError() {
+
+  loading.classList.add("hidden");
+
+  creatorContent.classList.add("hidden");
+
+  errorMessage.classList.remove("hidden");
+
+}
+
+
+/* =========================
+   INITIALIZE
+========================= */
+
+loadCreator();
+
+</script>
+
+</body>
+</html>
+
