@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -5,6 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#211f1b">
 <title>ÉTRUVE — Every Star Has a Story.</title>
+
+<!-- 初回イントロ再生済みかを事前確認 -->
+<script>
+try {
+  if (localStorage.getItem("etruve_intro_seen") === "true") {
+    document.documentElement.classList.add("intro-seen");
+  }
+} catch (e) {}
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -324,6 +334,15 @@ body {
 .daily.show {
   display: block;
   animation: appear 1.2s ease forwards;
+}
+
+/* イントロ再生済みなら最初からホームを表示 */
+html.intro-seen .intro {
+  display: none !important;
+}
+
+html.intro-seen .daily {
+  display: block;
 }
 
 @keyframes appear {
@@ -873,8 +892,6 @@ body {
 
     </div>
 
-    <!-- 画像だけ。タップすると個展へ -->
-
     <a
       href="#"
       class="pepite-image-link"
@@ -1172,7 +1189,30 @@ async function loadPépite(){
 
 window.addEventListener("load", () => {
 
+  // PÉPITEは毎回読み込む
   loadPépite();
+
+
+  // イントロ再生済みか確認
+  const introAlreadySeen =
+    document.documentElement.classList.contains("intro-seen");
+
+
+  // 2回目以降はイントロをスキップ
+  if (introAlreadySeen) {
+
+    intro.style.display = "none";
+    daily.classList.add("show");
+
+    window.scrollTo(0, 0);
+
+    return;
+  }
+
+
+  // =========================
+  // 初回のみイントロを再生
+  // =========================
 
   setTimeout(() => {
     intro.classList.add("ready");
@@ -1188,6 +1228,11 @@ window.addEventListener("load", () => {
   ========================= */
 
   enterButton.addEventListener("click", () => {
+
+    // イントロを見終えたことを保存
+    try {
+      localStorage.setItem("etruve_intro_seen", "true");
+    } catch (e) {}
 
     intro.style.transition = "opacity 1s ease";
     intro.style.opacity = "0";
