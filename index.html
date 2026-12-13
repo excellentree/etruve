@@ -44,6 +44,10 @@ body {
   color: var(--ivory);
 }
 
+body.menu-open {
+  overflow: hidden;
+}
+
 /* =========================
    GRAND ENTRANCE
 ========================= */
@@ -59,7 +63,6 @@ body {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-
   background:
     radial-gradient(
       ellipse at 50% 45%,
@@ -337,6 +340,7 @@ body {
 }
 
 /* イントロ再生済みなら最初からホームを表示 */
+
 html.intro-seen .intro {
   display: none !important;
 }
@@ -356,7 +360,9 @@ html.intro-seen .daily {
   }
 }
 
-/* HOME HEADER */
+/* =========================
+   HOME HEADER
+========================= */
 
 .home-header {
   height: 82px;
@@ -365,6 +371,9 @@ html.intro-seen .daily {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(80,65,45,.13);
+  position: relative;
+  z-index: 20;
+  background: var(--ivory);
 }
 
 .home-logo {
@@ -372,13 +381,186 @@ html.intro-seen .daily {
   font-size: 25px;
   letter-spacing: 4px;
   color: var(--text);
+  text-decoration: none;
 }
 
-.home-header-note {
+/* MENU BUTTON */
+
+.menu-button {
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(158,125,75,.35);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background .3s ease, border-color .3s ease;
+}
+
+.menu-button:hover {
+  background: #ebe4d8;
+  border-color: var(--gold);
+}
+
+.menu-button span {
+  display: block;
+  width: 20px;
+  height: 1px;
+  background: var(--text);
+  transition: transform .3s ease, opacity .3s ease;
+}
+
+.menu-button.active span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-button.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-button.active span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* =========================
+   FULL SCREEN MENU
+========================= */
+
+.site-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--ivory);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  padding: 0 7%;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity .4s ease,
+    visibility .4s ease;
+}
+
+.site-menu.open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.site-menu-header {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(80,65,45,.13);
+}
+
+.site-menu-logo {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  letter-spacing: 4px;
+}
+
+.menu-close {
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(158,125,75,.35);
+  background: transparent;
+  color: var(--text);
+  font-size: 25px;
+  font-weight: 300;
+  cursor: pointer;
+  transition: background .3s ease;
+}
+
+.menu-close:hover {
+  background: #ebe4d8;
+}
+
+.site-menu-content {
+  width: min(100%, 720px);
+  margin: auto;
+  padding: 55px 0;
+}
+
+.site-menu-eyebrow {
+  color: #9e7d4b;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  margin-bottom: 30px;
+}
+
+.menu-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 19px 0;
+  border-bottom: 1px solid rgba(80,65,45,.13);
+  text-decoration: none;
+  color: var(--text);
+  transition: padding-left .3s ease, color .3s ease;
+}
+
+.menu-link:hover {
+  padding-left: 10px;
+  color: #9e7d4b;
+}
+
+.menu-number {
+  color: #a28a68;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  min-width: 24px;
+}
+
+.menu-link-title {
+  font-family: Georgia, serif;
+  font-size: clamp(21px, 4vw, 29px);
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.menu-link-description {
+  margin-left: auto;
+  color: #9a9185;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.menu-link.disabled {
+  cursor: default;
+  opacity: .55;
+}
+
+.menu-link.disabled:hover {
+  padding-left: 0;
+  color: var(--text);
+}
+
+.menu-link.disabled .menu-link-title {
+  color: #81796e;
+}
+
+.site-menu-footer {
+  padding: 25px 0 35px;
+  border-top: 1px solid rgba(80,65,45,.13);
+  color: #938878;
   font-family: Georgia, serif;
   font-size: 9px;
   letter-spacing: 3px;
-  color: #9e7d4b;
+  text-align: center;
 }
 
 /* HOME INTRO */
@@ -641,6 +823,7 @@ html.intro-seen .daily {
   text-align: center;
   background: #29251f;
   color: var(--ivory);
+  scroll-margin-top: 20px;
 }
 
 .home-story .eyebrow {
@@ -730,9 +913,39 @@ html.intro-seen .daily {
     font-size: 21px;
   }
 
-  .home-header-note {
+  .menu-button {
+    width: 42px;
+    height: 42px;
+  }
+
+  .site-menu {
+    padding: 0 6%;
+  }
+
+  .site-menu-header {
+    min-height: 70px;
+  }
+
+  .site-menu-logo {
+    font-size: 21px;
+  }
+
+  .site-menu-content {
+    padding: 35px 0;
+  }
+
+  .menu-link {
+    gap: 15px;
+    padding: 17px 0;
+  }
+
+  .menu-link-title {
+    font-size: clamp(19px, 5vw, 25px);
+    letter-spacing: 1px;
+  }
+
+  .menu-link-description {
     font-size: 8px;
-    letter-spacing: 2px;
   }
 
   .home-welcome {
@@ -848,15 +1061,151 @@ html.intro-seen .daily {
 
 <section class="daily" id="daily">
 
-  <header class="home-header">
+  <!-- HOME HEADER -->
 
-    <div class="home-logo">ÉTRUVE</div>
+  <header class="home-header" id="homeTop">
 
-    <div class="home-header-note">
-      THE GALLERY
-    </div>
+    <a href="#homeTop" class="home-logo">
+      ÉTRUVE
+    </a>
+
+    <button
+      class="menu-button"
+      id="menuButton"
+      type="button"
+      aria-label="メニューを開く"
+      aria-expanded="false"
+      aria-controls="siteMenu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
 
   </header>
+
+
+  <!-- =========================
+       FULL SCREEN MENU
+  ========================= -->
+
+  <nav
+    class="site-menu"
+    id="siteMenu"
+    aria-hidden="true"
+    aria-label="サイトメニュー"
+  >
+
+    <div class="site-menu-header">
+
+      <div class="site-menu-logo">
+        ÉTRUVE
+      </div>
+
+      <button
+        class="menu-close"
+        id="menuClose"
+        type="button"
+        aria-label="メニューを閉じる"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+    <div class="site-menu-content">
+
+      <div class="site-menu-eyebrow">
+        EXPLORE ÉTRUVE
+      </div>
+
+      <div class="menu-links">
+
+        <a href="#homeTop" class="menu-link">
+
+          <span class="menu-number">01</span>
+
+          <span class="menu-link-title">
+            HOME
+          </span>
+
+          <span class="menu-link-description">
+            ホーム
+          </span>
+
+        </a>
+
+
+        <a href="./discover.html" class="menu-link">
+
+          <span class="menu-number">02</span>
+
+          <span class="menu-link-title">
+            DISCOVER
+          </span>
+
+          <span class="menu-link-description">
+            才能と出会う
+          </span>
+
+        </a>
+
+
+        <div class="menu-link disabled" aria-disabled="true">
+
+          <span class="menu-number">03</span>
+
+          <span class="menu-link-title">
+            CREATORS
+          </span>
+
+          <span class="menu-link-description">
+            COMING SOON
+          </span>
+
+        </div>
+
+
+        <div class="menu-link disabled" aria-disabled="true">
+
+          <span class="menu-number">04</span>
+
+          <span class="menu-link-title">
+            SPECIAL COLLECTION
+          </span>
+
+          <span class="menu-link-description">
+            COMING SOON
+          </span>
+
+        </div>
+
+
+        <a href="#aboutEtruve" class="menu-link">
+
+          <span class="menu-number">05</span>
+
+          <span class="menu-link-title">
+            ABOUT ÉTRUVE
+          </span>
+
+          <span class="menu-link-description">
+            私たちについて
+          </span>
+
+        </a>
+
+      </div>
+
+    </div>
+
+
+    <div class="site-menu-footer">
+      EVERY STAR HAS A STORY.
+    </div>
+
+  </nav>
 
 
   <!-- WELCOME -->
@@ -1004,7 +1353,7 @@ html.intro-seen .daily {
 
   <!-- BRAND STORY -->
 
-  <section class="home-story">
+  <section class="home-story" id="aboutEtruve">
 
     <div class="eyebrow">
       THE CONSTELLATION
@@ -1063,6 +1412,79 @@ const pepiteLink = document.getElementById("pepiteLink");
 const pepiteImage = document.getElementById("pepiteImage");
 const pepitePlaceholder =
   document.getElementById("pepitePlaceholder");
+
+const menuButton = document.getElementById("menuButton");
+const menuClose = document.getElementById("menuClose");
+const siteMenu = document.getElementById("siteMenu");
+
+
+/* =========================
+   MENU CONTROL
+========================= */
+
+function openMenu() {
+
+  siteMenu.classList.add("open");
+  menuButton.classList.add("active");
+
+  menuButton.setAttribute("aria-expanded", "true");
+  menuButton.setAttribute("aria-label", "メニューを閉じる");
+
+  siteMenu.setAttribute("aria-hidden", "false");
+
+  document.body.classList.add("menu-open");
+
+}
+
+function closeMenu() {
+
+  siteMenu.classList.remove("open");
+  menuButton.classList.remove("active");
+
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-label", "メニューを開く");
+
+  siteMenu.setAttribute("aria-hidden", "true");
+
+  document.body.classList.remove("menu-open");
+
+}
+
+
+// メニューボタン
+menuButton.addEventListener("click", () => {
+
+  if(siteMenu.classList.contains("open")) {
+    closeMenu();
+  } else {
+    openMenu();
+  }
+
+});
+
+
+// 閉じるボタン
+menuClose.addEventListener("click", closeMenu);
+
+
+// メニュー内のリンクを押したら閉じる
+siteMenu.querySelectorAll("a").forEach(link => {
+
+  link.addEventListener("click", () => {
+    closeMenu();
+  });
+
+});
+
+
+// ESCキーでも閉じる
+document.addEventListener("keydown", event => {
+
+  if(event.key === "Escape" && siteMenu.classList.contains("open")) {
+    closeMenu();
+  }
+
+});
 
 
 /* =========================
@@ -1210,9 +1632,7 @@ window.addEventListener("load", () => {
   }
 
 
-  // =========================
   // 初回のみイントロを再生
-  // =========================
 
   setTimeout(() => {
     intro.classList.add("ready");
@@ -1233,6 +1653,9 @@ window.addEventListener("load", () => {
     try {
       localStorage.setItem("etruve_intro_seen", "true");
     } catch (e) {}
+
+    // 同じページ内でも再生済み状態にする
+    document.documentElement.classList.add("intro-seen");
 
     intro.style.transition = "opacity 1s ease";
     intro.style.opacity = "0";
