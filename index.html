@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#211f1b">
 <title>ÉTRUVE — Every Star Has a Story.</title>
 
-<!-- 初回イントロ再生済みかを事前確認 -->
 <script>
 try {
   if (localStorage.getItem("etruve_intro_seen") === "true") {
@@ -20,9 +19,6 @@ try {
 
 <style>
 :root {
-
-
-  
   --ivory: #f5f1e8;
   --charcoal: #211f1b;
   --gold: #c9a96e;
@@ -37,9 +33,7 @@ try {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
   font-family: "Helvetica Neue", sans-serif;
@@ -47,13 +41,9 @@ body {
   color: var(--ivory);
 }
 
-body.menu-open {
-  overflow: hidden;
-}
+body.menu-open { overflow: hidden; }
 
-/* =========================
-   GRAND ENTRANCE
-========================= */
+/* GRAND ENTRANCE */
 
 .intro {
   min-height: 100svh;
@@ -66,16 +56,8 @@ body.menu-open {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background:
-    radial-gradient(
-      ellipse at 50% 45%,
-      #39332a 0%,
-      #28251f 55%,
-      #1b1916 100%
-    );
+  background: radial-gradient(ellipse at 50% 45%, #39332a 0%, #28251f 55%, #1b1916 100%);
 }
-
-/* SHOOTING STAR */
 
 .shooting-star {
   position: absolute;
@@ -95,12 +77,7 @@ body.menu-open {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(255,240,205,.95),
-    rgba(233,207,155,.35),
-    transparent
-  );
+  background: linear-gradient(90deg, rgba(255,240,205,.95), rgba(233,207,155,.35), transparent);
   box-shadow: 0 0 9px rgba(255,225,170,.5);
 }
 
@@ -113,27 +90,14 @@ body.menu-open {
   height: 7px;
   border-radius: 50%;
   background: #fff2ce;
-  box-shadow:
-    0 0 8px #fff0c5,
-    0 0 18px #e8c78c;
+  box-shadow: 0 0 8px #fff0c5, 0 0 18px #e8c78c;
 }
 
 @keyframes shootingStar {
-  0%, 12% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(-35deg);
-  }
-  15% {
-    opacity: .95;
-  }
-  35% {
-    opacity: .85;
-    transform: translate(-85vw, 65vh) rotate(-35deg);
-  }
-  40%, 100% {
-    opacity: 0;
-    transform: translate(-95vw, 73vh) rotate(-35deg);
-  }
+  0%, 12% { opacity: 0; transform: translate(0,0) rotate(-35deg); }
+  15% { opacity: .95; }
+  35% { opacity: .85; transform: translate(-85vw,65vh) rotate(-35deg); }
+  40%, 100% { opacity: 0; transform: translate(-95vw,73vh) rotate(-35deg); }
 }
 
 .intro > *:not(.shooting-star) {
@@ -141,11 +105,9 @@ body.menu-open {
   z-index: 1;
 }
 
-/* LOGO */
-
 .logo {
   font-family: Georgia, serif;
-  font-size: clamp(38px, 6vw, 58px);
+  font-size: clamp(38px,6vw,58px);
   letter-spacing: 7px;
   font-weight: 400;
   color: var(--ivory);
@@ -164,50 +126,29 @@ body.menu-open {
 }
 
 @keyframes logoAppear {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* MUSEUM PHOTOGRAPH */
-
 .gallery {
-  width: min(100%, 660px);
-  height: min(62vh, 700px);
+  width: min(100%,660px);
+  height: min(62vh,700px);
   min-height: 380px;
   margin-top: 35px;
   position: relative;
   z-index: 2;
   overflow: hidden;
   background-color: #30271e;
-
   background-image:
-    linear-gradient(
-      180deg,
-      rgba(20,17,13,.10),
-      transparent 40%,
-      rgba(20,17,13,.20)
-    ),
+    linear-gradient(180deg,rgba(20,17,13,.10),transparent 40%,rgba(20,17,13,.20)),
     url("./images:museum-entrance.PNG");
-
-  background-position: center, center 48%;
-  background-size: cover, cover;
+  background-position: center,center 48%;
+  background-size: cover,cover;
   background-repeat: no-repeat;
-
-  box-shadow:
-    0 25px 70px rgba(0,0,0,.4),
-    inset 0 0 45px rgba(0,0,0,.15);
-
+  box-shadow: 0 25px 70px rgba(0,0,0,.4),inset 0 0 45px rgba(0,0,0,.15);
   opacity: 0;
   transform: scale(1.025);
-  transition:
-    opacity 2.5s ease,
-    transform 3s ease;
+  transition: opacity 2.5s ease,transform 3s ease;
 }
 
 .intro.ready .gallery {
@@ -219,13 +160,7 @@ body.menu-open {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(20,17,13,.20),
-    transparent 30%,
-    transparent 70%,
-    rgba(20,17,13,.35)
-  );
+  background: linear-gradient(180deg,rgba(20,17,13,.20),transparent 30%,transparent 70%,rgba(20,17,13,.35));
   pointer-events: none;
 }
 
@@ -236,19 +171,17 @@ body.menu-open {
   left: 50%;
   transform: translateX(-50%);
   color: #f2e4c8;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 10px;
   letter-spacing: 4px;
   white-space: nowrap;
   text-shadow: 0 2px 8px #000;
 }
 
-/* BRAND MESSAGE */
-
 .catch {
   margin-top: 36px;
   font-family: serif;
-  font-size: clamp(25px, 4vw, 43px);
+  font-size: clamp(25px,4vw,43px);
   font-weight: 400;
   letter-spacing: 4px;
   opacity: 0;
@@ -257,7 +190,7 @@ body.menu-open {
 
 .subcatch {
   margin-top: 15px;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   color: #c2b7a5;
   font-size: 11px;
   letter-spacing: 2px;
@@ -266,11 +199,7 @@ body.menu-open {
 }
 
 .intro.ready .catch,
-.intro.ready .subcatch {
-  opacity: 1;
-}
-
-/* ENTER BUTTON */
+.intro.ready .subcatch { opacity: 1; }
 
 .enter-button {
   margin-top: 30px;
@@ -279,18 +208,14 @@ body.menu-open {
   border: 1px solid var(--gold);
   background: transparent;
   color: var(--ivory);
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 11px;
   letter-spacing: 3px;
   cursor: pointer;
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
-  transition:
-    opacity 1.2s ease,
-    transform 1.2s ease,
-    background .4s ease,
-    color .4s ease;
+  transition: opacity 1.2s ease,transform 1.2s ease,background .4s ease,color .4s ease;
 }
 
 .intro.enter-ready .enter-button {
@@ -304,14 +229,8 @@ body.menu-open {
   color: #211f1b;
 }
 
-.enter-button span {
-  margin-left: 12px;
-  color: var(--gold);
-}
-
-.enter-button:hover span {
-  color: #211f1b;
-}
+.enter-button span { margin-left: 12px; color: var(--gold); }
+.enter-button:hover span { color: #211f1b; }
 
 .entrance-footer {
   margin-top: 32px;
@@ -322,13 +241,9 @@ body.menu-open {
   transition: opacity 1.5s ease;
 }
 
-.intro.ready .entrance-footer {
-  opacity: 1;
-}
+.intro.ready .entrance-footer { opacity: 1; }
 
-/* =========================
-   GALLERY HOME
-========================= */
+/* GALLERY HOME */
 
 .daily {
   display: none;
@@ -342,30 +257,15 @@ body.menu-open {
   animation: appear 1.2s ease forwards;
 }
 
-/* イントロ再生済みなら最初からホームを表示 */
-
-html.intro-seen .intro {
-  display: none !important;
-}
-
-html.intro-seen .daily {
-  display: block;
-}
+html.intro-seen .intro { display: none !important; }
+html.intro-seen .daily { display: block; }
 
 @keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* =========================
-   HOME HEADER
-========================= */
+/* HOME HEADER */
 
 .home-header {
   height: 82px;
@@ -374,23 +274,19 @@ html.intro-seen .daily {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(80,65,45,.13);
-
   position: sticky;
   top: 0;
   z-index: 90;
-
   background: var(--ivory);
 }
 
 .home-logo {
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 25px;
   letter-spacing: 4px;
   color: var(--text);
   text-decoration: none;
 }
-
-/* MENU BUTTON */
 
 .menu-button {
   width: 46px;
@@ -403,7 +299,7 @@ html.intro-seen .daily {
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  transition: background .3s ease, border-color .3s ease;
+  transition: background .3s ease,border-color .3s ease;
 }
 
 .menu-button:hover {
@@ -416,24 +312,14 @@ html.intro-seen .daily {
   width: 20px;
   height: 1px;
   background: var(--text);
-  transition: transform .3s ease, opacity .3s ease;
+  transition: transform .3s ease,opacity .3s ease;
 }
 
-.menu-button.active span:nth-child(1) {
-  transform: translateY(7px) rotate(45deg);
-}
+.menu-button.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-button.active span:nth-child(2) { opacity: 0; }
+.menu-button.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-.menu-button.active span:nth-child(2) {
-  opacity: 0;
-}
-
-.menu-button.active span:nth-child(3) {
-  transform: translateY(-7px) rotate(-45deg);
-}
-
-/* =========================
-   FULL SCREEN MENU
-========================= */
+/* FULL SCREEN MENU */
 
 .site-menu {
   position: fixed;
@@ -442,24 +328,17 @@ html.intro-seen .daily {
   height: 100vh;
   height: 100dvh;
   z-index: 200;
-
   background: var(--ivory);
   color: var(--text);
-
   display: flex;
   flex-direction: column;
   padding: 0 7%;
-
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-
-  transition:
-    opacity .4s ease,
-    visibility .4s ease;
+  transition: opacity .4s ease,visibility .4s ease;
 }
 
 .site-menu.open {
@@ -477,7 +356,7 @@ html.intro-seen .daily {
 }
 
 .site-menu-logo {
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 25px;
   letter-spacing: 4px;
 }
@@ -494,19 +373,17 @@ html.intro-seen .daily {
   transition: background .3s ease;
 }
 
-.menu-close:hover {
-  background: #ebe4d8;
-}
+.menu-close:hover { background: #ebe4d8; }
 
 .site-menu-content {
-  width: min(100%, 720px);
+  width: min(100%,720px);
   margin: auto;
   padding: 55px 0;
 }
 
 .site-menu-eyebrow {
   color: #9e7d4b;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 10px;
   letter-spacing: 4px;
   margin-bottom: 30px;
@@ -525,7 +402,7 @@ html.intro-seen .daily {
   border-bottom: 1px solid rgba(80,65,45,.13);
   text-decoration: none;
   color: var(--text);
-  transition: padding-left .3s ease, color .3s ease;
+  transition: padding-left .3s ease,color .3s ease;
 }
 
 .menu-link:hover {
@@ -535,15 +412,15 @@ html.intro-seen .daily {
 
 .menu-number {
   color: #a28a68;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 11px;
   letter-spacing: 2px;
   min-width: 24px;
 }
 
 .menu-link-title {
-  font-family: Georgia, serif;
-  font-size: clamp(21px, 4vw, 29px);
+  font-family: Georgia,serif;
+  font-size: clamp(21px,4vw,29px);
   font-weight: 400;
   letter-spacing: 2px;
 }
@@ -565,15 +442,13 @@ html.intro-seen .daily {
   color: var(--text);
 }
 
-.menu-link.disabled .menu-link-title {
-  color: #81796e;
-}
+.menu-link.disabled .menu-link-title { color: #81796e; }
 
 .site-menu-footer {
   padding: 25px 0 35px;
   border-top: 1px solid rgba(80,65,45,.13);
   color: #938878;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 9px;
   letter-spacing: 3px;
   text-align: center;
@@ -587,7 +462,7 @@ html.intro-seen .daily {
 }
 
 .home-eyebrow {
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 10px;
   letter-spacing: 4px;
   color: #9e7d4b;
@@ -595,8 +470,8 @@ html.intro-seen .daily {
 
 .home-welcome h1 {
   margin-top: 20px;
-  font-family: Georgia, serif;
-  font-size: clamp(30px, 5vw, 48px);
+  font-family: Georgia,serif;
+  font-size: clamp(30px,5vw,48px);
   font-weight: 400;
   letter-spacing: 3px;
   color: var(--text);
@@ -610,9 +485,7 @@ html.intro-seen .daily {
   line-height: 2;
 }
 
-/* =========================
-   TODAY'S PÉPITE
-========================= */
+/* TODAY'S PÉPITE */
 
 .daily-feature {
   max-width: 1100px;
@@ -628,14 +501,14 @@ html.intro-seen .daily {
 .daily-label {
   color: #9e7d4b;
   letter-spacing: 5px;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 12px;
 }
 
 .daily-heading h2 {
   margin-top: 12px;
-  font-family: Georgia, serif;
-  font-size: clamp(34px, 5vw, 48px);
+  font-family: Georgia,serif;
+  font-size: clamp(34px,5vw,48px);
   font-weight: 400;
   letter-spacing: 4px;
 }
@@ -647,21 +520,13 @@ html.intro-seen .daily {
   font-size: 12px;
 }
 
-/* PÉPITE IMAGE */
-
 .pepite-image-link {
   display: block;
   width: 100%;
   min-height: 390px;
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 50% 35%,
-      #a99578 0%,
-      #665442 42%,
-      #29231d 100%
-    );
+  background: radial-gradient(circle at 50% 35%,#a99578 0%,#665442 42%,#29231d 100%);
   text-decoration: none;
   cursor: pointer;
 }
@@ -672,19 +537,11 @@ html.intro-seen .daily {
   height: 100%;
   min-height: 390px;
   object-fit: cover;
-  transition:
-    transform .8s cubic-bezier(.2,.7,.2,1),
-    opacity .8s ease;
+  transition: transform .8s cubic-bezier(.2,.7,.2,1),opacity .8s ease;
 }
 
-.pepite-image-link:hover img {
-  transform: scale(1.035);
-  opacity: .92;
-}
-
-.pepite-image-link:active img {
-  transform: scale(1.015);
-}
+.pepite-image-link:hover img { transform: scale(1.035); opacity: .92; }
+.pepite-image-link:active img { transform: scale(1.015); }
 
 .pepite-placeholder {
   position: absolute;
@@ -695,19 +552,15 @@ html.intro-seen .daily {
   padding: 20px;
   color: #e9dfc9;
   letter-spacing: 4px;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 12px;
   text-align: center;
   line-height: 2;
 }
 
-.pepite-image-link.has-image .pepite-placeholder {
-  display: none;
-}
+.pepite-image-link.has-image .pepite-placeholder { display: none; }
 
-/* =========================
-   EXPLORE THE GALLERY
-========================= */
+/* EXPLORE THE GALLERY */
 
 .explore-section {
   max-width: 1100px;
@@ -715,21 +568,19 @@ html.intro-seen .daily {
   padding: 0 7%;
 }
 
-.section-heading {
-  text-align: center;
-}
+.section-heading { text-align: center; }
 
 .section-heading .eyebrow {
   color: #9e7d4b;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 10px;
   letter-spacing: 4px;
 }
 
 .section-heading h2 {
   margin-top: 15px;
-  font-family: Georgia, serif;
-  font-size: clamp(30px, 5vw, 42px);
+  font-family: Georgia,serif;
+  font-size: clamp(30px,5vw,42px);
   font-weight: 400;
   letter-spacing: 3px;
 }
@@ -741,11 +592,9 @@ html.intro-seen .daily {
   line-height: 2;
 }
 
-/* EXPLORE GRID */
-
 .explore-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2,1fr);
   gap: 18px;
   margin-top: 42px;
 }
@@ -760,7 +609,7 @@ html.intro-seen .daily {
   overflow: hidden;
   background: #e7e0d5;
   color: var(--text);
-  transition: transform .4s ease, background .4s ease;
+  transition: transform .4s ease,background .4s ease;
   text-decoration: none;
 }
 
@@ -796,7 +645,7 @@ html.intro-seen .daily {
   top: 25px;
   left: 35px;
   color: #a28a68;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 11px;
   letter-spacing: 2px;
 }
@@ -804,8 +653,8 @@ html.intro-seen .daily {
 .explore-card h3 {
   position: relative;
   z-index: 1;
-  font-family: Georgia, serif;
-  font-size: clamp(21px, 3vw, 28px);
+  font-family: Georgia,serif;
+  font-size: clamp(21px,3vw,28px);
   font-weight: 400;
   letter-spacing: 2px;
 }
@@ -824,14 +673,12 @@ html.intro-seen .daily {
   z-index: 1;
   margin-top: 20px;
   color: #9e7d4b;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 9px;
   letter-spacing: 2px;
 }
 
-/* =========================
-   BRAND MESSAGE
-========================= */
+/* BRAND MESSAGE */
 
 .home-story {
   margin-top: 110px;
@@ -844,15 +691,15 @@ html.intro-seen .daily {
 
 .home-story .eyebrow {
   color: var(--gold);
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 10px;
   letter-spacing: 4px;
 }
 
 .home-story h2 {
   margin-top: 24px;
-  font-family: Georgia, serif;
-  font-size: clamp(28px, 5vw, 42px);
+  font-family: Georgia,serif;
+  font-size: clamp(28px,5vw,42px);
   font-weight: 400;
   letter-spacing: 3px;
 }
@@ -871,158 +718,62 @@ html.intro-seen .daily {
   text-align: center;
   color: #938878;
   background: #211f1b;
-  font-family: Georgia, serif;
+  font-family: Georgia,serif;
   font-size: 9px;
   letter-spacing: 3px;
 }
 
-/* =========================
-   MOBILE
-========================= */
+/* MOBILE */
 
-@media (max-width: 700px) {
-
-  .intro {
-    padding: 35px 6% 30px;
-  }
-
-  .logo {
-    font-size: 39px;
-    letter-spacing: 6px;
-  }
-
+@media (max-width:700px) {
+  .intro { padding: 35px 6% 30px; }
+  .logo { font-size: 39px; letter-spacing: 6px; }
   .gallery {
     width: 100%;
     height: 55vh;
     min-height: 380px;
     max-height: 520px;
     margin-top: 30px;
-    background-position: center, center center;
+    background-position: center,center center;
   }
+  .catch { margin-top: 30px; font-size: 25px; letter-spacing: 2px; line-height: 1.6; }
+  .subcatch { font-size: 9px; }
+  .enter-button { margin-top: 27px; min-width: 230px; }
+  .entrance-footer { margin-top: 25px; }
 
-  .catch {
-    margin-top: 30px;
-    font-size: 25px;
-    letter-spacing: 2px;
-    line-height: 1.6;
-  }
-
-  .subcatch {
-    font-size: 9px;
-  }
-
-  .enter-button {
-    margin-top: 27px;
-    min-width: 230px;
-  }
-
-  .entrance-footer {
-    margin-top: 25px;
-  }
-
-.home-header {
-  height: 70px;
-  padding: 0 6%;
-  position: sticky;
-  top: 0;
-  z-index: 90;
-  background: var(--ivory);
-}
-
-  .home-logo {
-    font-size: 21px;
-  }
-
-  .menu-button {
-    width: 42px;
-    height: 42px;
-  }
-
-  .site-menu {
+  .home-header {
+    height: 70px;
     padding: 0 6%;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--ivory);
   }
 
-  .site-menu-header {
-    min-height: 70px;
-  }
-
-  .site-menu-logo {
-    font-size: 21px;
-  }
-
-  .site-menu-content {
-    padding: 35px 0;
-  }
-
-  .menu-link {
-    gap: 15px;
-    padding: 17px 0;
-  }
-
-  .menu-link-title {
-    font-size: clamp(19px, 5vw, 25px);
-    letter-spacing: 1px;
-  }
-
-  .menu-link-description {
-    font-size: 8px;
-  }
-
-  .home-welcome {
-    padding: 55px 6% 40px;
-  }
-
-  .home-welcome h1 {
-    font-size: 31px;
-    line-height: 1.5;
-  }
-
-  .home-welcome p {
-    font-size: 11px;
-  }
-
-  .daily-feature {
-    padding: 0 6%;
-  }
-
-  .pepite-image-link {
-    min-height: 300px;
-  }
-
-  .pepite-image-link img {
-    min-height: 300px;
-  }
-
-  .explore-section {
-    margin-top: 80px;
-    padding: 0 6%;
-  }
-
-  .explore-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-top: 30px;
-  }
-
-  .explore-card {
-    min-height: 180px;
-    padding: 28px;
-  }
-
-  .explore-number {
-    left: 28px;
-    top: 20px;
-  }
-
-  .home-story {
-    margin-top: 80px;
-    padding: 70px 8%;
-  }
+  .home-logo { font-size: 21px; }
+  .menu-button { width: 42px; height: 42px; }
+  .site-menu { padding: 0 6%; }
+  .site-menu-header { min-height: 70px; }
+  .site-menu-logo { font-size: 21px; }
+  .site-menu-content { padding: 35px 0; }
+  .menu-link { gap: 15px; padding: 17px 0; }
+  .menu-link-title { font-size: clamp(19px,5vw,25px); letter-spacing: 1px; }
+  .menu-link-description { font-size: 8px; }
+  .home-welcome { padding: 55px 6% 40px; }
+  .home-welcome h1 { font-size: 31px; line-height: 1.5; }
+  .home-welcome p { font-size: 11px; }
+  .daily-feature { padding: 0 6%; }
+  .pepite-image-link,.pepite-image-link img { min-height: 300px; }
+  .explore-section { margin-top: 80px; padding: 0 6%; }
+  .explore-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 30px; }
+  .explore-card { min-height: 180px; padding: 28px; }
+  .explore-number { left: 28px; top: 20px; }
+  .home-story { margin-top: 80px; padding: 70px 8%; }
 }
 
 /* REDUCED MOTION */
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion:reduce) {
   *,
   *::before,
   *::after {
@@ -1036,58 +787,34 @@ html.intro-seen .daily {
 
 <body>
 
-<!-- =========================
-     GRAND ENTRANCE
-========================= -->
+<!-- GRAND ENTRANCE -->
 
 <section class="intro" id="intro">
-
   <span class="shooting-star"></span>
-
   <div class="logo">ÉTRUVE</div>
-
-  <div class="english">
-    EVERY STAR HAS A STORY.
-  </div>
+  <div class="english">EVERY STAR HAS A STORY.</div>
 
   <div class="gallery">
-    <div class="gallery-label">
-      THE ART OF DISCOVERY
-    </div>
+    <div class="gallery-label">THE ART OF DISCOVERY</div>
   </div>
 
-  <div class="catch">
-    まだ見ぬ輝きと、出会う。
-  </div>
-
-  <div class="subcatch">
-    Discover talents. Connect their stories.
-  </div>
+  <div class="catch">まだ見ぬ輝きと、出会う。</div>
+  <div class="subcatch">Discover talents. Connect their stories.</div>
 
   <button class="enter-button" id="enterButton">
     ENTER THE GALLERY <span>→</span>
   </button>
 
-  <div class="entrance-footer">
-    DISCOVER · CONNECT · SHINE
-  </div>
-
+  <div class="entrance-footer">DISCOVER · CONNECT · SHINE</div>
 </section>
 
 
-<!-- =========================
-     GALLERY HOME
-========================= -->
+<!-- GALLERY HOME -->
 
 <section class="daily" id="daily">
 
-  <!-- HOME HEADER -->
-
   <header class="home-header" id="homeTop">
-
-    <a href="#homeTop" class="home-logo">
-      ÉTRUVE
-    </a>
+    <a href="#homeTop" class="home-logo">ÉTRUVE</a>
 
     <button
       class="menu-button"
@@ -1101,40 +828,20 @@ html.intro-seen .daily {
       <span></span>
       <span></span>
     </button>
-
   </header>
 
-  <!-- WELCOME -->
-
   <section class="home-welcome">
-
-    <div class="home-eyebrow">
-      WELCOME TO ÉTRUVE
-    </div>
-
-    <h1>
-      まだ見ぬ輝きと、出会う。
-    </h1>
-
+    <div class="home-eyebrow">WELCOME TO ÉTRUVE</div>
+    <h1>まだ見ぬ輝きと、出会う。</h1>
   </section>
-
 
   <!-- TODAY'S PÉPITE -->
 
   <section class="daily-feature">
-
     <div class="daily-heading">
-
-      <div class="daily-label">
-        TODAY'S PÉPITE
-      </div>
-
+      <div class="daily-label">TODAY'S PÉPITE</div>
       <h2>PÉPITE</h2>
-
-      <div class="daily-message">
-        今日、出会った才能。
-      </div>
-
+      <div class="daily-message">今日、出会った才能。</div>
     </div>
 
     <a
@@ -1143,7 +850,6 @@ html.intro-seen .daily {
       id="pepiteLink"
       aria-label="PÉPITEのクリエイターの個展を見る"
     >
-
       <div class="pepite-placeholder" id="pepitePlaceholder">
         A NEW STAR<br>
         IS WAITING TO BE DISCOVERED
@@ -1155,105 +861,66 @@ html.intro-seen .daily {
         alt="Today's PÉPITE"
         style="display:none;"
       >
-
     </a>
-
   </section>
-
 
   <!-- EXPLORE -->
 
   <section class="explore-section">
-
     <div class="section-heading">
-
-      <div class="eyebrow">
-        FIND YOUR CONSTELLATION
-      </div>
-
+      <div class="eyebrow">FIND YOUR CONSTELLATION</div>
       <h2>EXPLORE THE GALLERY</h2>
-
       <p>
         あなたの心に響く作品や、<br>
         まだ出会っていないクリエイターを探してみよう。
       </p>
-
     </div>
-
 
     <div class="explore-grid">
 
+      <!-- 01 DISCOVER -->
+
       <a href="./discover.html" class="explore-card">
-
         <div class="explore-number">01</div>
-
         <h3>DISCOVER</h3>
-
         <p>作品から、新しい才能と出会う。</p>
-
-        <div class="coming">
-          EXPLORE
-        </div>
-
+        <div class="coming">EXPLORE</div>
       </a>
 
+      <!-- 02 EXHIBITION -->
 
       <div class="explore-card">
-
         <div class="explore-number">02</div>
-
         <h3>EXHIBITION</h3>
-
         <p>クリエイターの世界を訪れる。</p>
-
-        <div class="coming">
-          COMING SOON
-        </div>
-
+        <div class="coming">COMING SOON</div>
       </div>
 
-
-      <div class="explore-card">
-
-        <div class="explore-number">03</div>
-
-        <h3>CREATORS</h3>
-
-        <p>人から、新しい才能を探す。</p>
-
-        <div class="coming">
-          COMING SOON
-        </div>
-
-      </div>
-
+      <!-- 03 CREATORS：公開済み -->
 
       <a href="./creators.html" class="explore-card">
+        <div class="explore-number">03</div>
+        <h3>CREATORS</h3>
+        <p>人から、新しい才能を探す。</p>
+        <div class="coming">EXPLORE</div>
+      </a>
 
+      <!-- 04 SPECIAL COLLECTION：未公開 -->
+
+      <div class="explore-card">
         <div class="explore-number">04</div>
-
         <h3>SPECIAL COLLECTION</h3>
-
         <p>テーマごとに広がる、特別な出会い。</p>
-
-        <div class="coming">
-  EXPLORE
-</div>
-
+        <div class="coming">COMING SOON</div>
       </div>
 
     </div>
-
   </section>
-
 
   <!-- BRAND STORY -->
 
   <section class="home-story" id="aboutEtruve">
-
-    <div class="eyebrow">
-      THE CONSTELLATION
-    </div>
+    <div class="eyebrow">THE CONSTELLATION</div>
 
     <h2>
       Every discovery<br>
@@ -1267,142 +934,87 @@ html.intro-seen .daily {
       ÉTRUVEは、クリエイターと人々が出会い、<br>
       それぞれの輝きがつながっていく場所です。
     </p>
-
   </section>
-
 
   <footer class="home-footer">
     ÉTRUVE · EVERY STAR HAS A STORY.
   </footer>
 
 </section>
-  <!-- =========================
-       FULL SCREEN MENU
-  ========================= -->
 
-  <nav
-    class="site-menu"
-    id="siteMenu"
-    aria-hidden="true"
-    aria-label="サイトメニュー"
-  >
 
-    <div class="site-menu-header">
+<!-- FULL SCREEN MENU：dailyの外に配置 -->
 
-      <div class="site-menu-logo">
-        ÉTRUVE
+<nav
+  class="site-menu"
+  id="siteMenu"
+  aria-hidden="true"
+  aria-label="サイトメニュー"
+>
+  <div class="site-menu-header">
+    <div class="site-menu-logo">ÉTRUVE</div>
+
+    <button
+      class="menu-close"
+      id="menuClose"
+      type="button"
+      aria-label="メニューを閉じる"
+    >
+      ×
+    </button>
+  </div>
+
+  <div class="site-menu-content">
+    <div class="site-menu-eyebrow">EXPLORE ÉTRUVE</div>
+
+    <div class="menu-links">
+
+      <a href="#homeTop" class="menu-link">
+        <span class="menu-number">01</span>
+        <span class="menu-link-title">HOME</span>
+        <span class="menu-link-description">ホーム</span>
+      </a>
+
+      <a href="./discover.html" class="menu-link">
+        <span class="menu-number">02</span>
+        <span class="menu-link-title">DISCOVER</span>
+        <span class="menu-link-description">才能と出会う</span>
+      </a>
+
+      <!-- 03 CREATORS：リンク有効 -->
+
+      <a href="./creators.html" class="menu-link">
+        <span class="menu-number">03</span>
+        <span class="menu-link-title">CREATORS</span>
+        <span class="menu-link-description">クリエイターを探す</span>
+      </a>
+
+      <!-- 04 SPECIAL COLLECTION：未公開 -->
+
+      <div class="menu-link disabled" aria-disabled="true">
+        <span class="menu-number">04</span>
+        <span class="menu-link-title">SPECIAL COLLECTION</span>
+        <span class="menu-link-description">COMING SOON</span>
       </div>
 
-      <button
-        class="menu-close"
-        id="menuClose"
-        type="button"
-        aria-label="メニューを閉じる"
-      >
-        ×
-      </button>
+      <a href="#aboutEtruve" class="menu-link">
+        <span class="menu-number">05</span>
+        <span class="menu-link-title">ABOUT ÉTRUVE</span>
+        <span class="menu-link-description">私たちについて</span>
+      </a>
 
     </div>
+  </div>
 
+  <div class="site-menu-footer">
+    EVERY STAR HAS A STORY.
+  </div>
+</nav>
 
-    <div class="site-menu-content">
-
-      <div class="site-menu-eyebrow">
-        EXPLORE ÉTRUVE
-      </div>
-
-      <div class="menu-links">
-
-        <a href="#homeTop" class="menu-link">
-
-          <span class="menu-number">01</span>
-
-          <span class="menu-link-title">
-            HOME
-          </span>
-
-          <span class="menu-link-description">
-            ホーム
-          </span>
-
-        </a>
-
-
-        <a href="./discover.html" class="menu-link">
-
-          <span class="menu-number">02</span>
-
-          <span class="menu-link-title">
-            DISCOVER
-          </span>
-
-          <span class="menu-link-description">
-            才能と出会う
-          </span>
-
-        </a>
-
-
-        <a href="./creators.html" class="menu-link">
-
-          <span class="menu-number">03</span>
-
-          <span class="menu-link-title">
-            CREATORS
-          </span>
-
-          <span class="menu-link-description">
-            COMING SOON
-          </span>
-
-        </div>
-
-
-        <div class="menu-link disabled" aria-disabled="true">
-
-          <span class="menu-number">04</span>
-
-          <span class="menu-link-title">
-            SPECIAL COLLECTION
-          </span>
-
-          <span class="menu-link-description">
-            COMING SOON
-          </span>
-
-        </div>
-
-
-        <a href="#aboutEtruve" class="menu-link">
-
-          <span class="menu-number">05</span>
-
-          <span class="menu-link-title">
-            ABOUT ÉTRUVE
-          </span>
-
-          <span class="menu-link-description">
-            私たちについて
-          </span>
-
-        </a>
-
-      </div>
-
-    </div>
-
-
-    <div class="site-menu-footer">
-      EVERY STAR HAS A STORY.
-    </div>
-
-  </nav>
 
 <script>
 
-/* =========================
-   SUPABASE CONNECTION
-========================= */
+/* SUPABASE CONNECTION */
 
 const SUPABASE_URL =
   "https://soqoegeahclxxcnvugod.supabase.co";
@@ -1416,9 +1028,7 @@ const db = window.supabase.createClient(
 );
 
 
-/* =========================
-   ELEMENTS
-========================= */
+/* ELEMENTS */
 
 const intro = document.getElementById("intro");
 const daily = document.getElementById("daily");
@@ -1426,92 +1036,63 @@ const enterButton = document.getElementById("enterButton");
 
 const pepiteLink = document.getElementById("pepiteLink");
 const pepiteImage = document.getElementById("pepiteImage");
-const pepitePlaceholder =
-  document.getElementById("pepitePlaceholder");
+const pepitePlaceholder = document.getElementById("pepitePlaceholder");
 
 const menuButton = document.getElementById("menuButton");
 const menuClose = document.getElementById("menuClose");
 const siteMenu = document.getElementById("siteMenu");
 
 
-/* =========================
-   MENU CONTROL
-========================= */
+/* MENU CONTROL */
 
 function openMenu() {
-
   siteMenu.classList.add("open");
   menuButton.classList.add("active");
 
-  menuButton.setAttribute("aria-expanded", "true");
-  menuButton.setAttribute("aria-label", "メニューを閉じる");
+  menuButton.setAttribute("aria-expanded","true");
+  menuButton.setAttribute("aria-label","メニューを閉じる");
 
-  siteMenu.setAttribute("aria-hidden", "false");
-
+  siteMenu.setAttribute("aria-hidden","false");
   document.body.classList.add("menu-open");
-
 }
 
 function closeMenu() {
-
   siteMenu.classList.remove("open");
   menuButton.classList.remove("active");
 
-  menuButton.setAttribute("aria-expanded", "false");
-  menuButton.setAttribute("aria-label", "メニューを開く");
+  menuButton.setAttribute("aria-expanded","false");
+  menuButton.setAttribute("aria-label","メニューを開く");
 
-  siteMenu.setAttribute("aria-hidden", "true");
-
+  siteMenu.setAttribute("aria-hidden","true");
   document.body.classList.remove("menu-open");
-
 }
 
-
-// メニューボタン
 menuButton.addEventListener("click", () => {
-
   if(siteMenu.classList.contains("open")) {
     closeMenu();
   } else {
     openMenu();
   }
-
 });
 
+menuClose.addEventListener("click",closeMenu);
 
-// 閉じるボタン
-menuClose.addEventListener("click", closeMenu);
-
-
-// メニュー内のリンクを押したら閉じる
 siteMenu.querySelectorAll("a").forEach(link => {
-
-  link.addEventListener("click", () => {
-    closeMenu();
-  });
-
+  link.addEventListener("click",closeMenu);
 });
 
-
-// ESCキーでも閉じる
-document.addEventListener("keydown", event => {
-
+document.addEventListener("keydown",event => {
   if(event.key === "Escape" && siteMenu.classList.contains("open")) {
     closeMenu();
   }
-
 });
 
 
-/* =========================
-   LOAD TODAY'S PÉPITE
-========================= */
+/* LOAD TODAY'S PÉPITE */
 
-async function loadPépite(){
-
-  try{
-
-    const { data, error } = await db
+async function loadPépite() {
+  try {
+    const { data,error } = await db
       .from("works")
       .select(`
         id,
@@ -1526,53 +1107,37 @@ async function loadPépite(){
           is_published
         )
       `)
-      .eq("is_published", true)
-      .eq("creators.is_published", true)
-      .order("display_order", { ascending: true });
+      .eq("is_published",true)
+      .eq("creators.is_published",true)
+      .order("display_order",{ ascending:true });
 
     if(error) throw error;
-
-
-    // クリエイターごとに代表作品を1点選ぶ
-    // display_order が最も小さい作品を採用
 
     const creatorMap = new Map();
 
     (data || []).forEach(work => {
-
       const creator = Array.isArray(work.creators)
         ? work.creators[0]
         : work.creators;
 
       if(!creator) return;
-
       if(creatorMap.has(work.creator_id)) return;
-
-      // 画像のない作品はPÉPITEの候補にしない
       if(!work.image_url) return;
 
-      creatorMap.set(work.creator_id, {
+      creatorMap.set(work.creator_id,{
         creatorId: work.creator_id,
         creatorName: creator.display_name || "CREATOR",
         workId: work.id,
         image: work.image_url
       });
-
     });
-
 
     const candidates = Array.from(creatorMap.values());
 
-    if(!candidates.length){
-
+    if(!candidates.length) {
       console.warn("PÉPITE候補がありません。");
       return;
-
     }
-
-
-    // ページ読み込み時にランダム抽選
-    // 同じページを開いている間は選択を維持
 
     const selectedIndex = Math.floor(
       Math.random() * candidates.length
@@ -1580,110 +1145,74 @@ async function loadPépite(){
 
     const selectedCreator = candidates[selectedIndex];
 
-
-    // 画像を設定
-
     pepiteImage.src = selectedCreator.image;
-
-    pepiteImage.alt =
-      selectedCreator.creatorName + " の代表作品";
-
+    pepiteImage.alt = selectedCreator.creatorName + " の代表作品";
     pepiteImage.style.display = "block";
 
     pepiteImage.onload = () => {
-
       pepiteLink.classList.add("has-image");
       pepitePlaceholder.style.display = "none";
-
     };
 
     pepiteImage.onerror = () => {
-
       pepiteImage.style.display = "none";
       pepitePlaceholder.style.display = "flex";
       pepiteLink.classList.remove("has-image");
-
     };
 
-
-    // 個展ページへクリエイターIDを渡す
     pepiteLink.href =
       "./discover.html?creator=" +
       encodeURIComponent(selectedCreator.creatorId);
 
-
-  }catch(error){
-
-    console.error("PÉPITE取得エラー:", error);
-
+  } catch(error) {
+    console.error("PÉPITE取得エラー:",error);
   }
-
 }
 
 
-/* =========================
-   OPENING ANIMATION
-========================= */
+/* OPENING ANIMATION */
 
-window.addEventListener("load", () => {
+window.addEventListener("load",() => {
 
-  // PÉPITEは毎回読み込む
   loadPépite();
 
-
-  // イントロ再生済みか確認
   const introAlreadySeen =
     document.documentElement.classList.contains("intro-seen");
 
-
-  // 2回目以降はイントロをスキップ
-  if (introAlreadySeen) {
-
+  if(introAlreadySeen) {
     intro.style.display = "none";
     daily.classList.add("show");
-
-    window.scrollTo(0, 0);
-
+    window.scrollTo(0,0);
     return;
   }
 
-
-  // 初回のみイントロを再生
-
   setTimeout(() => {
     intro.classList.add("ready");
-  }, 800);
+  },800);
 
   setTimeout(() => {
     intro.classList.add("enter-ready");
-  }, 3200);
+  },3200);
 
 
-  /* =========================
-     ENTER THE GALLERY
-  ========================= */
+  /* ENTER THE GALLERY */
 
-  enterButton.addEventListener("click", () => {
+  enterButton.addEventListener("click",() => {
 
-    // イントロを見終えたことを保存
     try {
-      localStorage.setItem("etruve_intro_seen", "true");
-    } catch (e) {}
+      localStorage.setItem("etruve_intro_seen","true");
+    } catch(e) {}
 
-    // 同じページ内でも再生済み状態にする
     document.documentElement.classList.add("intro-seen");
 
     intro.style.transition = "opacity 1s ease";
     intro.style.opacity = "0";
 
     setTimeout(() => {
-
       intro.style.display = "none";
       daily.classList.add("show");
-
-      window.scrollTo(0, 0);
-
-    }, 1000);
+      window.scrollTo(0,0);
+    },1000);
 
   });
 
