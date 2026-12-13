@@ -371,8 +371,11 @@ html.intro-seen .daily {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(80,65,45,.13);
-  position: relative;
-  z-index: 20;
+
+  position: sticky;
+  top: 0;
+  z-index: 90;
+
   background: var(--ivory);
 }
 
@@ -432,15 +435,25 @@ html.intro-seen .daily {
 .site-menu {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 200;
+
   background: var(--ivory);
   color: var(--text);
+
   display: flex;
   flex-direction: column;
   padding: 0 7%;
+
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
+
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+
   transition:
     opacity .4s ease,
     visibility .4s ease;
@@ -904,10 +917,14 @@ html.intro-seen .daily {
     margin-top: 25px;
   }
 
-  .home-header {
-    height: 70px;
-    padding: 0 6%;
-  }
+.home-header {
+  height: 70px;
+  padding: 0 6%;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--ivory);
+}
 
   .home-logo {
     font-size: 21px;
