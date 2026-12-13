@@ -1197,24 +1197,25 @@ window.addEventListener("load",() => {
 
   /* ENTER THE GALLERY */
 
-  enterButton.addEventListener("click",() => {
+  enterButton.addEventListener("click", () => {
 
-    try {
-      localStorage.setItem("etruve_intro_seen","true");
-    } catch(e) {}
+  // イントロを見終えたことを保存
+  try {
+    localStorage.setItem("etruve_intro_seen", "true");
+  } catch (e) {}
 
-    document.documentElement.classList.add("intro-seen");
+  // イントロをフェードアウト
+  intro.style.transition = "opacity 1s ease";
+  intro.style.opacity = "0";
 
-    intro.style.transition = "opacity 1s ease";
-    intro.style.opacity = "0";
+  setTimeout(() => {
 
-    setTimeout(() => {
-      intro.style.display = "none";
-      daily.classList.add("show");
-      window.scrollTo(0,0);
-    },1000);
+    intro.style.display = "none";
+    daily.classList.add("show");
 
-  });
+    window.scrollTo(0, 0);
+
+  }, 1000);
 
 });
 
