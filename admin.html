@@ -898,17 +898,16 @@ $("uploadAvatar").addEventListener("click",async()=>{
    "先に画像を選択してください。";
   return;
  }
-
-const enteredToken = $("workUploadToken").value.trim();
+const enteredToken = $("uploadToken").value.trim();
 
 if(enteredToken){
-  workUploadToken = enteredToken;
+  uploadToken = enteredToken;
 }
 
-if(!workUploadToken){
-  $("workUploadStatus").textContent =
+if(!uploadToken){
+  $("avatarUploadStatus").textContent =
    "UPLOAD TOKENを入力してください。";
-  $("workUploadToken").focus();
+  $("uploadToken").focus();
   return;
 }
 
