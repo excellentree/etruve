@@ -206,7 +206,7 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
    </div>
   </section>
 
-  <
+  
 <section id="worksPage" class="page hidden">
  <h1>Works</h1>
  <p class="desc">Manage registered works.</p>
@@ -434,26 +434,28 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
        作品画像を選択してください。
       </div>
 
-<!-- ★ここから追加 -->
-<div class="field">
-  <label for="workUploadToken">UPLOAD TOKEN</label>
-  <input
-    id="workUploadToken"
-    type="password"
-    autocomplete="off"
-    placeholder="アップロード用トークン"
-  >
-  <div class="user-help">
-    WORK画像アップロード専用のキーです。
-  </div>
-</div>
-<!-- ★ここまで追加 -->
+      <div class="field">
+       <label for="workUploadToken">UPLOAD TOKEN</label>
+       <input
+        id="workUploadToken"
+        type="password"
+        autocomplete="off"
+        placeholder="アップロード用トークン"
+       >
+       <div class="user-help">
+        WORK画像アップロード専用のキーです。
+        CREATORと同じキーを入力することもできます。
+       </div>
+      </div>
 
-<input id="workImageUrl" type="url"
- placeholder="アップロード後に画像URLが入ります">
-      <input id="workImageUrl" type="url"
-       placeholder="アップロード後に画像URLが入ります">
-     </div>
+      <div class="field">
+       <label for="workImageUrl">画像URL</label>
+       <input
+        id="workImageUrl"
+        type="url"
+        placeholder="アップロード後に画像URLが入ります"
+       >
+      </div>
     </div>
 
     <div class="field full">
@@ -984,6 +986,7 @@ if(!uploadToken){
 /* MODAL */
 async function openModal(c=null){
  $("creatorForm").reset();
+ $("uploadToken").value = uploadToken;
  $("formError").textContent="";
 
  /* 画像選択状態をリセット */
@@ -1222,6 +1225,7 @@ function showWorkPreview(url){
 
 async function openWorkModal(work = null){
  $("workForm").reset();
+ $("workUploadToken").value = workUploadToken;
  $("workFormError").textContent = "";
  $("workId").value = work?.id || "";
  $("workModalTitle").textContent =
@@ -1336,6 +1340,7 @@ $("workFile").addEventListener("change", () => {
 });
 
 // 作品画像をR2へアップロード
+// 作品画像をR2へアップロード
 $("uploadWorkImage").addEventListener("click", async () => {
  const file = workSelectedFile;
 
@@ -1345,21 +1350,25 @@ $("uploadWorkImage").addEventListener("click", async () => {
   return;
  }
 
- const enteredToken = $("uploadToken").value.trim();
+ const enteredToken = $("workUploadToken").value.trim();
 
  if(enteredToken){
-  uploadToken = enteredToken;
+  workUploadToken = enteredToken;
  }
 
- if(!uploadToken){
+ if(!workUploadToken){
   $("workUploadStatus").textContent =
-   "先にクリエイター登録画面でUPLOAD TOKENを入力してください。";
+   "WORK用のUPLOAD TOKENを入力してください。";
+  $("workUploadToken").focus();
   return;
  }
 
  const button = $("uploadWorkImage");
  button.disabled = true;
  button.textContent = "アップロード中...";
+
+ $("workUploadStatus").textContent =
+  "Cloudflare R2へアップロードしています...";
 
  try{
   const baseName = (
@@ -1378,7 +1387,7 @@ $("uploadWorkImage").addEventListener("click", async () => {
   const response = await fetch(IMAGE_API_URL, {
    method: "POST",
    headers: {
-    Authorization: "Bearer " + uploadToken
+    Authorization: "Bearer " + workUploadToken
    },
    body: formData
   });
@@ -1408,7 +1417,8 @@ $("uploadWorkImage").addEventListener("click", async () => {
   }
 
  }catch(error){
-  $("workUploadStatus").textContent = "エラー：" + error.message;
+  $("workUploadStatus").textContent =
+   "エラー：" + error.message;
 
  }finally{
   button.disabled = false;
