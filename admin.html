@@ -902,18 +902,18 @@ $("uploadAvatar").addEventListener("click",async()=>{
   return;
  }
 
- const enteredToken=$("uploadToken").value.trim();
+const enteredToken = $("workUploadToken").value.trim();
 
- if(enteredToken){
-  uploadToken=enteredToken;
- }
+if(enteredToken){
+  workUploadToken = enteredToken;
+}
 
- if(!uploadToken){
-  $("avatarUploadStatus").textContent=
+if(!workUploadToken){
+  $("workUploadStatus").textContent =
    "UPLOAD TOKENを入力してください。";
-  $("uploadToken").focus();
+  $("workUploadToken").focus();
   return;
- }
+}
 
  const button=$("uploadAvatar");
 
