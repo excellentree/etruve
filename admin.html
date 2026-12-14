@@ -433,7 +433,27 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
       <div id="workUploadStatus" class="avatar-upload-status">
        作品画像を選択してください。
       </div>
+      <div id="workUploadStatus" class="avatar-upload-status">
+  作品画像を選択してください。
+</div>
 
+<!-- ★ここから追加 -->
+<div class="field">
+  <label for="workUploadToken">UPLOAD TOKEN</label>
+  <input
+    id="workUploadToken"
+    type="password"
+    autocomplete="off"
+    placeholder="アップロード用トークン"
+  >
+  <div class="user-help">
+    WORK画像アップロード専用のキーです。
+  </div>
+</div>
+<!-- ★ここまで追加 -->
+
+<input id="workImageUrl" type="url"
+ placeholder="アップロード後に画像URLが入ります">
       <input id="workImageUrl" type="url"
        placeholder="アップロード後に画像URLが入ります">
      </div>
@@ -502,6 +522,7 @@ let authUsersLoading=false;
 
 /* IMAGE UPLOAD STATE */
 let uploadToken="";
+let workUploadToken=""; // ★ WORK専用トークンを追加
 let avatarSelectedFile=null;
 let avatarPreviewUrl="";
 
@@ -579,7 +600,10 @@ $("logout").addEventListener("click",async()=>{
  authUsersLoaded=false;
 
  uploadToken="";
- $("uploadToken").value="";
+workUploadToken="";
+
+$("uploadToken").value="";
+$("workUploadToken").value="";
 
  showLogin();
 });
@@ -1600,7 +1624,10 @@ db.auth.onAuthStateChange(event=>{
   authUsersLoaded=false;
 
   uploadToken="";
-  $("uploadToken").value="";
+workUploadToken="";
+
+$("uploadToken").value="";
+$("workUploadToken").value="";
 
   showLogin();
  }
