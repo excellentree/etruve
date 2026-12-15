@@ -507,12 +507,65 @@ button{font:inherit}
   text-align:center;
 }
 
-.feature-secondary{
+/* FEATURE BLOCKS */
+
+.feature-blocks{
+  display:flex;
+  flex-direction:column;
+  gap:42px;
+}
+
+.feature-block-text{
+  margin-top:0;
+  color:#c0bbb2;
+  font-size:13px;
+  line-height:2.3;
+}
+
+.feature-block-image{
   width:100%;
-  height:280px;
-  margin-top:38px;
+  margin:0;
+}
+
+.feature-block-image img{
   display:block;
+  width:100%;
+  height:auto;
+  max-height:680px;
   object-fit:cover;
+}
+
+.feature-block-image figcaption{
+  margin-top:9px;
+  color:var(--muted);
+  text-align:right;
+  font:9px Georgia,serif;
+  letter-spacing:2px;
+}
+
+.feature-block-quote{
+  margin:8px 0;
+  padding:30px 15px;
+  border-top:1px solid var(--gold);
+  border-bottom:1px solid var(--gold);
+  color:#d1b58b;
+  font:italic 22px/1.7 Georgia,serif;
+  text-align:center;
+}
+
+#featureHeroWrap[hidden],
+.feature-intro[hidden]{
+  display:none;
+}
+
+@media(max-width:600px){
+  .feature-block-text{
+    font-size:12px;
+  }
+
+  .feature-block-quote{
+    font-size:19px;
+  }
 }
 
 .feature-navigation{
@@ -759,35 +812,30 @@ button{font:inherit}
 
       <article class="feature">
 
-        <div class="feature-meta" id="featureMeta"></div>
+  <div class="feature-meta" id="featureMeta"></div>
 
-        <h2 class="feature-title" id="featureTitle"></h2>
+  <h2 class="feature-title" id="featureTitle"></h2>
 
-        <div class="feature-subtitle" id="featureSubtitle"></div>
+  <div class="feature-subtitle" id="featureSubtitle"></div>
 
-        <div class="feature-hero">
-          <img id="featureImage" alt="">
-        </div>
+  <!-- メイン写真：写真がない場合は非表示 -->
+  <div id="featureHeroWrap">
+    <div class="feature-hero">
+      <img id="featureImage" alt="">
+    </div>
+    <div class="feature-caption" id="featureCaption"></div>
+  </div>
 
-        <div class="feature-caption" id="featureCaption"></div>
+  <div class="feature-body">
 
-        <div class="feature-body">
+    <div class="feature-intro" id="featureIntro"></div>
 
-          <div class="feature-intro" id="featureIntro"></div>
+    <!-- 本文・写真・引用を自由に追加する場所 -->
+    <div class="feature-blocks" id="featureBlocks"></div>
 
-          <p id="featureText"></p>
+  </div>
 
-          <div class="feature-quote" id="featureQuote"></div>
-
-          <p id="featureText2"></p>
-
-          <img class="feature-secondary" id="featureImage2" alt="">
-
-          <div class="feature-caption" id="featureCaption2"></div>
-
-        </div>
-
-      </article>
+</article>
 
       <div class="feature-navigation">
 
