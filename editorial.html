@@ -1,1 +1,706 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f1e8">
+<title>ÉTRUVE EDITORIAL</title>
+
+<style>
+:root {
+  --ivory: #f5f1e8;
+  --charcoal: #211f1b;
+  --gold: #c9a96e;
+  --text: #29251f;
+  --muted: #81796e;
+  --line: rgba(80,65,45,.17);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ivory);
+  color: var(--text);
+  font-family: "Helvetica Neue", sans-serif;
+}
+
+/* HEADER */
+
+.header {
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  letter-spacing: 4px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.back-link {
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.back-link:hover { color: var(--gold); }
+
+/* EDITORIAL INTRO */
+
+.editorial-intro {
+  padding: 65px 20px 35px;
+  text-align: center;
+}
+
+.eyebrow {
+  color: #9e7d4b;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 5px;
+}
+
+.editorial-intro h1 {
+  margin-top: 17px;
+  font-family: Georgia, serif;
+  font-size: clamp(36px,6vw,55px);
+  font-weight: 400;
+  letter-spacing: 5px;
+}
+
+.editorial-intro p {
+  margin-top: 15px;
+  color: var(--muted);
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* BOOK */
+
+.book-area {
+  width: min(100% - 36px, 920px);
+  margin: 25px auto 100px;
+  perspective: 1800px;
+}
+
+.book {
+  position: relative;
+  width: 100%;
+  min-height: 590px;
+  background: #e9e2d5;
+  box-shadow: 0 25px 65px rgba(40,30,15,.15);
+}
+
+/* COVER */
+
+.cover {
+  min-height: 590px;
+  padding: 45px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%,#777064 0%,#39342d 55%,#211f1b 100%);
+  color: var(--ivory);
+  transition: transform .9s ease, opacity .7s ease;
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border: 1px solid rgba(201,169,110,.45);
+  pointer-events: none;
+}
+
+.cover-top,
+.cover-center,
+.cover-bottom {
+  position: relative;
+  z-index: 1;
+}
+
+.cover-top {
+  font-family: Georgia,serif;
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: var(--gold);
+}
+
+.cover-center {
+  width: 100%;
+}
+
+.cover-title {
+  font-family: Georgia,serif;
+  font-size: clamp(42px,8vw,78px);
+  font-weight: 400;
+  letter-spacing: 8px;
+}
+
+.cover-subtitle {
+  margin-top: 15px;
+  color: #d0c3ad;
+  font-family: Georgia,serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.cover-art {
+  width: min(100%,440px);
+  height: 245px;
+  margin: 35px auto 0;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35)),
+    radial-gradient(ellipse at 50% 30%,#a99b83,#625647 55%,#29241e);
+}
+
+.cover-art::before {
+  content: "É";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(245,241,232,.18);
+  font-family: Georgia,serif;
+  font-size: 190px;
+}
+
+.cover-theme {
+  margin-top: 25px;
+  color: #e7d8ba;
+  font-family: Georgia,serif;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.cover-bottom {
+  color: #b9ad99;
+  font-family: Georgia,serif;
+  font-size: 9px;
+  letter-spacing: 4px;
+}
+
+.open-button {
+  position: absolute;
+  z-index: 3;
+  bottom: 55px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 30px;
+  border: 1px solid var(--gold);
+  background: rgba(33,31,27,.65);
+  color: var(--ivory);
+  font-family: Georgia,serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: .3s;
+  white-space: nowrap;
+}
+
+.open-button:hover {
+  background: var(--gold);
+  color: var(--charcoal);
+}
+
+/* CONTENTS */
+
+.contents {
+  display: none;
+  min-height: 590px;
+  padding: 55px clamp(25px,7%,75px);
+  background:
+    linear-gradient(90deg,rgba(120,100,70,.04) 1px,transparent 1px),
+    #f8f5ed;
+  background-size: 50px 100%;
+  animation: pageIn .8s ease;
+}
+
+@keyframes pageIn {
+  from { opacity: 0; transform: rotateY(-8deg); }
+  to { opacity: 1; transform: rotateY(0); }
+}
+
+.book.opened .cover { display: none; }
+.book.opened .contents { display: block; }
+
+.contents-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+
+.contents-label {
+  font-family: Georgia,serif;
+  color: #9e7d4b;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.contents-volume {
+  font-family: Georgia,serif;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.contents h2 {
+  margin-top: 38px;
+  font-family: Georgia,serif;
+  font-size: clamp(34px,6vw,52px);
+  font-weight: 400;
+  letter-spacing: 5px;
+}
+
+.contents-jp {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.contents-list {
+  margin-top: 42px;
+}
+
+.contents-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 15px;
+  padding: 23px 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: padding .3s,color .3s;
+}
+
+.contents-item:hover {
+  padding-left: 10px;
+  color: #9e7d4b;
+}
+
+.item-number {
+  font-family: Georgia,serif;
+  font-size: 13px;
+  color: #a28a68;
+  letter-spacing: 2px;
+}
+
+.item-name {
+  font-family: Georgia,serif;
+  font-size: clamp(17px,3vw,23px);
+  letter-spacing: 1px;
+}
+
+.item-description {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-family: sans-serif;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.item-arrow {
+  font-family: Georgia,serif;
+  color: var(--gold);
+  font-size: 20px;
+}
+
+.contents-bottom {
+  margin-top: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-family: Georgia,serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+.back-cover {
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: Georgia,serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* FEATURE PREVIEW */
+
+.feature-view {
+  display: none;
+  min-height: 590px;
+  padding: 60px clamp(25px,8%,90px);
+  background: #f8f5ed;
+  animation: pageIn .7s ease;
+}
+
+.feature-view.active { display: block; }
+
+.feature-back {
+  border: none;
+  background: transparent;
+  color: #9e7d4b;
+  font-family: Georgia,serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.feature-number {
+  margin-top: 65px;
+  color: #9e7d4b;
+  font-family: Georgia,serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+.feature-view h2 {
+  margin-top: 20px;
+  font-family: Georgia,serif;
+  font-size: clamp(34px,6vw,55px);
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.feature-placeholder {
+  margin-top: 35px;
+  min-height: 210px;
+  display: grid;
+  place-items: center;
+  background: #e8e1d6;
+  color: #9e7d4b;
+  font-family: Georgia,serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+.feature-view p {
+  margin-top: 25px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2.2;
+}
+
+.footer {
+  padding: 35px 20px;
+  background: var(--charcoal);
+  color: #938878;
+  text-align: center;
+  font-family: Georgia,serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+/* MOBILE */
+
+@media(max-width:700px) {
+  .header { height: 68px; padding: 0 6%; }
+  .logo { font-size: 21px; }
+  .editorial-intro { padding-top: 45px; }
+  .book-area { width: calc(100% - 24px); margin-top: 15px; }
+  .book,.cover,.contents,.feature-view { min-height: 570px; }
+  .cover { padding: 35px 20px; }
+  .cover-art { height: 220px; }
+  .cover-title { letter-spacing: 5px; }
+  .contents { padding: 38px 23px; }
+  .contents-item { grid-template-columns: 35px 1fr auto; gap: 9px; }
+  .item-name { font-size: 17px; }
+  .contents-bottom { font-size: 8px; }
+}
+
+/* REDUCED MOTION */
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <a href="./index.html" class="logo">ÉTRUVE</a>
+  <a href="./index.html" class="back-link">← BACK TO GALLERY</a>
+</header>
+
+<section class="editorial-intro">
+  <div class="eyebrow">THE WORLD OF CREATORS</div>
+  <h1>EDITORIAL</h1>
+  <p>Stories behind every star.</p>
+</section>
+
+<main class="book-area">
+
+  <div class="book" id="book">
+
+    <!-- COVER -->
+
+    <section class="cover" id="cover">
+
+      <div class="cover-top">
+        ÉTRUVE JOURNAL · VOL. 001
+      </div>
+
+      <div class="cover-center">
+        <h2 class="cover-title">ÉTRUVE</h2>
+        <div class="cover-subtitle">THE ART OF DISCOVERY</div>
+
+        <div class="cover-art"></div>
+
+        <div class="cover-theme">
+          THE BIRTH OF A STAR
+        </div>
+      </div>
+
+      <div class="cover-bottom">
+        EVERY STAR HAS A STORY.
+      </div>
+
+      <button
+        class="open-button"
+        id="openButton"
+        type="button"
+      >
+        OPEN JOURNAL　→
+      </button>
+
+    </section>
+
+
+    <!-- FIRST PAGE : CONTENTS -->
+
+    <section class="contents" id="contents">
+
+      <div class="contents-top">
+        <div class="contents-label">ÉTRUVE JOURNAL</div>
+        <div class="contents-volume">VOL. 001</div>
+      </div>
+
+      <h2>CONTENTS</h2>
+      <div class="contents-jp">この号に収録された特集</div>
+
+      <div class="contents-list">
+
+        <button class="contents-item" data-feature="0">
+          <span class="item-number">01</span>
+          <span>
+            <span class="item-name">THE FIRST LIGHT</span>
+            <span class="item-description">CREATOR STORY · D.LAB</span>
+          </span>
+          <span class="item-arrow">→</span>
+        </button>
+
+        <button class="contents-item" data-feature="1">
+          <span class="item-number">02</span>
+          <span>
+            <span class="item-name">A WORLD OF COLORS</span>
+            <span class="item-description">CREATOR STORY · NUIRO</span>
+          </span>
+          <span class="item-arrow">→</span>
+        </button>
+
+        <button class="contents-item" data-feature="2">
+          <span class="item-number">03</span>
+          <span>
+            <span class="item-name">BEYOND THE FORM</span>
+            <span class="item-description">CREATOR STORY · LENTREE</span>
+          </span>
+          <span class="item-arrow">→</span>
+        </button>
+
+      </div>
+
+      <div class="contents-bottom">
+        <button class="back-cover" id="backCover">
+          ← COVER
+        </button>
+        <span>01 — CONTENTS</span>
+      </div>
+
+    </section>
+
+
+    <!-- FEATURE PREVIEW -->
+
+    <section class="feature-view" id="featureView">
+
+      <button class="feature-back" id="featureBack">
+        ← BACK TO CONTENTS
+      </button>
+
+      <div class="feature-number" id="featureNumber">
+        FEATURE 01
+      </div>
+
+      <h2 id="featureTitle">THE FIRST LIGHT</h2>
+
+      <div class="feature-placeholder">
+        CREATOR PHOTOGRAPH / ARTWORK
+      </div>
+
+      <p id="featureDescription">
+        ここにクリエイターのストーリー、作品、
+        インタビューなどを掲載します。
+      </p>
+
+    </section>
+
+  </div>
+
+</main>
+
+<footer class="footer">
+  ÉTRUVE · EVERY STAR HAS A STORY.
+</footer>
+
+
+<script>
+
+/* MAGAZINE NAVIGATION */
+
+const book = document.getElementById("book");
+
+const contentsItems =
+  document.querySelectorAll(".contents-item");
+
+const featureView =
+  document.getElementById("featureView");
+
+const featureNumber =
+  document.getElementById("featureNumber");
+
+const featureTitle =
+  document.getElementById("featureTitle");
+
+const featureDescription =
+  document.getElementById("featureDescription");
+
+
+/* TEMPORARY FEATURE DATA */
+
+const features = [
+  {
+    title: "THE FIRST LIGHT",
+    creator: "D.LAB",
+    description:
+      "ひとつの作品から始まる物語。\n\nここにクリエイターの紹介や制作への想い、作品についてのインタビューを掲載します。"
+  },
+  {
+    title: "A WORLD OF COLORS",
+    creator: "NUIRO",
+    description:
+      "色や模様から生まれる独自の世界。\n\nここにクリエイターの紹介や制作への想い、作品についてのインタビューを掲載します。"
+  },
+  {
+    title: "BEYOND THE FORM",
+    creator: "LENTREE",
+    description:
+      "かたちの向こうにある、新しい表現。\n\nここにクリエイターの紹介や制作への想い、作品についてのインタビューを掲載します。"
+  }
+];
+
+
+/* OPEN JOURNAL */
+
+document.getElementById("openButton")
+  .addEventListener("click", () => {
+    book.classList.add("opened");
+    featureView.classList.remove("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+
+/* BACK TO COVER */
+
+document.getElementById("backCover")
+  .addEventListener("click", () => {
+    book.classList.remove("opened");
+    featureView.classList.remove("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+
+/* OPEN FEATURE */
+
+contentsItems.forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    const index = Number(button.dataset.feature);
+    const feature = features[index];
+
+    if(!feature) return;
+
+    featureNumber.textContent =
+      "FEATURE " + String(index + 1).padStart(2,"0")
+      + " · " + feature.creator;
+
+    featureTitle.textContent = feature.title;
+    featureDescription.textContent = feature.description;
+
+    featureView.classList.add("active");
+    document.getElementById("contents").style.display = "none";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+  });
+
+});
+
+
+/* BACK TO CONTENTS */
+
+document.getElementById("featureBack")
+  .addEventListener("click", () => {
+
+    featureView.classList.remove("active");
+    document.getElementById("contents").style.display = "block";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+  });
+
+</script>
+
+</body>
+</html>
+
