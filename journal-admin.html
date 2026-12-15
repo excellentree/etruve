@@ -1058,7 +1058,7 @@ const titles={
   dashboard:"DASHBOARD",
   issues:"MAGAZINE ISSUES",
   features:"FEATURE MANAGEMENT",
-  pages:"PAGE EDITOR",
+  pages:"PAGE EDITOR", 
   images:"IMAGE LIBRARY",
   preview:"PREVIEW",
   settings:"PUBLICATION SETTINGS",
@@ -1101,7 +1101,255 @@ document.querySelectorAll(".menu button").forEach(button=>{
 document.getElementById("mobileMenu").addEventListener("click",()=>{
   document.getElementById("sidebar").classList.toggle("open");
 });
+/* ===================================
+   FEATURE MANAGEMENT
+   仮保存：ブラウザのlocalStorage
+=================================== */
 
+const FEATURE_STORAGE_KEY="etruve_journal_features";
+
+let managedFeatures=[];
+
+try{
+  managedFeatures=JSON.parse(
+    localStorage.getItem(FEATURE_STORAGE_KEY) || "[]"
+  );
+
+  if(!Array.isArray(managedFeatures)){
+    managedFeatures=[];
+  }
+}catch(error){
+  managedFeatures=[];
+}
+
+const featureList=document.getElementById("featureList");
+const featureForm=document.getElementById("featureForm");
+
+function saveFeatureData(){
+  localStorage.setItem(
+    FEATURE_STORAGE_KEY,
+    JSON.stringify(managedFeatures)
+  );
+}
+
+function createFeatureId(){
+  return "feature-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+}
+
+/* FORM */
+
+function openFeatureForm(feature=null){
+
+  featureForm.classList.add("open");
+
+  document.getElementById("featureFormHeading").textContent=
+    feature ? "Edit Feature" : "New Feature";
+
+  document.getElementById("editFeatureId").value=
+    feature ? feature.id : "";
+
+  document.getElementById("creatorInput").value=
+    feature?.creator || "";
+
+  document.getElementById("titleInput").value=
+    feature?.title || "";
+
+  document.getElementById("subtitleInput").value=
+    feature?.subtitle || "";
+
+  document.getElementById("descriptionInput").value=
+    feature?.description || "";
+
+  document.getElementById("introInput").value=
+    feature?.intro || "";
+
+  document.getElementById("imageInput").value=
+    feature?.image || "";
+
+  document.getElementById("featureFormMessage").textContent="";
+
+  featureForm.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+function closeFeatureForm(){
+  featureForm.classList.remove("open");
+}
+
+document.getElementById("addFeatureButton")
+  .addEventListener("click",()=>{
+    openFeatureForm();
+  });
+
+document.getElementById("cancelFeatureButton")
+  .addEventListener("click",closeFeatureForm);
+
+/* SAVE */
+
+document.getElementById("saveFeatureButton")
+  .addEventListener("click",()=>{
+
+    const id=document.getElementById("editFeatureId").value;
+
+    const creator=document.getElementById("creatorInput").value.trim();
+    const title=document.getElementById("titleInput").value.trim();
+
+    const image=document.getElementById("imageInput").value.trim();
+
+    if(!creator || !title){
+      document.getElementById("featureFormMessage").textContent=
+        "クリエイター名と特集タイトルは必須です。";
+      return;
+    }
+
+    if(image){
+      try{
+        const url=new URL(image);
+        if(url.protocol!=="https:" && url.protocol!=="http:"){
+          throw new Error();
+        }
+      }catch(error){
+        document.getElementById("featureFormMessage").textContent=
+          "メイン写真のURLを確認してください。";
+        return;
+      }
+    }
+
+    const feature={
+      id:id || createFeatureId(),
+      creator:creator,
+      title:title,
+      subtitle:document.getElementById("subtitleInput").value.trim(),
+      description:document.getElementById("descriptionInput").value.trim(),
+      intro:document.getElementById("introInput").value.trim(),
+      image:image,
+      updatedAt:new Date().toISOString()
+    };
+
+    if(id){
+
+      const index=managedFeatures.findIndex(item=>item.id===id);
+
+      if(index!==-1){
+        managedFeatures[index]={
+          ...managedFeatures[index],
+          ...feature
+        };
+      }
+
+    }else{
+      managedFeatures.push(feature);
+    }
+
+    try{
+      saveFeatureData();
+    }catch(error){
+      alert("保存できませんでした。ブラウザの保存容量を確認してください。");
+      return;
+    }
+
+    renderManagedFeatures();
+    closeFeatureForm();
+
+  });
+
+/* RENDER LIST */
+
+function renderManagedFeatures(){
+
+  featureList.innerHTML="";
+
+  document.getElementById("featureTotal").textContent=
+    String(managedFeatures.length).padStart(2,"0")+" STORIES";
+
+  if(managedFeatures.length===0){
+
+    const empty=document.createElement("div");
+    empty.className="empty-list";
+    empty.textContent="まだ特集がありません。「特集を追加」から作成できます。";
+
+    featureList.appendChild(empty);
+    return;
+  }
+
+  managedFeatures.forEach((feature,index)=>{
+
+    const row=document.createElement("div");
+    row.className="feature-row";
+
+    const thumb=document.createElement("div");
+    thumb.className="feature-thumb";
+
+    if(feature.image){
+      thumb.style.backgroundImage=`url("${feature.image.replace(/["\\]/g,"")}"), linear-gradient(#292929,#111)`;
+    }
+
+    const info=document.createElement("div");
+    info.className="feature-row-info";
+
+    const heading=document.createElement("h3");
+    heading.textContent=feature.title;
+
+    const creator=document.createElement("p");
+    creator.textContent=feature.creator+" · "+String(index+1).padStart(2,"0");
+
+    info.append(heading,creator);
+
+    const actions=document.createElement("div");
+    actions.className="feature-row-actions";
+
+    const editButton=document.createElement("button");
+    editButton.className="outline-button";
+    editButton.textContent="編集";
+    editButton.addEventListener("click",()=>{
+      openFeatureForm(feature);
+    });
+
+    const deleteButton=document.createElement("button");
+    deleteButton.className="outline-button";
+    deleteButton.textContent="削除";
+    deleteButton.addEventListener("click",()=>{
+      deleteManagedFeature(feature.id);
+    });
+
+    actions.append(editButton,deleteButton);
+    row.append(thumb,info,actions);
+
+    featureList.appendChild(row);
+
+  });
+
+}
+
+/* DELETE */
+
+function deleteManagedFeature(id){
+
+  const feature=managedFeatures.find(item=>item.id===id);
+
+  if(!feature)return;
+
+  if(!confirm("「"+feature.title+"」を削除しますか？")){
+    return;
+  }
+
+  managedFeatures=managedFeatures.filter(item=>item.id!==id);
+
+  try{
+    saveFeatureData();
+  }catch(error){
+    alert("削除結果を保存できませんでした。");
+    return;
+  }
+
+  renderManagedFeatures();
+}
+
+/* INITIALIZE */
+
+renderManagedFeatures();
 </script>
 
 </body>
