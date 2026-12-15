@@ -365,6 +365,38 @@ button{font:inherit}
   display:block;
 }
 
+/* CONTINUOUS MAGAZINE */
+
+.page{
+  display:block;
+  min-height:auto;
+  animation:none;
+}
+
+#cover{
+  min-height:680px;
+}
+
+#contents{
+  margin-top:0;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+
+#feature{
+  border-bottom:1px solid var(--line);
+}
+
+.open-cover{
+  display:none;
+}
+
+@media(max-width:600px){
+  #cover{
+    min-height:620px;
+  }
+}
+
 /* MOBILE */
 @media(max-width:600px){
   .header{height:64px}
@@ -437,10 +469,6 @@ button{font:inherit}
       <span>ART · PEOPLE · STORIES</span>
       <span>01 / 03</span>
     </div>
-
-    <button class="open-cover" id="openCover">
-      OPEN THE JOURNAL　→
-    </button>
   </section>
 
   <!-- CONTENTS -->
