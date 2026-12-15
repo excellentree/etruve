@@ -341,7 +341,122 @@ button{cursor:pointer}
   flex-wrap:wrap;
   margin-top:25px;
 }
+/* FEATURE MANAGEMENT */
 
+.feature-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-top:30px;
+}
+
+.feature-list{
+  display:grid;
+  gap:12px;
+  margin-top:22px;
+}
+
+.feature-row{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:15px;
+  background:var(--panel);
+  border:1px solid var(--line);
+}
+
+.feature-thumb{
+  width:85px;
+  height:85px;
+  flex-shrink:0;
+  background:#242424 center/cover no-repeat;
+}
+
+.feature-row-info{
+  flex:1;
+  min-width:0;
+}
+
+.feature-row-info h3{
+  font:19px Georgia,serif;
+  overflow-wrap:anywhere;
+}
+
+.feature-row-info p{
+  margin-top:7px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.feature-row-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.feature-form{
+  display:none;
+  margin-top:25px;
+}
+
+.feature-form.open{
+  display:block;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 18px;
+}
+
+.form-actions{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:25px;
+}
+
+.form-message{
+  margin-top:15px;
+  color:#b9cba9;
+  font-size:11px;
+}
+
+.empty-list{
+  padding:35px 20px;
+  border:1px dashed var(--line);
+  color:var(--muted);
+  text-align:center;
+  font-size:12px;
+  line-height:1.8;
+}
+
+@media(max-width:600px){
+  .feature-row{
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+
+  .feature-thumb{
+    width:70px;
+    height:70px;
+  }
+
+  .feature-row-actions{
+    width:100%;
+  }
+
+  .feature-row-actions button{
+    flex:1;
+  }
+
+  .form-grid{
+    grid-template-columns:1fr;
+  }
+}
 /* EMPTY CONTENT */
 
 .empty-state{
@@ -680,25 +795,92 @@ button{cursor:pointer}
       </div>
     </section>
 
-    <!-- FEATURES -->
+   <!-- FEATURES -->
 
-    <section class="view" id="features">
-      <div class="section-label">EDITORIAL MANAGEMENT</div>
-      <h1 class="page-heading">Features</h1>
-      <p class="page-description">
-        クリエイター特集の作成・編集・並べ替えを管理します。
-      </p>
+<section class="view" id="features">
 
-      <div class="empty-state">
-        <div class="empty-icon">✦</div>
-        <h3>Creator Stories</h3>
-        <p>特集の一覧と新規作成機能を<br>ここに実装します。</p>
-        <button class="gold-button" type="button"
-          onclick="alert('次の制作ステップで実装します。')">
-          ＋ 特集を追加
-        </button>
+  <div class="section-label">EDITORIAL MANAGEMENT</div>
+
+  <h1 class="page-heading">Features</h1>
+
+  <p class="page-description">
+    クリエイター特集を作成・編集します。
+  </p>
+
+  <div class="feature-toolbar">
+    <div id="featureTotal">0 STORIES</div>
+
+    <button class="gold-button" id="addFeatureButton" type="button">
+      ＋ 特集を追加
+    </button>
+  </div>
+
+  <!-- FEATURE FORM -->
+
+  <div class="panel feature-form" id="featureForm">
+
+    <div class="panel-heading" id="featureFormHeading">
+      New Feature
+    </div>
+
+    <input type="hidden" id="editFeatureId">
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label>クリエイター名 *</label>
+        <input id="creatorInput" placeholder="例：D.LAB">
       </div>
-    </section>
+
+      <div class="field">
+        <label>特集タイトル *</label>
+        <input id="titleInput" placeholder="例：THE FIRST LIGHT">
+      </div>
+
+      <div class="field">
+        <label>サブタイトル</label>
+        <input id="subtitleInput" placeholder="例：A STORY OF CREATION">
+      </div>
+
+      <div class="field">
+        <label>目次用の説明</label>
+        <input id="descriptionInput" placeholder="特集の短い紹介文">
+      </div>
+
+    </div>
+
+    <div class="field">
+      <label>リード文</label>
+      <textarea id="introInput" rows="3"
+        placeholder="特集の冒頭に表示する文章"></textarea>
+    </div>
+
+    <div class="field">
+      <label>メイン写真のURL</label>
+      <input id="imageInput" type="url"
+        placeholder="https://...">
+      <small>現在はURL入力方式。R2アップロードは次の段階で接続します。</small>
+    </div>
+
+    <div class="form-actions">
+      <button class="outline-button" id="cancelFeatureButton" type="button">
+        キャンセル
+      </button>
+
+      <button class="gold-button" id="saveFeatureButton" type="button">
+        保存する
+      </button>
+    </div>
+
+    <div class="form-message" id="featureFormMessage"></div>
+
+  </div>
+
+  <!-- FEATURE LIST -->
+
+  <div class="feature-list" id="featureList"></div>
+
+</section>
 
     <!-- PAGES -->
 
