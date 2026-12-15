@@ -520,6 +520,7 @@ button{font:inherit}
   color:#c0bbb2;
   font-size:13px;
   line-height:2.3;
+  margin-top:0;
 }
 
 .feature-block-image{
@@ -1092,6 +1093,68 @@ document.addEventListener("keydown",event=>{
 });
 
 /* ===================================
+   FEATURE RENDERER
+=================================== */
+
+function renderFeatureBlocks(blocks){
+
+  const container=document.getElementById("featureBlocks");
+  container.innerHTML="";
+
+  if(!Array.isArray(blocks))return;
+
+  blocks.forEach(block=>{
+
+    if(!block || !block.type)return;
+
+    /* TEXT */
+    if(block.type==="text" && block.text){
+
+      const p=document.createElement("p");
+      p.className="feature-block-text";
+      p.textContent=block.text;
+
+      container.appendChild(p);
+    }
+
+    /* IMAGE */
+    if(block.type==="image" && block.src){
+
+      const figure=document.createElement("figure");
+      figure.className="feature-block-image";
+
+      const img=document.createElement("img");
+      img.src=block.src;
+      img.alt=block.alt || "";
+      img.loading="lazy";
+
+      figure.appendChild(img);
+
+      if(block.caption){
+
+        const caption=document.createElement("figcaption");
+        caption.textContent=block.caption;
+
+        figure.appendChild(caption);
+      }
+
+      container.appendChild(figure);
+    }
+
+    /* QUOTE */
+    if(block.type==="quote" && block.text){
+
+      const quote=document.createElement("blockquote");
+      quote.className="feature-block-quote";
+      quote.textContent=block.text;
+
+      container.appendChild(quote);
+    }
+
+  });
+}
+
+/* ===================================
    FEATURE
 =================================== */
 
@@ -1109,33 +1172,89 @@ function openFeature(index){
   document.getElementById("featureMeta").textContent=
     "CREATOR STORY / "+item.creator;
 
-  document.getElementById("featureTitle").textContent=item.title;
-  document.getElementById("featureSubtitle").textContent=item.subtitle;
-  document.getElementById("featureIntro").textContent=item.intro;
-  document.getElementById("featureText").textContent=item.text;
-  document.getElementById("featureQuote").textContent=item.quote;
-  document.getElementById("featureText2").textContent=item.text2;
+  document.getElementById("featureTitle").textContent=
+    item.title || "";
 
+  document.getElementById("featureSubtitle").textContent=
+    item.subtitle || "";
+
+  /* INTRO */
+  const intro=document.getElementById("featureIntro");
+
+  intro.textContent=item.intro || "";
+  intro.hidden=!item.intro;
+
+  /* HERO IMAGE */
+  const heroWrap=document.getElementById("featureHeroWrap");
   const image=document.getElementById("featureImage");
-  const image2=document.getElementById("featureImage2");
+  const caption=document.getElementById("featureCaption");
 
-  image.src=item.image;
-  image.alt=item.creator;
+  const heroSrc=item.heroImage || item.image || "";
 
-  image2.src=item.image2;
-  image2.alt=item.creator;
+  heroWrap.hidden=!heroSrc;
 
-  document.getElementById("featureCaption").textContent=
-    "A VISUAL STORY BY "+item.creator;
+  if(heroSrc){
+    image.src=heroSrc;
+    image.alt=item.creator || "";
+    caption.textContent=item.heroCaption || (
+      item.image ? "A VISUAL STORY BY "+item.creator : ""
+    );
+    caption.hidden=!caption.textContent;
+  }else{
+    image.removeAttribute("src");
+    caption.textContent="";
+  }
 
-  document.getElementById("featureCaption2").textContent=
-    "DETAILS / "+item.creator;
+  /* CONTENT BLOCKS */
+  let blocks=item.blocks;
 
+  /*
+    古いデータ形式にも対応。
+    blocksへ移行するまでは従来の文章・引用・2枚目の写真も表示する。
+  */
+  if(!Array.isArray(blocks)){
+
+    blocks=[];
+
+    if(item.text){
+      blocks.push({
+        type:"text",
+        text:item.text
+      });
+    }
+
+    if(item.quote){
+      blocks.push({
+        type:"quote",
+        text:item.quote
+      });
+    }
+
+    if(item.text2){
+      blocks.push({
+        type:"text",
+        text:item.text2
+      });
+    }
+
+    if(item.image2){
+      blocks.push({
+        type:"image",
+        src:item.image2,
+        caption:item.image2Caption || "DETAILS / "+item.creator
+      });
+    }
+  }
+
+  renderFeatureBlocks(blocks);
+
+  /* NEXT STORY */
   document.getElementById("nextFeature").textContent=
     index===features.length-1
       ? "BACK TO CONTENTS ↑"
       : "NEXT STORY ↓";
 
+  /* SELECTED CONTENTS */
   document.querySelectorAll(".contents-item").forEach(button=>{
     button.classList.toggle(
       "selected",
@@ -1152,7 +1271,6 @@ function openFeature(index){
     });
   },50);
 }
-
 /* CLOSE FEATURE */
 
 function closeFeature(){
