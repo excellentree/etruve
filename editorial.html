@@ -5,451 +5,394 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f1e8">
-<title>ÉTRUVE EDITORIAL</title>
+<title>ÉTRUVE JOURNAL</title>
 
 <style>
-:root {
-  --ivory: #f5f1e8;
-  --charcoal: #211f1b;
-  --gold: #c9a96e;
-  --text: #29251f;
-  --muted: #81796e;
-  --line: rgba(80,65,45,.17);
+:root{
+  --ivory:#f5f1e8;
+  --paper:#faf8f2;
+  --ink:#211f1b;
+  --gold:#b99a68;
+  --muted:#81796e;
+  --line:rgba(50,40,25,.18);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ivory);
+  color:var(--ink);
+  font-family:"Helvetica Neue",Arial,sans-serif;
 }
-
-html { scroll-behavior: smooth; }
-
-body {
-  background: var(--ivory);
-  color: var(--text);
-  font-family: "Helvetica Neue", sans-serif;
-}
+button{font:inherit}
 
 /* HEADER */
-
-.header {
-  height: 76px;
-  padding: 0 7%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+.header{
+  height:70px;
+  padding:0 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+}
+.logo{
+  color:var(--ink);
+  text-decoration:none;
+  font:24px Georgia,serif;
+  letter-spacing:4px;
+}
+.back-link{
+  color:var(--muted);
+  text-decoration:none;
+  font:10px Georgia,serif;
+  letter-spacing:2px;
 }
 
-.logo {
-  font-family: Georgia, serif;
-  font-size: 24px;
-  letter-spacing: 4px;
-  text-decoration: none;
-  color: var(--text);
+/* INTRO */
+.intro{
+  text-align:center;
+  padding:55px 20px 38px;
+}
+.eyebrow{
+  color:var(--gold);
+  font:10px Georgia,serif;
+  letter-spacing:5px;
+}
+.intro h1{
+  margin-top:15px;
+  font:400 clamp(36px,6vw,54px) Georgia,serif;
+  letter-spacing:7px;
+}
+.intro p{
+  margin-top:13px;
+  color:var(--muted);
+  font:12px Georgia,serif;
+  letter-spacing:2px;
 }
 
-.back-link {
-  font-family: Georgia, serif;
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--muted);
-  text-decoration: none;
+/* MAGAZINE */
+.magazine-wrap{
+  width:min(100% - 32px,920px);
+  margin:0 auto 100px;
+  perspective:1800px;
 }
-
-.back-link:hover { color: var(--gold); }
-
-/* EDITORIAL INTRO */
-
-.editorial-intro {
-  padding: 65px 20px 35px;
-  text-align: center;
-}
-
-.eyebrow {
-  color: #9e7d4b;
-  font-family: Georgia, serif;
-  font-size: 10px;
-  letter-spacing: 5px;
-}
-
-.editorial-intro h1 {
-  margin-top: 17px;
-  font-family: Georgia, serif;
-  font-size: clamp(36px,6vw,55px);
-  font-weight: 400;
-  letter-spacing: 5px;
-}
-
-.editorial-intro p {
-  margin-top: 15px;
-  color: var(--muted);
-  font-family: Georgia, serif;
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-
-/* BOOK */
-
-.book-area {
-  width: min(100% - 36px, 920px);
-  margin: 25px auto 100px;
-  perspective: 1800px;
-}
-
-.book {
-  position: relative;
-  width: 100%;
-  min-height: 590px;
-  background: #e9e2d5;
-  box-shadow: 0 25px 65px rgba(40,30,15,.15);
+.magazine{
+  position:relative;
+  min-height:650px;
+  background:var(--paper);
+  box-shadow:0 25px 65px rgba(40,30,15,.15);
 }
 
 /* COVER */
+.page{
+  display:none;
+  min-height:650px;
+  background:var(--paper);
+  animation:pageIn .65s ease both;
+}
+.page.active{display:block}
 
-.cover {
-  min-height: 590px;
-  padding: 45px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  text-align: center;
-  overflow: hidden;
+@keyframes pageIn{
+  from{opacity:0;transform:translateX(18px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+.cover{
+  position:relative;
+  min-height:680px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:28px 34px;
+  color:white;
+  background:#29251f;
+}
+.cover-photo{
+  position:absolute;
+  inset:0;
   background:
-    radial-gradient(ellipse at 50% 45%,#777064 0%,#39342d 55%,#211f1b 100%);
-  color: var(--ivory);
-  transition: transform .9s ease, opacity .7s ease;
-  transform-origin: left center;
-  backface-visibility: hidden;
+    linear-gradient(180deg,rgba(15,13,10,.35),rgba(15,13,10,.05) 35%,rgba(15,13,10,.65)),
+    url("https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1800&q=85")
+    center/cover;
+  transform:scale(1.02);
+}
+.cover-frame{
+  position:absolute;
+  inset:17px;
+  border:1px solid rgba(230,207,164,.55);
+  pointer-events:none;
+}
+.cover-top,.cover-main,.cover-bottom{
+  position:relative;
+  z-index:1;
+}
+.cover-top{
+  display:flex;
+  justify-content:space-between;
+  font:10px Georgia,serif;
+  letter-spacing:3px;
+  color:#ead9bb;
+}
+.cover-main{
+  max-width:700px;
+  margin:auto 0;
+  padding:60px 0 45px;
+}
+.cover-kicker{
+  font:11px Georgia,serif;
+  letter-spacing:4px;
+  color:#e5d2ae;
+}
+.cover h2{
+  margin-top:20px;
+  font:400 clamp(48px,10vw,105px) Georgia,serif;
+  line-height:.95;
+  letter-spacing:2px;
+}
+.cover-subtitle{
+  margin-top:23px;
+  font:11px Georgia,serif;
+  letter-spacing:4px;
+}
+.cover-theme{
+  margin-top:60px;
+  max-width:440px;
+  font:400 clamp(22px,4vw,38px) Georgia,serif;
+  line-height:1.25;
+  letter-spacing:2px;
+}
+.cover-bottom{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  font:9px Georgia,serif;
+  letter-spacing:3px;
+  color:#e5d2ae;
+}
+.cover-bottom span:last-child{font-size:10px}
+
+/* OPEN BUTTON */
+.open-cover{
+  position:absolute;
+  z-index:3;
+  bottom:62px;
+  right:42px;
+  border:1px solid rgba(255,255,255,.65);
+  background:rgba(25,22,18,.25);
+  color:white;
+  padding:13px 20px;
+  font:10px Georgia,serif;
+  letter-spacing:3px;
+  cursor:pointer;
+  transition:.3s;
+}
+.open-cover:hover{
+  background:white;
+  color:var(--ink);
 }
 
-.cover::before {
-  content: "";
-  position: absolute;
-  inset: 18px;
-  border: 1px solid rgba(201,169,110,.45);
-  pointer-events: none;
+/* PAGE COMMON */
+.page-inner{
+  padding:36px clamp(22px,6%,65px);
 }
-
-.cover-top,
-.cover-center,
-.cover-bottom {
-  position: relative;
-  z-index: 1;
+.running-header{
+  display:flex;
+  justify-content:space-between;
+  padding-bottom:15px;
+  border-bottom:1px solid var(--line);
+  color:var(--muted);
+  font:10px Georgia,serif;
+  letter-spacing:3px;
 }
-
-.cover-top {
-  font-family: Georgia,serif;
-  font-size: 11px;
-  letter-spacing: 5px;
-  color: var(--gold);
+.page-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:35px;
+  padding-top:15px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font:9px Georgia,serif;
+  letter-spacing:2px;
 }
-
-.cover-center {
-  width: 100%;
+.nav-button{
+  border:0;
+  background:transparent;
+  color:var(--gold);
+  cursor:pointer;
+  font:10px Georgia,serif;
+  letter-spacing:2px;
+  padding:8px 0;
 }
-
-.cover-title {
-  font-family: Georgia,serif;
-  font-size: clamp(42px,8vw,78px);
-  font-weight: 400;
-  letter-spacing: 8px;
-}
-
-.cover-subtitle {
-  margin-top: 15px;
-  color: #d0c3ad;
-  font-family: Georgia,serif;
-  font-size: 10px;
-  letter-spacing: 4px;
-}
-
-.cover-art {
-  width: min(100%,440px);
-  height: 245px;
-  margin: 35px auto 0;
-  position: relative;
-  overflow: hidden;
-  background:
-    linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35)),
-    radial-gradient(ellipse at 50% 30%,#a99b83,#625647 55%,#29241e);
-}
-
-.cover-art::before {
-  content: "É";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: rgba(245,241,232,.18);
-  font-family: Georgia,serif;
-  font-size: 190px;
-}
-
-.cover-theme {
-  margin-top: 25px;
-  color: #e7d8ba;
-  font-family: Georgia,serif;
-  font-size: 12px;
-  letter-spacing: 3px;
-}
-
-.cover-bottom {
-  color: #b9ad99;
-  font-family: Georgia,serif;
-  font-size: 9px;
-  letter-spacing: 4px;
-}
-
-.open-button {
-  position: absolute;
-  z-index: 3;
-  bottom: 55px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 14px 30px;
-  border: 1px solid var(--gold);
-  background: rgba(33,31,27,.65);
-  color: var(--ivory);
-  font-family: Georgia,serif;
-  font-size: 10px;
-  letter-spacing: 3px;
-  cursor: pointer;
-  transition: .3s;
-  white-space: nowrap;
-}
-
-.open-button:hover {
-  background: var(--gold);
-  color: var(--charcoal);
-}
+.nav-button:hover{color:var(--ink)}
 
 /* CONTENTS */
-
-.contents {
-  display: none;
-  min-height: 590px;
-  padding: 55px clamp(25px,7%,75px);
-  background:
-    linear-gradient(90deg,rgba(120,100,70,.04) 1px,transparent 1px),
-    #f8f5ed;
-  background-size: 50px 100%;
-  animation: pageIn .8s ease;
+.contents-heading{
+  margin:35px 0 10px;
+  font:400 clamp(42px,7vw,65px) Georgia,serif;
+  letter-spacing:4px;
+}
+.contents-lead{
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:2px;
+}
+.contents-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:28px 22px;
+  margin-top:38px;
+}
+.contents-card{
+  display:block;
+  width:100%;
+  border:0;
+  background:transparent;
+  text-align:left;
+  color:var(--ink);
+  cursor:pointer;
+}
+.contents-image{
+  position:relative;
+  overflow:hidden;
+  aspect-ratio:4/3;
+  background:#ddd4c6;
+}
+.contents-image img{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:cover;
+  transition:transform .7s;
+}
+.contents-card:hover img{transform:scale(1.05)}
+.contents-number{
+  display:block;
+  margin-top:14px;
+  color:var(--gold);
+  font:11px Georgia,serif;
+  letter-spacing:3px;
+}
+.contents-card h3{
+  margin-top:7px;
+  font:400 clamp(17px,2.4vw,23px) Georgia,serif;
+  line-height:1.3;
+}
+.contents-creator{
+  margin-top:7px;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+}
+.contents-description{
+  margin-top:9px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
 }
 
-@keyframes pageIn {
-  from { opacity: 0; transform: rotateY(-8deg); }
-  to { opacity: 1; transform: rotateY(0); }
+/* FEATURE */
+.feature{
+  padding-bottom:10px;
 }
-
-.book.opened .cover { display: none; }
-.book.opened .contents { display: block; }
-
-.contents-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 18px;
+.feature-meta{
+  margin-top:35px;
+  color:var(--gold);
+  font:10px Georgia,serif;
+  letter-spacing:3px;
 }
-
-.contents-label {
-  font-family: Georgia,serif;
-  color: #9e7d4b;
-  font-size: 10px;
-  letter-spacing: 4px;
+.feature-title{
+  margin-top:15px;
+  font:400 clamp(36px,7vw,68px) Georgia,serif;
+  line-height:1.05;
+  letter-spacing:1px;
 }
-
-.contents-volume {
-  font-family: Georgia,serif;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 2px;
+.feature-subtitle{
+  margin-top:15px;
+  color:var(--muted);
+  font:12px Georgia,serif;
+  letter-spacing:2px;
 }
-
-.contents h2 {
-  margin-top: 38px;
-  font-family: Georgia,serif;
-  font-size: clamp(34px,6vw,52px);
-  font-weight: 400;
-  letter-spacing: 5px;
+.feature-hero{
+  width:100%;
+  height:clamp(240px,48vw,480px);
+  margin-top:32px;
+  overflow:hidden;
+  background:#ddd4c6;
 }
-
-.contents-jp {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 2px;
+.feature-hero img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
 }
-
-.contents-list {
-  margin-top: 42px;
+.feature-caption{
+  margin-top:9px;
+  text-align:right;
+  color:var(--muted);
+  font:9px Georgia,serif;
+  letter-spacing:1px;
 }
-
-.contents-item {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 48px 1fr auto;
-  align-items: center;
-  gap: 15px;
-  padding: 23px 0;
-  border: none;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
-  transition: padding .3s,color .3s;
+.feature-body{
+  max-width:650px;
+  margin:42px auto;
 }
-
-.contents-item:hover {
-  padding-left: 10px;
-  color: #9e7d4b;
+.feature-intro{
+  font:400 19px/1.9 Georgia,"Yu Mincho",serif;
+  text-align:center;
 }
-
-.item-number {
-  font-family: Georgia,serif;
-  font-size: 13px;
-  color: #a28a68;
-  letter-spacing: 2px;
+.feature-body p{
+  margin-top:25px;
+  color:#5f584e;
+  font-size:13px;
+  line-height:2.3;
 }
-
-.item-name {
-  font-family: Georgia,serif;
-  font-size: clamp(17px,3vw,23px);
-  letter-spacing: 1px;
+.feature-quote{
+  margin:42px 0;
+  padding:25px 20px;
+  border-top:1px solid var(--gold);
+  border-bottom:1px solid var(--gold);
+  text-align:center;
+  font:italic 22px/1.7 Georgia,serif;
+  color:#6f5a3d;
 }
-
-.item-description {
-  display: block;
-  margin-top: 7px;
-  color: var(--muted);
-  font-family: sans-serif;
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-.item-arrow {
-  font-family: Georgia,serif;
-  color: var(--gold);
-  font-size: 20px;
-}
-
-.contents-bottom {
-  margin-top: 40px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--muted);
-  font-family: Georgia,serif;
-  font-size: 9px;
-  letter-spacing: 3px;
-}
-
-.back-cover {
-  padding: 9px 16px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  font-family: Georgia,serif;
-  font-size: 9px;
-  letter-spacing: 2px;
-}
-
-/* FEATURE PREVIEW */
-
-.feature-view {
-  display: none;
-  min-height: 590px;
-  padding: 60px clamp(25px,8%,90px);
-  background: #f8f5ed;
-  animation: pageIn .7s ease;
-}
-
-.feature-view.active { display: block; }
-
-.feature-back {
-  border: none;
-  background: transparent;
-  color: #9e7d4b;
-  font-family: Georgia,serif;
-  font-size: 10px;
-  letter-spacing: 2px;
-  cursor: pointer;
-}
-
-.feature-number {
-  margin-top: 65px;
-  color: #9e7d4b;
-  font-family: Georgia,serif;
-  font-size: 11px;
-  letter-spacing: 4px;
-}
-
-.feature-view h2 {
-  margin-top: 20px;
-  font-family: Georgia,serif;
-  font-size: clamp(34px,6vw,55px);
-  font-weight: 400;
-  letter-spacing: 2px;
-}
-
-.feature-placeholder {
-  margin-top: 35px;
-  min-height: 210px;
-  display: grid;
-  place-items: center;
-  background: #e8e1d6;
-  color: #9e7d4b;
-  font-family: Georgia,serif;
-  font-size: 11px;
-  letter-spacing: 4px;
-}
-
-.feature-view p {
-  margin-top: 25px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 2.2;
-}
-
-.footer {
-  padding: 35px 20px;
-  background: var(--charcoal);
-  color: #938878;
-  text-align: center;
-  font-family: Georgia,serif;
-  font-size: 9px;
-  letter-spacing: 3px;
+.feature-secondary{
+  width:100%;
+  height:260px;
+  margin-top:35px;
+  object-fit:cover;
+  display:block;
 }
 
 /* MOBILE */
-
-@media(max-width:700px) {
-  .header { height: 68px; padding: 0 6%; }
-  .logo { font-size: 21px; }
-  .editorial-intro { padding-top: 45px; }
-  .book-area { width: calc(100% - 24px); margin-top: 15px; }
-  .book,.cover,.contents,.feature-view { min-height: 570px; }
-  .cover { padding: 35px 20px; }
-  .cover-art { height: 220px; }
-  .cover-title { letter-spacing: 5px; }
-  .contents { padding: 38px 23px; }
-  .contents-item { grid-template-columns: 35px 1fr auto; gap: 9px; }
-  .item-name { font-size: 17px; }
-  .contents-bottom { font-size: 8px; }
+@media(max-width:600px){
+  .header{height:64px}
+  .logo{font-size:21px}
+  .intro{padding:42px 15px 30px}
+  .intro h1{letter-spacing:5px}
+  .magazine-wrap{width:calc(100% - 20px);margin-bottom:65px}
+  .magazine,.page{min-height:600px}
+  .cover{min-height:620px;padding:24px 22px}
+  .cover-frame{inset:12px}
+  .cover h2{font-size:58px}
+  .cover-theme{margin-top:45px;font-size:27px}
+  .cover-bottom{font-size:8px;letter-spacing:2px}
+  .open-cover{right:25px;bottom:58px}
+  .page-inner{padding:26px 21px}
+  .contents-grid{gap:25px 14px}
+  .contents-heading{margin-top:28px}
+  .contents-card h3{font-size:16px}
+  .contents-description{font-size:10px}
+  .feature-title{font-size:38px}
+  .feature-intro{font-size:17px}
+  .feature-body p{font-size:12px}
+  .feature-secondary{height:210px}
 }
-
-/* REDUCED MOTION */
-
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
   }
 }
 </style>
@@ -462,245 +405,258 @@ body {
   <a href="./index.html" class="back-link">← BACK TO GALLERY</a>
 </header>
 
-<section class="editorial-intro">
+<section class="intro">
   <div class="eyebrow">THE WORLD OF CREATORS</div>
   <h1>EDITORIAL</h1>
   <p>Stories behind every star.</p>
 </section>
 
-<main class="book-area">
+<main class="magazine-wrap">
+<div class="magazine">
 
-  <div class="book" id="book">
+  <!-- COVER -->
+  <section class="page cover active" id="cover">
+    <div class="cover-photo"></div>
+    <div class="cover-frame"></div>
 
-    <!-- COVER -->
+    <div class="cover-top">
+      <span>ÉTRUVE JOURNAL</span>
+      <span>VOL. 001 · 2026</span>
+    </div>
 
-    <section class="cover" id="cover">
+    <div class="cover-main">
+      <div class="cover-kicker">THE WORLD OF CREATORS</div>
+      <h2>ÉTRUVE</h2>
+      <div class="cover-subtitle">THE ART OF DISCOVERY</div>
+      <div class="cover-theme">
+        THE BIRTH<br>OF A STAR
+      </div>
+    </div>
 
-      <div class="cover-top">
-        ÉTRUVE JOURNAL · VOL. 001
+    <div class="cover-bottom">
+      <span>ART · PEOPLE · STORIES</span>
+      <span>01 / 03</span>
+    </div>
+
+    <button class="open-cover" id="openCover">
+      OPEN THE JOURNAL　→
+    </button>
+  </section>
+
+  <!-- CONTENTS -->
+  <section class="page" id="contents">
+    <div class="page-inner">
+
+      <div class="running-header">
+        <span>ÉTRUVE JOURNAL</span>
+        <span>VOL. 001</span>
       </div>
 
-      <div class="cover-center">
-        <h2 class="cover-title">ÉTRUVE</h2>
-        <div class="cover-subtitle">THE ART OF DISCOVERY</div>
+      <h2 class="contents-heading">CONTENTS</h2>
+      <div class="contents-lead">この号に収録されたクリエイターたち</div>
 
-        <div class="cover-art"></div>
+      <div class="contents-grid" id="contentsGrid"></div>
 
-        <div class="cover-theme">
-          THE BIRTH OF A STAR
+      <div class="page-footer">
+        <button class="nav-button" id="contentsToCover">← COVER</button>
+        <span>CONTENTS</span>
+        <span>01</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FEATURE -->
+  <section class="page" id="feature">
+    <div class="page-inner">
+
+      <div class="running-header">
+        <span>ÉTRUVE JOURNAL</span>
+        <span id="featureRunningNumber">FEATURE 01</span>
+      </div>
+
+      <article class="feature">
+        <div class="feature-meta" id="featureMeta"></div>
+        <h2 class="feature-title" id="featureTitle"></h2>
+        <div class="feature-subtitle" id="featureSubtitle"></div>
+
+        <div class="feature-hero">
+          <img id="featureImage" src="" alt="">
         </div>
+        <div class="feature-caption" id="featureCaption"></div>
+
+        <div class="feature-body">
+          <div class="feature-intro" id="featureIntro"></div>
+          <p id="featureText"></p>
+
+          <div class="feature-quote" id="featureQuote"></div>
+
+          <p id="featureText2"></p>
+
+          <img class="feature-secondary" id="featureImage2" src="" alt="">
+          <div class="feature-caption" id="featureCaption2"></div>
+        </div>
+      </article>
+
+      <div class="page-footer">
+        <button class="nav-button" id="featureToContents">← CONTENTS</button>
+        <button class="nav-button" id="nextFeature">NEXT STORY →</button>
       </div>
 
-      <div class="cover-bottom">
-        EVERY STAR HAS A STORY.
-      </div>
+    </div>
+  </section>
 
-      <button
-        class="open-button"
-        id="openButton"
-        type="button"
-      >
-        OPEN JOURNAL　→
-      </button>
-
-    </section>
-
-
-    <!-- FIRST PAGE : CONTENTS -->
-
-    <section class="contents" id="contents">
-
-      <div class="contents-top">
-        <div class="contents-label">ÉTRUVE JOURNAL</div>
-        <div class="contents-volume">VOL. 001</div>
-      </div>
-
-      <h2>CONTENTS</h2>
-      <div class="contents-jp">この号に収録された特集</div>
-
-      <div class="contents-list">
-
-        <button class="contents-item" data-feature="0">
-          <span class="item-number">01</span>
-          <span>
-            <span class="item-name">THE FIRST LIGHT</span>
-            <span class="item-description">CREATOR STORY · D.LAB</span>
-          </span>
-          <span class="item-arrow">→</span>
-        </button>
-
-        <button class="contents-item" data-feature="1">
-          <span class="item-number">02</span>
-          <span>
-            <span class="item-name">A WORLD OF COLORS</span>
-            <span class="item-description">CREATOR STORY · NUIRO</span>
-          </span>
-          <span class="item-arrow">→</span>
-        </button>
-
-        <button class="contents-item" data-feature="2">
-          <span class="item-number">03</span>
-          <span>
-            <span class="item-name">BEYOND THE FORM</span>
-            <span class="item-description">CREATOR STORY · LENTREE</span>
-          </span>
-          <span class="item-arrow">→</span>
-        </button>
-
-      </div>
-
-      <div class="contents-bottom">
-        <button class="back-cover" id="backCover">
-          ← COVER
-        </button>
-        <span>01 — CONTENTS</span>
-      </div>
-
-    </section>
-
-
-    <!-- FEATURE PREVIEW -->
-
-    <section class="feature-view" id="featureView">
-
-      <button class="feature-back" id="featureBack">
-        ← BACK TO CONTENTS
-      </button>
-
-      <div class="feature-number" id="featureNumber">
-        FEATURE 01
-      </div>
-
-      <h2 id="featureTitle">THE FIRST LIGHT</h2>
-
-      <div class="feature-placeholder">
-        CREATOR PHOTOGRAPH / ARTWORK
-      </div>
-
-      <p id="featureDescription">
-        ここにクリエイターのストーリー、作品、
-        インタビューなどを掲載します。
-      </p>
-
-    </section>
-
-  </div>
-
+</div>
 </main>
 
-<footer class="footer">
+<footer style="
+  padding:35px 20px;
+  background:#211f1b;
+  color:#938878;
+  text-align:center;
+  font:9px Georgia,serif;
+  letter-spacing:3px;">
   ÉTRUVE · EVERY STAR HAS A STORY.
 </footer>
 
-
 <script>
-
-/* MAGAZINE NAVIGATION */
-
-const book = document.getElementById("book");
-
-const contentsItems =
-  document.querySelectorAll(".contents-item");
-
-const featureView =
-  document.getElementById("featureView");
-
-const featureNumber =
-  document.getElementById("featureNumber");
-
-const featureTitle =
-  document.getElementById("featureTitle");
-
-const featureDescription =
-  document.getElementById("featureDescription");
-
-
-/* TEMPORARY FEATURE DATA */
+/* MAGAZINE CONTENT
+   写真・文章はここから差し替えできます */
 
 const features = [
   {
-    title: "THE FIRST LIGHT",
-    creator: "D.LAB",
-    description:
-      "ひとつの作品から始まる物語。\n\nここにクリエイターの紹介や制作への想い、作品についてのインタビューを掲載します。"
+    creator:"D.LAB",
+    title:"THE FIRST LIGHT",
+    subtitle:"A STORY OF CREATION",
+    description:"ものづくりの原点にある、小さな発見。",
+    intro:"ひとつの発想から、まだ見ぬ世界が生まれていく。",
+    text:"作品が生まれるまでには、数えきれない試行錯誤があります。素材との出会い、形を探す時間、そして自分らしい表現を見つける瞬間。ここでは、クリエイターの歩みや制作への想いを紹介します。",
+    quote:"Every creation begins with a single light.",
+    text2:"何気ない日常の中にある発見を、ひとつずつ形にしていく。その積み重ねが、やがて誰かの心に届く作品へとつながっていきます。",
+    image:"https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1600&q=85",
+    image2:"https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1400&q=85"
   },
   {
-    title: "A WORLD OF COLORS",
-    creator: "NUIRO",
-    description:
-      "色や模様から生まれる独自の世界。\n\nここにクリエイターの紹介や制作への想い、作品についてのインタビューを掲載します。"
+    creator:"NUIRO",
+    title:"A WORLD OF COLORS",
+    subtitle:"THE BEAUTY OF DETAILS",
+    description:"色と模様がつくり出す、独自の世界。",
+    intro:"色には、言葉にできない感情を伝える力がある。",
+    text:"色の組み合わせや模様の重なり。小さなディテールの中に、つくり手の感性が表れます。何を見て、何を感じ、どのように作品へと落とし込んでいくのか。その世界をたどります。",
+    quote:"A color can tell a story without words.",
+    text2:"ひとつひとつの表現に込められた意味を知ることで、作品の見え方は少しずつ変わっていきます。",
+    image:"https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1600&q=85",
+    image2:"https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1400&q=85"
   },
   {
-    title: "BEYOND THE FORM",
-    creator: "LENTREE",
-    description:
-      "かたちの向こうにある、新しい表現。\n\nここにクリエイターの紹介や制作への想い、作品についてのインタビューを掲載します。"
+    creator:"LENTREE",
+    title:"BEYOND THE FORM",
+    subtitle:"A NEW WAY OF SEEING",
+    description:"かたちの向こうにある、新しい表現。",
+    intro:"見慣れたものも、視点を変えれば新しく見える。",
+    text:"素材や輪郭、空間との関係。完成した形だけでは見えてこない、作品の背景にある考え方があります。表現の可能性を探りながら生まれる、独自の世界を紹介します。",
+    quote:"Look beyond what you see.",
+    text2:"作品を眺める時間が、新しい発見につながる。そんな体験を届けるために、つくり手は今日も表現を探し続けています。",
+    image:"https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1600&q=85",
+    image2:"https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1400&q=85"
   }
 ];
 
+const cover = document.getElementById("cover");
+const contents = document.getElementById("contents");
+const featurePage = document.getElementById("feature");
+const contentsGrid = document.getElementById("contentsGrid");
 
-/* OPEN JOURNAL */
+let currentFeature = 0;
 
-document.getElementById("openButton")
-  .addEventListener("click", () => {
-    book.classList.add("opened");
-    featureView.classList.remove("active");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+function showPage(page){
+  document.querySelectorAll(".page").forEach(p=>{
+    p.classList.remove("active");
   });
+  page.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 
+/* BUILD CONTENTS */
+features.forEach((item,index)=>{
+  const card=document.createElement("button");
+  card.className="contents-card";
+  card.type="button";
 
-/* BACK TO COVER */
+  card.innerHTML=`
+    <div class="contents-image">
+      <img src="${item.image}" alt="${item.creator}">
+    </div>
+    <span class="contents-number">${String(index+1).padStart(2,"0")} / FEATURE</span>
+    <h3>${item.title}</h3>
+    <div class="contents-creator">CREATOR STORY · ${item.creator}</div>
+    <div class="contents-description">${item.description}</div>
+  `;
 
-document.getElementById("backCover")
-  .addEventListener("click", () => {
-    book.classList.remove("opened");
-    featureView.classList.remove("active");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-
-/* OPEN FEATURE */
-
-contentsItems.forEach(button => {
-
-  button.addEventListener("click", () => {
-
-    const index = Number(button.dataset.feature);
-    const feature = features[index];
-
-    if(!feature) return;
-
-    featureNumber.textContent =
-      "FEATURE " + String(index + 1).padStart(2,"0")
-      + " · " + feature.creator;
-
-    featureTitle.textContent = feature.title;
-    featureDescription.textContent = feature.description;
-
-    featureView.classList.add("active");
-    document.getElementById("contents").style.display = "none";
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-
-  });
-
+  card.addEventListener("click",()=>openFeature(index));
+  contentsGrid.appendChild(card);
 });
 
+/* OPEN JOURNAL */
+document.getElementById("openCover").addEventListener("click",()=>{
+  showPage(contents);
+});
+
+/* BACK TO COVER */
+document.getElementById("contentsToCover").addEventListener("click",()=>{
+  showPage(cover);
+});
+
+/* OPEN FEATURE */
+function openFeature(index){
+  currentFeature=index;
+  const item=features[index];
+
+  document.getElementById("featureRunningNumber").textContent=
+    "FEATURE "+String(index+1).padStart(2,"0");
+
+  document.getElementById("featureMeta").textContent=
+    "CREATOR STORY  /  "+item.creator;
+
+  document.getElementById("featureTitle").textContent=item.title;
+  document.getElementById("featureSubtitle").textContent=item.subtitle;
+  document.getElementById("featureIntro").textContent=item.intro;
+  document.getElementById("featureText").textContent=item.text;
+  document.getElementById("featureQuote").textContent=item.quote;
+  document.getElementById("featureText2").textContent=item.text2;
+
+  document.getElementById("featureImage").src=item.image;
+  document.getElementById("featureImage").alt=item.creator;
+
+  document.getElementById("featureImage2").src=item.image2;
+  document.getElementById("featureImage2").alt=item.creator;
+
+  document.getElementById("featureCaption").textContent=
+    "A VISUAL STORY BY "+item.creator;
+
+  document.getElementById("featureCaption2").textContent=
+    "DETAILS / "+item.creator;
+
+  document.getElementById("nextFeature").textContent=
+    index===features.length-1 ? "BACK TO CONTENTS →" : "NEXT STORY →";
+
+  showPage(featurePage);
+}
 
 /* BACK TO CONTENTS */
+document.getElementById("featureToContents").addEventListener("click",()=>{
+  showPage(contents);
+});
 
-document.getElementById("featureBack")
-  .addEventListener("click", () => {
-
-    featureView.classList.remove("active");
-    document.getElementById("contents").style.display = "block";
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-
-  });
-
+/* NEXT FEATURE */
+document.getElementById("nextFeature").addEventListener("click",()=>{
+  if(currentFeature===features.length-1){
+    showPage(contents);
+  }else{
+    openFeature(currentFeature+1);
+  }
+});
 </script>
 
 </body>
 </html>
-
