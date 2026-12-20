@@ -389,9 +389,11 @@ async function checkAdmin() {
       return;
     }
 
-    currentUser = session.user;
-    $("loginScreen").classList.add("hidden");
-    $("appShell").classList.remove("hidden");
+  currentUser = session.user;
+$("loginScreen").classList.add("hidden");
+$("appShell").classList.remove("hidden");
+
+return true;
 
   } catch (error) {
     showLogin("認証エラー：" + error.message);
@@ -814,8 +816,13 @@ currentPageId=page.id;renderPages();openPageForm(page);$("pageMessage").textCont
 });
 
 /* INIT */
-checkAdmin();
-loadFeaturesFromSupabase();
+(async()=>{
+  const isAdmin = await checkAdmin();
+
+  if(isAdmin){
+    await loadFeaturesFromSupabase();
+  }
+})();
 </script>
 </body>
 </html>
