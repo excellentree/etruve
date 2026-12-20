@@ -120,6 +120,63 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
 .avatar-token{margin-top:8px}
 .avatar-file-input{display:none}
 
+/* WORK PHOTO ALBUM */
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.album-item {
+  min-width: 0;
+  padding: 7px;
+  background: white;
+  border: 1px solid var(--line);
+}
+
+.album-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #eeeae2;
+}
+
+.album-item small {
+  display: block;
+  margin: 7px 0;
+  color: var(--muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.album-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.album-actions button {
+  flex: 1;
+  min-width: 35px;
+  padding: 7px 3px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 10px;
+}
+
+.album-actions button.delete {
+  color: var(--red);
+}
+
+@media(max-width:500px) {
+  .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media(max-width:800px){
  .layout{grid-template-columns:1fr}
  .sidebar{padding:20px}
@@ -457,6 +514,52 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
        >
       </div>
     </div>
+    
+<!-- WORK PHOTO ALBUM -->
+<div class="field full">
+  <label>PHOTO ALBUM</label>
+
+  <div class="avatar-upload">
+
+    <p class="user-help">
+      作品の詳細ページに表示する追加写真です。
+      作品を保存してから追加できます。
+    </p>
+
+    <input
+      id="albumFiles"
+      class="avatar-file-input"
+      type="file"
+      accept="image/jpeg,image/png,image/webp,image/gif"
+      multiple
+    >
+
+    <div class="avatar-upload-actions">
+      <button
+        type="button"
+        id="selectAlbumImages"
+        class="outline"
+      >
+        写真を選択
+      </button>
+
+      <button
+        type="button"
+        id="uploadAlbumImages"
+        class="primary"
+      >
+        アルバムに追加
+      </button>
+    </div>
+
+    <div id="albumUploadStatus" class="avatar-upload-status">
+      作品を保存すると写真を追加できます。
+    </div>
+
+    <div id="albumGrid" class="album-grid"></div>
+
+  </div>
+</div>
 
     <div class="field full">
      <label for="workTitle">作品タイトル *</label>
@@ -1210,6 +1313,330 @@ $("creatorForm").addEventListener("submit",async e=>{
 });
 
 /* WORK REGISTRATION */
+ 
+/* =====================================
+   WORK PHOTO ALBUM
+===================================== */
+
+let albumSelectedFiles = [];
+
+const albumFileInput = $("albumFiles");
+const albumGrid = $("albumGrid");
+
+
+// 写真選択
+$("selectAlbumImages").addEventListener("click", () => {
+  if (!$("workId").value) {
+    $("albumUploadStatus").textContent =
+      "先に作品を保存してください。";
+    return;
+  }
+
+  albumFileInput.click();
+});
+
+
+// 選択した写真を確認
+albumFileInput.addEventListener("change", () => {
+
+  const files = Array.from(albumFileInput.files || []);
+
+  if (!files.length) return;
+
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif"
+  ];
+
+  const invalid = files.find(file =>
+    !allowed.includes(file.type) ||
+    file.size > 10 * 1024 * 1024
+  );
+
+  if (invalid) {
+    $("albumUploadStatus").textContent =
+      "JPEG・PNG・WEBP・GIF形式、10MB以内の写真を選択してください。";
+
+    albumFileInput.value = "";
+    albumSelectedFiles = [];
+    return;
+  }
+
+  albumSelectedFiles = files;
+
+  $("albumUploadStatus").textContent =
+    files.length + "枚の写真を選択しました。アップロードできます。";
+});
+
+
+// アルバム表示
+async function loadWorkImages(workId) {
+
+  albumGrid.innerHTML =
+    '<div class="loading">写真を読み込んでいます...</div>';
+
+  const { data, error } = await db
+    .from("work_images")
+    .select("id,work_id,image_url,display_order,created_at")
+    .eq("work_id", workId)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    albumGrid.innerHTML =
+      '<div class="error">写真取得エラー: ' +
+      esc(error.message) + '</div>';
+    return;
+  }
+
+  albumGrid.innerHTML = "";
+
+  if (!data || !data.length) {
+    albumGrid.innerHTML =
+      '<div class="empty">アルバム写真はまだありません。</div>';
+    return;
+  }
+
+  data.forEach((item, index) => {
+
+    const card = document.createElement("div");
+    card.className = "album-item";
+
+    const image = document.createElement("img");
+    image.src = item.image_url;
+    image.alt = "Album image " + (index + 1);
+    image.loading = "lazy";
+
+    const name = document.createElement("small");
+    name.textContent = "PHOTO " + String(index + 1).padStart(2, "0");
+
+    const actions = document.createElement("div");
+    actions.className = "album-actions";
+
+    const up = document.createElement("button");
+    up.type = "button";
+    up.textContent = "↑";
+    up.disabled = index === 0;
+    up.addEventListener("click", () => {
+      moveWorkImage(data, index, -1);
+    });
+
+    const down = document.createElement("button");
+    down.type = "button";
+    down.textContent = "↓";
+    down.disabled = index === data.length - 1;
+    down.addEventListener("click", () => {
+      moveWorkImage(data, index, 1);
+    });
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "削除";
+    remove.className = "delete";
+
+    remove.addEventListener("click", () => {
+      deleteWorkImage(item);
+    });
+
+    actions.append(up, down, remove);
+    card.append(image, name, actions);
+    albumGrid.appendChild(card);
+
+  });
+}
+
+
+// 写真をR2へアップロード
+$("uploadAlbumImages").addEventListener("click", async () => {
+
+  const workId = $("workId").value;
+
+  if (!workId) {
+    $("albumUploadStatus").textContent =
+      "先に作品を保存してください。";
+    return;
+  }
+
+  if (!albumSelectedFiles.length) {
+    $("albumUploadStatus").textContent =
+      "追加する写真を選択してください。";
+    return;
+  }
+
+  const enteredToken = $("workUploadToken").value.trim();
+
+  if (enteredToken) {
+    workUploadToken = enteredToken;
+  }
+
+  if (!workUploadToken) {
+    $("albumUploadStatus").textContent =
+      "UPLOAD TOKENを入力してください。";
+    $("workUploadToken").focus();
+    return;
+  }
+
+  const button = $("uploadAlbumImages");
+
+  button.disabled = true;
+  button.textContent = "アップロード中...";
+
+  let successCount = 0;
+
+  try {
+
+    const { data: existing, error: existingError } = await db
+      .from("work_images")
+      .select("display_order")
+      .eq("work_id", workId)
+      .order("display_order", { ascending: false })
+      .limit(1);
+
+    if (existingError) throw existingError;
+
+    let nextOrder = existing?.length
+      ? Number(existing[0].display_order) + 1
+      : 0;
+
+    for (const file of albumSelectedFiles) {
+
+      $("albumUploadStatus").textContent =
+        "アップロード中... " +
+        (successCount + 1) + " / " +
+        albumSelectedFiles.length;
+
+      const baseName = (
+        $("workTitle").value.trim() || "work"
+      )
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 45) || "work";
+
+      const formData = new FormData();
+
+      formData.append("file", file);
+      formData.append(
+        "filename",
+        baseName + "-album-" + Date.now() + "-" + successCount
+      );
+
+      const response = await fetch(IMAGE_API_URL, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + workUploadToken
+        },
+        body: formData
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.url) {
+        throw new Error(
+          result.error || "画像アップロードに失敗しました。"
+        );
+      }
+
+      const { error: insertError } = await db
+        .from("work_images")
+        .insert({
+          work_id: workId,
+          image_url: result.url,
+          display_order: nextOrder
+        });
+
+      if (insertError) throw insertError;
+
+      nextOrder++;
+      successCount++;
+    }
+
+    albumSelectedFiles = [];
+    albumFileInput.value = "";
+
+    await loadWorkImages(workId);
+
+    $("albumUploadStatus").textContent =
+      successCount + "枚の写真をアルバムに追加しました！";
+
+  } catch (error) {
+
+    $("albumUploadStatus").textContent =
+      successCount + "枚追加済み。エラー: " + error.message;
+
+    await loadWorkImages(workId);
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "アルバムに追加";
+
+  }
+});
+
+
+// 写真削除
+async function deleteWorkImage(item) {
+
+  if (!confirm("このアルバム写真を削除しますか？")) {
+    return;
+  }
+
+  const { error } = await db
+    .from("work_images")
+    .delete()
+    .eq("id", item.id);
+
+  if (error) {
+    alert("削除できませんでした: " + error.message);
+    return;
+  }
+
+  await loadWorkImages(item.work_id);
+
+  $("albumUploadStatus").textContent =
+    "アルバム写真を削除しました。";
+}
+
+
+// 写真の並び替え
+async function moveWorkImage(images, index, direction) {
+
+  const targetIndex = index + direction;
+
+  if (targetIndex < 0 || targetIndex >= images.length) {
+    return;
+  }
+
+  const first = images[index];
+  const second = images[targetIndex];
+
+  const { error: firstError } = await db
+    .from("work_images")
+    .update({ display_order: second.display_order })
+    .eq("id", first.id);
+
+  if (firstError) {
+    alert("並び替えに失敗しました: " + firstError.message);
+    return;
+  }
+
+  const { error: secondError } = await db
+    .from("work_images")
+    .update({ display_order: first.display_order })
+    .eq("id", second.id);
+
+  if (secondError) {
+    alert("並び替えに失敗しました: " + secondError.message);
+    await loadWorkImages(first.work_id);
+    return;
+  }
+
+  await loadWorkImages(first.work_id);
+}
+
 let workSelectedFile = null;
 let workPreviewUrl = "";
 
@@ -1228,7 +1655,16 @@ async function openWorkModal(work = null){
  $("workUploadToken").value = workUploadToken;
  $("workFormError").textContent = "";
  $("workId").value = work?.id || "";
- $("workModalTitle").textContent =
+ 
+albumSelectedFiles = [];
+$("albumFiles").value = "";
+$("albumGrid").innerHTML = "";
+
+$("albumUploadStatus").textContent = work
+  ? "アルバム写真を読み込んでいます..."
+  : "作品を保存すると写真を追加できます。";
+
+$("workModalTitle").textContent =
   work ? "作品を編集" : "作品新規登録";
 
  workSelectedFile = null;
@@ -1279,7 +1715,13 @@ async function openWorkModal(work = null){
   showWorkPreview("");
  }
 
- $("workModal").classList.remove("hidden");
+
+$("workModal").classList.remove("hidden");
+
+if (work?.id) {
+  await loadWorkImages(work.id);
+}
+
 }
 
 function closeWorkModal(){
