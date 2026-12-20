@@ -339,6 +339,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 </div></main></div>
 
 <script>
+  $("logoutButton").addEventListener("click",async()=>{
   const SUPABASE_URL="https://soqoegeahclxxcnvugod.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
 
@@ -413,7 +414,6 @@ db.auth.onAuthStateChange((event)=>{
 const STORAGE_KEY="etruve_journal_features";
 const IMAGE_API_URL="https://etruve-image-api.excellentree-55.workers.dev/";
 const $=id=>document.getElementById(id);
-$("logoutButton").addEventListener("click",async()=>{
 await db.auth.signOut();
 });
   const titles={dashboard:"DASHBOARD",issues:"MAGAZINE ISSUES",features:"FEATURE MANAGEMENT",pages:"PAGE EDITOR",images:"IMAGE LIBRARY",preview:"PREVIEW",settings:"PUBLICATION SETTINGS",r2:"CLOUDFLARE R2"};
@@ -471,9 +471,11 @@ const formData=new FormData();
 formData.append("file",file);
 formData.append("filename",safeName+"-"+Date.now());
 const response=await fetch(IMAGE_API_URL,{
-method:"POST",
-headers:{Authorization:"Bearer "+uploadToken},
-body:
+  method:"POST",
+  headers:{Authorization:"Bearer "+uploadToken},
+  body:formData
+});
+
 let result;
 try{result=await response.json();}catch(e){throw new Error("サーバーから正しい応答がありませんでした。");}
 if(!response.ok||!result.success)throw new Error(result.error||"アップロードに失敗しました。");
