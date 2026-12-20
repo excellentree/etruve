@@ -269,7 +269,14 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 <div class="field"><label>目次用の説明</label><input id="descriptionInput" placeholder="特集の短い紹介文"></div>
 </div>
 <div class="field"><label>リード文</label><textarea id="introInput" rows="3" placeholder="特集の冒頭に表示する文章"></textarea></div>
-
+<div class="field">
+  <label>公開状態</label>
+  <select id="statusInput">
+    <option value="draft">下書き</option>
+    <option value="published">公開</option>
+  </select>
+  <small>「公開」にすると、公開ページに表示されます。</small>
+</div>
 <div class="field"><label>メイン写真</label>
 <div class="upload-box">
 <input id="featureFile" class="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
@@ -512,25 +519,26 @@ async function loadFeaturesFromSupabase() {
   }
 
   managedFeatures = (features || []).map(row => ({
-    id: row.id,
-    creator: row.creator_name,
-    title: row.title,
-    subtitle: row.subtitle || "",
-    description: row.description || "",
-    intro: row.intro || "",
-    image: row.hero_image || "",
-    pages: (pages || [])
-      .filter(p => p.feature_id === row.id)
-      .map(p => ({
-        id: p.id,
-        type: p.page_type,
-        title: p.title || "",
-        image: p.image_url || "",
-        caption: p.caption || "",
-        text: p.body || "",
-        quote: p.quote || ""
-      }))
-  }));
+  id: row.id,
+  creator: row.creator_name,
+  title: row.title,
+  subtitle: row.subtitle || "",
+  description: row.description || "",
+  intro: row.intro || "",
+  image: row.hero_image || "",
+  status: row.status || "draft",
+  pages: (pages || [])
+    .filter(p => p.feature_id === row.id)
+    .map(p => ({
+      id: p.id,
+      type: p.page_type,
+      title: p.title || "",
+      image: p.image_url || "",
+      caption: p.caption || "",
+      text: p.body || "",
+      quote: p.quote || ""
+    }))
+}));
 
   renderFeatures();
   updateFeatureSelect();
@@ -720,7 +728,7 @@ function openFeatureForm(feature = null) {
   $("descriptionInput").value = feature?.description || "";
   $("introInput").value = feature?.intro || "";
   $("imageInput").value = feature?.image || "";
-
+  $("statusInput").value = feature?.status || "draft";
   $("featureFormMessage").textContent = "";
 
   clearFeatureFile();
@@ -836,17 +844,17 @@ $("saveFeatureButton").addEventListener("click", async () => {
   const old = managedFeatures.find(f => f.id === id);
 
   const record = {
-    creator_name: creator,
-    title,
-    subtitle: $("subtitleInput").value.trim(),
-    description: $("descriptionInput").value.trim(),
-    intro: $("introInput").value.trim(),
-    hero_image: image,
-    status: "draft",
-    sort_order: id
-      ? managedFeatures.findIndex(f => f.id === id)
-      : managedFeatures.length
-  };
+  creator_name: creator,
+  title,
+  subtitle: $("subtitleInput").value.trim(),
+  description: $("descriptionInput").value.trim(),
+  intro: $("introInput").value.trim(),
+  hero_image: image,
+  status: $("statusInput").value,
+  sort_order: id
+    ? managedFeatures.findIndex(f => f.id === id)
+    : managedFeatures.length
+};
 
   if (id) record.id = id;
 
@@ -863,15 +871,16 @@ $("saveFeatureButton").addEventListener("click", async () => {
     if (error) throw error;
 
     const feature = {
-      id: data.id,
-      creator: data.creator_name,
-      title: data.title,
-      subtitle: data.subtitle || "",
-      description: data.description || "",
-      intro: data.intro || "",
-      image: data.hero_image || "",
-      pages: old?.pages || []
-    };
+  id: data.id,
+  creator: data.creator_name,
+  title: data.title,
+  subtitle: data.subtitle || "",
+  description: data.description || "",
+  intro: data.intro || "",
+  image: data.hero_image || "",
+  status: data.status || "draft",
+  pages: old?.pages || []
+};
 
     if (id) {
       const index = managedFeatures.findIndex(f => f.id === id);
@@ -969,12 +978,25 @@ function renderFeatures() {
     h.textContent = f.title;
 
     const p = document.createElement("p");
-    p.textContent =
-      f.creator + " · " +
-      String(index + 1).padStart(2, "0") +
-      " · " + (f.pages || []).length + " PAGES";
+p.textContent =
+  f.creator + " · " +
+  String(index + 1).padStart(2, "0") +
+  " · " + (f.pages || []).length + " PAGES";
 
-    info.append(h, p);
+const status = document.createElement("span");
+status.className = "tag";
+status.textContent =
+  f.status === "published" ? "公開中" : "下書き";
+
+if (f.status === "published") {
+  status.style.background = "#263329";
+  status.style.color = "#a9c9a4";
+} else {
+  status.style.background = "#29251f";
+  status.style.color = "#c4a77b";
+}
+
+info.append(h, p, status);
 
     const actions = document.createElement("div");
     actions.className = "feature-row-actions";
