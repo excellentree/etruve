@@ -1000,23 +1000,23 @@ async function loadJournal(){
 
     renderSpread(0);
 
-  }catch(error){
+ }catch(error){
 
-    console.error("JOURNAL LOAD ERROR:", error);
+  console.error("JOURNAL LOAD ERROR:", error);
 
-    features = [];
+  features = [];
 
-    setMessage(
-      "JOURNALを読み込めませんでした。時間をおいて再度お試しください。",
-      true
-    );
+  setMessage(
+    "読み込みエラー：" + (error.message || String(error)),
+    true
+  );
 
-    document.getElementById("pageIndicator").textContent = "— / —";
-    document.getElementById("storyCount").textContent = "0 STORIES";
+  document.getElementById("pageIndicator").textContent = "— / —";
+  document.getElementById("storyCount").textContent = "0 STORIES";
 
-    document.getElementById("prevSpread").disabled = true;
-    document.getElementById("nextSpread").disabled = true;
-  }
+  document.getElementById("prevSpread").disabled = true;
+  document.getElementById("nextSpread").disabled = true;
+}
 }
 
 /* ===================================
