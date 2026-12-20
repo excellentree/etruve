@@ -439,8 +439,52 @@ let managedFeatures=[];
 let uploadToken="";
 let featureSelectedFile=null,pageSelectedFile=null;
 let featurePreviewObjectURL="",pagePreviewObjectURL="";
-let currentFeatureId="",currentPageId="",selectedPageType="async function loadFeaturesFromSupabase(){
+let currentFeatureId="",currentPageId="",selectedPageType="photo";
+async function loadFeaturesFromSupabase(){
   const {data:features,error:featureError}=await db
+    .from("journal_features")
+    .select("*")
+    .order("sort_order",{ascending:true});
+
+  if(featureError){
+    alert("特集の読み込みエラー："+featureError.message);
+    return;
+  }
+
+  const {data:pages,error:pageError}=await db
+    .from("journal_pages")
+    .select("*")
+    .order("sort_order",{ascending:true});
+
+  if(pageError){
+    alert("ページの読み込みエラー："+pageError.message);
+    return;
+  }
+
+  managedFeatures=(features||[]).map(row=>({
+    id:row.id,
+    creator:row.creator_name,
+    title:row.title,
+    subtitle:row.subtitle||"",
+    description:row.description||"",
+    intro:row.intro||"",
+    image:row.hero_image||"",
+    pages:(pages||[])
+      .filter(p=>p.feature_id===row.id)
+      .map(p=>({
+        id:p.id,
+        type:p.page_type,
+        title:p.title||"",
+        image:p.image_url||"",
+        caption:p.caption||"",
+        text:p.body||"",
+        quote:p.quote||""
+      }))
+  }));
+
+  renderFeatures();
+  updateFeatureSelect();
+}const {data:features,error:featureError}=await db
     .from("journal_features")
     .select("*")
     .order("sort_order",{ascending:true});
