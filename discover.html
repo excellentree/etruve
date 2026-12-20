@@ -805,6 +805,164 @@ html.direct-exhibition #directLoading {
     height: 210px;
   }
 }
+  
+/* =========================
+   WORK PHOTO ALBUM
+========================= */
+
+.album-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: #211f1b;
+  color: #f5f1e8;
+  overflow-y: auto;
+  padding: 25px 6% 45px;
+}
+
+.album-modal.show {
+  display: block;
+  animation: fadeIn .35s ease;
+}
+
+.album-close {
+  display: block;
+  margin-left: auto;
+  border: 1px solid rgba(201,169,110,.5);
+  background: transparent;
+  color: #c9a96e;
+  padding: 10px 18px;
+  font-family: Georgia, serif;
+  letter-spacing: 2px;
+}
+
+.album-content {
+  width: min(100%, 850px);
+  margin: 35px auto 0;
+  text-align: center;
+}
+
+.album-eyebrow {
+  color: #c9a96e;
+  font: 10px Georgia, serif;
+  letter-spacing: 4px;
+}
+
+.album-title {
+  margin-top: 15px;
+  font: 400 clamp(24px, 4vw, 36px) Georgia, serif;
+  letter-spacing: 2px;
+}
+
+.album-creator {
+  margin-top: 12px;
+  color: #c9a96e;
+  font: 11px Georgia, serif;
+  letter-spacing: 3px;
+}
+
+.album-image-stage {
+  height: min(60vh, 600px);
+  min-height: 280px;
+  margin-top: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #292620;
+  border: 1px solid rgba(201,169,110,.35);
+  padding: 12px;
+}
+
+.album-image-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.album-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  margin-top: 22px;
+}
+
+.album-arrow {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #8c7655;
+  border-radius: 50%;
+  background: transparent;
+  color: #f5f1e8;
+  font-size: 22px;
+}
+
+.album-counter {
+  color: #c9a96e;
+  font: 12px Georgia, serif;
+  letter-spacing: 2px;
+}
+
+.album-description {
+  max-width: 600px;
+  margin: 30px auto 0;
+  color: #b9afa1;
+  font-size: 13px;
+  line-height: 2.2;
+  white-space: pre-wrap;
+  text-align: left;
+}
+
+.album-thumbnails {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 25px;
+}
+
+.album-thumb {
+  width: 65px;
+  height: 65px;
+  padding: 3px;
+  border: 1px solid #66583e;
+  background: #292620;
+  cursor: pointer;
+}
+
+.album-thumb.active {
+  border: 2px solid #c9a96e;
+}
+
+.album-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.work-card.is-clickable {
+  cursor: pointer;
+}
+
+@media(max-width:700px) {
+  .album-modal {
+    padding: 20px 5% 35px;
+  }
+
+  .album-image-stage {
+    height: 52vh;
+    min-height: 260px;
+  }
+
+  .album-description {
+    font-size: 12px;
+  }
+}
+
 </style>
 </head>
 
@@ -955,6 +1113,52 @@ html.direct-exhibition #directLoading {
 
 </section>
 
+<!-- WORK PHOTO ALBUM -->
+
+<section id="albumModal" class="album-modal">
+
+  <button id="albumClose" class="album-close">
+    ← BACK TO EXHIBITION
+  </button>
+
+  <div class="album-content">
+
+    <div class="album-eyebrow">
+      WORK PHOTO ALBUM
+    </div>
+
+    <h2 id="albumTitle" class="album-title"></h2>
+
+    <div id="albumCreator" class="album-creator"></div>
+
+    <div class="album-image-stage" id="albumImageStage">
+      <img id="albumMainImage" src="" alt="">
+    </div>
+
+    <div class="album-controls">
+
+      <button id="albumPrev" class="album-arrow">
+        ‹
+      </button>
+
+      <span id="albumCounter" class="album-counter">
+        1 / 1
+      </span>
+
+      <button id="albumNext" class="album-arrow">
+        ›
+      </button>
+
+    </div>
+
+    <div id="albumThumbnails" class="album-thumbnails"></div>
+
+    <p id="albumDescription" class="album-description"></p>
+
+  </div>
+
+</section>
+
 <div id="connectionStatus"
 style="
 position:fixed;
@@ -995,6 +1199,16 @@ let currentIndex = 0;
 let currentCreator = null;
 let suppressArtworkClick = false;
 let swipeHintTimer = null;
+
+/* =========================
+   PHOTO ALBUM STATE
+========================= */
+
+let albumPhotos = [];
+let albumIndex = 0;
+
+let albumTouchStartX = 0;
+
 
 const LAST_START_KEY = "etruve_last_museum_creator";
 const SWIPE_HINT_KEY = "etruve_swipe_hint_seen";
@@ -1565,31 +1779,14 @@ async function openExhibition(){
 
     grid.innerHTML = "";
 
-    const shopUrl = getSafeUrl(creator.shop_url);
-
     (data || []).forEach(work => {
 
-      // ショップURLがある場合はカード全体をリンクにする
-      const card = document.createElement(
-        shopUrl ? "a" : "article"
-      );
+      const card = document.createElement("article");
 
-      card.className =
-        "work-card" + (shopUrl ? " is-clickable" : "");
-
-      if(shopUrl){
-
-        card.href = shopUrl;
-        card.target = "_blank";
-        card.rel = "noopener noreferrer";
-        card.setAttribute(
-          "aria-label",
-          (work.title || "作品") + " - VISIT SHOP"
-        );
-
-      }
+      card.className = "work-card is-clickable";
 
       const imageArea = document.createElement("div");
+
       imageArea.className = "work-image";
 
       if(work.image_url){
@@ -1602,10 +1799,12 @@ async function openExhibition(){
 
         image.onerror = () => {
 
-          imageArea.innerHTML = "";
-          imageArea.className = "work-image art-1";
+          imageArea.replaceChildren();
+
+          imageArea.classList.add("art-1");
 
           const mark = document.createElement("span");
+
           mark.className = "artwork-mark";
           mark.textContent = "ÉTRUVE";
 
@@ -1620,6 +1819,7 @@ async function openExhibition(){
         imageArea.classList.add("art-1");
 
         const mark = document.createElement("span");
+
         mark.className = "artwork-mark";
         mark.textContent = "ÉTRUVE";
 
@@ -1628,19 +1828,24 @@ async function openExhibition(){
       }
 
       const title = document.createElement("h3");
+
       title.textContent = work.title || "UNTITLED";
 
-      const description = document.createElement("p");
-      description.textContent = work.description || "";
+      // 一覧には作品説明を表示しない
 
       card.appendChild(imageArea);
       card.appendChild(title);
-      card.appendChild(description);
+
+      // タップすると写真アルバムを開く
+      card.addEventListener("click", () => {
+
+        openWorkAlbum(work, creator);
+
+      });
 
       grid.appendChild(card);
 
     });
-
 
     if(!data || !data.length){
 
@@ -1766,6 +1971,238 @@ async function initializeDiscover(){
   }
 
 }
+
+/* =========================
+   WORK PHOTO ALBUM
+========================= */
+
+async function openWorkAlbum(work, creator){
+
+  const modal = $("albumModal");
+
+  $("albumTitle").textContent =
+    work.title || "UNTITLED";
+
+  $("albumCreator").textContent =
+    "BY " + (creator.display_name || "CREATOR");
+
+  $("albumDescription").textContent =
+    work.description || "";
+
+  albumPhotos = [];
+
+  // メイン写真
+  if(work.image_url){
+    albumPhotos.push(work.image_url);
+  }
+
+  try{
+
+    // 追加写真を取得
+    const { data, error } = await db
+      .from("work_images")
+      .select("id,work_id,image_url,display_order")
+      .eq("work_id", work.id)
+      .order("display_order", { ascending: true });
+
+    if(error) throw error;
+
+    (data || []).forEach(item => {
+
+      if(item.image_url){
+        albumPhotos.push(item.image_url);
+      }
+
+    });
+
+  }catch(error){
+
+    console.error("アルバム写真取得エラー:", error);
+
+    if(!albumPhotos.length){
+      $("albumDescription").textContent =
+        "写真を取得できませんでした。";
+    }
+
+  }
+
+  if(!albumPhotos.length){
+    alert("表示できる写真がありません。");
+    return;
+  }
+
+  albumIndex = 0;
+
+  renderAlbum();
+
+  modal.classList.add("show");
+
+  document.body.style.overflow = "hidden";
+
+  window.scrollTo(0,0);
+
+}
+
+
+/* ALBUM DISPLAY */
+
+function renderAlbum(){
+
+  if(!albumPhotos.length) return;
+
+  const image = $("albumMainImage");
+
+  image.src = albumPhotos[albumIndex];
+
+  image.alt = $("albumTitle").textContent;
+
+  $("albumCounter").textContent =
+    (albumIndex + 1) + " / " + albumPhotos.length;
+
+  // サムネイル
+  const thumbnails = $("albumThumbnails");
+
+  thumbnails.innerHTML = "";
+
+  albumPhotos.forEach((url,index)=>{
+
+    const button = document.createElement("button");
+
+    button.className =
+      "album-thumb" +
+      (index === albumIndex ? " active" : "");
+
+    const img = document.createElement("img");
+
+    img.src = url;
+    img.alt = "写真 " + (index + 1);
+    img.loading = "lazy";
+
+    button.appendChild(img);
+
+    button.addEventListener("click",()=>{
+
+      albumIndex = index;
+      renderAlbum();
+
+    });
+
+    thumbnails.appendChild(button);
+
+  });
+
+}
+
+
+/* NEXT / PREVIOUS */
+
+function nextAlbumPhoto(){
+
+  if(!albumPhotos.length) return;
+
+  albumIndex =
+    (albumIndex + 1) % albumPhotos.length;
+
+  renderAlbum();
+
+}
+
+function prevAlbumPhoto(){
+
+  if(!albumPhotos.length) return;
+
+  albumIndex =
+    (albumIndex - 1 + albumPhotos.length) %
+    albumPhotos.length;
+
+  renderAlbum();
+
+}
+
+$("albumNext").addEventListener(
+  "click",
+  nextAlbumPhoto
+);
+
+$("albumPrev").addEventListener(
+  "click",
+  prevAlbumPhoto
+);
+
+
+/* CLOSE ALBUM */
+
+function closeAlbum(){
+
+  $("albumModal").classList.remove("show");
+
+  $("albumMainImage").src = "";
+
+  document.body.style.overflow = "";
+
+}
+
+$("albumClose").addEventListener(
+  "click",
+  closeAlbum
+);
+
+
+/* SWIPE */
+
+$("albumImageStage").addEventListener(
+  "touchstart",
+  event => {
+
+    albumTouchStartX =
+      event.changedTouches[0].screenX;
+
+  },
+  { passive:true }
+);
+
+$("albumImageStage").addEventListener(
+  "touchend",
+  event => {
+
+    const diff =
+      event.changedTouches[0].screenX -
+      albumTouchStartX;
+
+    if(Math.abs(diff) < 45) return;
+
+    if(diff < 0){
+      nextAlbumPhoto();
+    }else{
+      prevAlbumPhoto();
+    }
+
+  },
+  { passive:true }
+);
+
+
+/* ESC KEY */
+
+document.addEventListener("keydown",event=>{
+
+  if(!$("albumModal").classList.contains("show")){
+    return;
+  }
+
+  if(event.key === "Escape"){
+    closeAlbum();
+  }
+
+  if(event.key === "ArrowRight"){
+    nextAlbumPhoto();
+  }
+
+  if(event.key === "ArrowLeft"){
+    prevAlbumPhoto();
+  }
+
+});
 
 initializeDiscover();
 
