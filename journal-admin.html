@@ -338,84 +338,101 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 <section class="view" id="r2"><div class="section-label">CLOUDFLARE STORAGE</div><h1 class="page-heading">R2 Settings</h1><p class="page-description">既存の画像アップロードWorkerを使用します。</p><div class="panel" style="margin-top:25px"><div class="panel-heading">Connection</div><p style="color:var(--muted);font-size:12px;line-height:1.8">クリエイター管理画面で使用している既存のCloudflare Workerを利用します。UPLOAD TOKENは画像アップロード時に入力し、この画面を開いている間だけ共有します。</p><div class="security-note">APIキーやSecret Access KeyをこのHTMLに直接保存しません。既存のUPLOAD TOKENを利用してください。</div></div></section>
 </div></main></div>
 
-<script>
-  $("logoutButton").addEventListener("click",async()=>{
-  const SUPABASE_URL="https://soqoegeahclxxcnvugod.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
 
-const db=window.supabase.createClient(
+<script>
+const $ = id => document.getElementById(id);
+
+const SUPABASE_URL = "https://soqoegeahclxxcnvugod.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
+const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
 
-let currentUser=null;
+const STORAGE_KEY = "etruve_journal_features";
+const IMAGE_API_URL = "https://etruve-image-api.excellentree-55.workers.dev/";
 
-function showLogin(message=""){
+let currentUser = null;
+
+function showLogin(message = "") {
   $("loginScreen").classList.remove("hidden");
   $("appShell").classList.add("hidden");
-  $("loginMessage").textContent=message;
+  $("loginMessage").textContent = message;
 }
 
-async function checkAdmin(){
-  const {data:{session},error}=await db.auth.getSession();
+async function checkAdmin() {
+  try {
+    const { data: { session }, error } = await db.auth.getSession();
 
-  if(error||!session){
-    showLogin();
-    return;
+    if (error) throw error;
+
+    if (!session) {
+      showLogin();
+      return;
+    }
+
+    const { data, error: adminError } = await db
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (adminError) {
+      showLogin("管理者確認エラー：" + adminError.message);
+      return;
+    }
+
+    if (!data) {
+      await db.auth.signOut();
+      showLogin("このアカウントは管理者登録されていません。");
+      return;
+    }
+
+    currentUser = session.user;
+    $("loginScreen").classList.add("hidden");
+    $("appShell").classList.remove("hidden");
+
+  } catch (error) {
+    showLogin("認証エラー：" + error.message);
   }
-
-  const {data,error:adminError}=await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id",session.user.id)
-    .maybeSingle();
-
-  if(adminError){
-    showLogin("管理者確認エラー："+adminError.message);
-    return;
-  }
-
-  if(!data){
-    await db.auth.signOut();
-    showLogin("このアカウントは管理者登録されていません。");
-    return;
-  }
-
-  currentUser=session.user;
-  $("loginScreen").classList.add("hidden");
-  $("appShell").classList.remove("hidden");
 }
 
-$("loginForm").addEventListener("submit",async e=>{
+$("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  $("loginMessage").textContent="ログイン中...";
+  $("loginMessage").textContent = "ログイン中...";
 
-  const {error}=await db.auth.signInWithPassword({
-    email:$("loginEmail").value.trim(),
-    password:$("loginPassword").value
-  });
+  try {
+    const { error } = await db.auth.signInWithPassword({
+      email: $("loginEmail").value.trim(),
+      password: $("loginPassword").value
+    });
 
-  if(error){
-    $("loginMessage").textContent=
-      "ログインできませんでした。入力内容を確認してください。";
-    return;
+    if (error) {
+      $("loginMessage").textContent = "ログインエラー：" + error.message;
+      return;
+    }
+
+    await checkAdmin();
+
+  } catch (error) {
+    $("loginMessage").textContent = "エラー：" + error.message;
   }
-
-  await checkAdmin();
 });
 
-db.auth.onAuthStateChange((event)=>{
-  if(event==="SIGNED_OUT"){
-    currentUser=null;
+$("logoutButton").addEventListener("click", async () => {
+  await db.auth.signOut();
+});
+
+db.auth.onAuthStateChange(event => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
     showLogin();
   }
 });
-const STORAGE_KEY="etruve_journal_features";
-const IMAGE_API_URL="https://etruve-image-api.excellentree-55.workers.dev/";
-const $=id=>document.getElementById(id);
-await db.auth.signOut();
-});
+</script>
+
   const titles={dashboard:"DASHBOARD",issues:"MAGAZINE ISSUES",features:"FEATURE MANAGEMENT",pages:"PAGE EDITOR",images:"IMAGE LIBRARY",preview:"PREVIEW",settings:"PUBLICATION SETTINGS",r2:"CLOUDFLARE R2"};
 let managedFeatures=[];
 let uploadToken="";
