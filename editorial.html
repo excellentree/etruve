@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#080808">
 <title>ÉTRUVE JOURNAL</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
   --black:#080808;
@@ -29,7 +31,7 @@ body{
   font-family:"Helvetica Neue",Arial,sans-serif;
 }
 
-button{font:inherit}
+button{font:inherit;cursor:pointer}
 
 /* HEADER */
 
@@ -215,7 +217,6 @@ button{font:inherit}
   border:0;
   background:transparent;
   color:var(--gold);
-  cursor:pointer;
   font:10px Georgia,serif;
   letter-spacing:2px;
   padding:8px 0;
@@ -293,13 +294,10 @@ button{font:inherit}
   background:transparent;
   color:#211f1b;
   text-align:left;
-  cursor:pointer;
   transition:padding .25s;
 }
 
-.contents-item:hover{
-  padding-left:6px;
-}
+.contents-item:hover{padding-left:6px}
 
 .contents-item-number{
   color:#a88b60;
@@ -402,7 +400,6 @@ button{font:inherit}
   border-radius:50%;
   background:transparent;
   color:var(--white);
-  cursor:pointer;
   font-size:16px;
   transition:.2s;
 }
@@ -490,29 +487,16 @@ button{font:inherit}
   text-align:center;
 }
 
-.feature-body p{
-  margin-top:28px;
-  color:#c0bbb2;
-  font-size:13px;
-  line-height:2.3;
-}
-
-.feature-quote{
-  margin:45px 0;
-  padding:30px 15px;
-  border-top:1px solid var(--gold);
-  border-bottom:1px solid var(--gold);
-  color:#d1b58b;
-  font:italic 22px/1.7 Georgia,serif;
-  text-align:center;
-}
-
-/* FEATURE BLOCKS */
-
 .feature-blocks{
   display:flex;
   flex-direction:column;
   gap:42px;
+}
+
+.feature-block-title{
+  margin-bottom:12px;
+  color:var(--white);
+  font:400 22px/1.5 Georgia,serif;
 }
 
 .feature-block-text{
@@ -520,7 +504,7 @@ button{font:inherit}
   color:#c0bbb2;
   font-size:13px;
   line-height:2.3;
-  margin-top:0;
+  white-space:pre-wrap;
 }
 
 .feature-block-image{
@@ -552,21 +536,12 @@ button{font:inherit}
   color:#d1b58b;
   font:italic 22px/1.7 Georgia,serif;
   text-align:center;
+  white-space:pre-wrap;
 }
 
 #featureHeroWrap[hidden],
 .feature-intro[hidden]{
   display:none;
-}
-
-@media(max-width:600px){
-  .feature-block-text{
-    font-size:12px;
-  }
-
-  .feature-block-quote{
-    font-size:19px;
-  }
 }
 
 .feature-navigation{
@@ -577,6 +552,18 @@ button{font:inherit}
   padding-top:20px;
   border-top:1px solid var(--line);
 }
+
+/* EMPTY / ERROR */
+
+.data-message{
+  padding:45px 20px;
+  color:var(--muted);
+  text-align:center;
+  font:12px/2 Georgia,serif;
+  letter-spacing:1px;
+}
+
+.data-message.error{color:#c58b7e}
 
 /* FOOTER */
 
@@ -617,22 +604,15 @@ button{font:inherit}
   .page-inner{padding:25px 19px}
 
   .contents-heading{margin-top:28px}
-
   .contents-stage{margin-top:28px}
- 
+
   .contents-spread{
     grid-template-columns:3fr 1fr;
     min-height:300px;
   }
 
-  .contents-list{
-    padding:20px 12px;
-  }
-
-  .contents-list-heading{
-    font-size:8px;
-    margin-bottom:12px;
-  }
+  .contents-list{padding:20px 12px}
+  .contents-list-heading{font-size:8px;margin-bottom:12px}
 
   .contents-item{
     grid-template-columns:25px 1fr;
@@ -653,11 +633,7 @@ button{font:inherit}
     font-size:8px;
   }
 
-  .swipe-hint{
-    font-size:8px;
-    gap:6px;
-  }
-
+  .swipe-hint{font-size:8px;gap:6px}
   .swipe-hint .arrows{font-size:15px}
 
   .spread-button{
@@ -667,8 +643,8 @@ button{font:inherit}
 
   .feature-title{font-size:38px}
   .feature-intro{font-size:17px}
-  .feature-body p{font-size:12px}
-  .feature-secondary{height:210px}
+  .feature-block-text{font-size:12px}
+  .feature-block-quote{font-size:19px}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -707,7 +683,7 @@ button{font:inherit}
 
     <div class="cover-top">
       <span>ÉTRUVE JOURNAL</span>
-      <span>VOL. 001 · 2026</span>
+      <span id="coverVolume">VOL. 001 · 2026</span>
     </div>
 
     <div class="cover-main">
@@ -721,7 +697,7 @@ button{font:inherit}
 
     <div class="cover-bottom">
       <span>ART · PEOPLE · STORIES</span>
-      <span>VOL. 001</span>
+      <span id="coverVolumeBottom">VOL. 001</span>
     </div>
 
   </section>
@@ -734,10 +710,11 @@ button{font:inherit}
 
       <div class="running-header">
         <span>ÉTRUVE JOURNAL</span>
-        <span>VOL. 001</span>
+        <span id="contentsVolume">VOL. 001</span>
       </div>
 
       <h2 class="contents-heading">CONTENTS</h2>
+
       <div class="contents-lead">
         この号に収録されたクリエイターたち
       </div>
@@ -752,11 +729,7 @@ button{font:inherit}
           </div>
 
           <div class="contents-visual">
-            <img
-              id="contentsVisual"
-              src=""
-              alt="ÉTRUVE Journal editorial image"
-            >
+            <img id="contentsVisual" src="" alt="ÉTRUVE Journal editorial image">
             <div class="contents-visual-caption" id="contentsVisualCaption">
               THE ART OF DISCOVERY
             </div>
@@ -778,22 +751,16 @@ button{font:inherit}
         </div>
 
         <div class="spread-buttons">
-          <button class="spread-button" id="prevSpread" type="button" aria-label="Previous page">
-            ←
-          </button>
-          <button class="spread-button" id="nextSpread" type="button" aria-label="Next page">
-            →
-          </button>
+          <button class="spread-button" id="prevSpread" type="button" aria-label="Previous page">←</button>
+          <button class="spread-button" id="nextSpread" type="button" aria-label="Next page">→</button>
         </div>
 
       </div>
 
       <div class="page-footer">
-        <button class="nav-button" id="contentsToCover" type="button">
-          ↑ COVER
-        </button>
+        <button class="nav-button" id="contentsToCover" type="button">↑ COVER</button>
         <span>ÉTRUVE JOURNAL</span>
-        <span id="storyCount">03 STORIES</span>
+        <span id="storyCount">00 STORIES</span>
       </div>
 
     </div>
@@ -813,30 +780,25 @@ button{font:inherit}
 
       <article class="feature">
 
-  <div class="feature-meta" id="featureMeta"></div>
+        <div class="feature-meta" id="featureMeta"></div>
 
-  <h2 class="feature-title" id="featureTitle"></h2>
+        <h2 class="feature-title" id="featureTitle"></h2>
 
-  <div class="feature-subtitle" id="featureSubtitle"></div>
+        <div class="feature-subtitle" id="featureSubtitle"></div>
 
-  <!-- メイン写真：写真がない場合は非表示 -->
-  <div id="featureHeroWrap">
-    <div class="feature-hero">
-      <img id="featureImage" alt="">
-    </div>
-    <div class="feature-caption" id="featureCaption"></div>
-  </div>
+        <div id="featureHeroWrap">
+          <div class="feature-hero">
+            <img id="featureImage" alt="">
+          </div>
+          <div class="feature-caption" id="featureCaption"></div>
+        </div>
 
-  <div class="feature-body">
+        <div class="feature-body">
+          <div class="feature-intro" id="featureIntro"></div>
+          <div class="feature-blocks" id="featureBlocks"></div>
+        </div>
 
-    <div class="feature-intro" id="featureIntro"></div>
-
-    <!-- 本文・写真・引用を自由に追加する場所 -->
-    <div class="feature-blocks" id="featureBlocks"></div>
-
-  </div>
-
-</article>
+      </article>
 
       <div class="feature-navigation">
 
@@ -862,74 +824,228 @@ button{font:inherit}
 </footer>
 
 <script>
+/* ===================================
+   SUPABASE SETTINGS
+=================================== */
+
+const SUPABASE_URL =
+  "https://soqoegeahclxxcnvugod.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 
 /* ===================================
    MAGAZINE DATA
-   クリエイターを追加すると目次も自動追加
-=================================== */
-
-const features = [
-
-  {
-    creator:"D.LAB",
-    title:"THE FIRST LIGHT",
-    subtitle:"A STORY OF CREATION",
-    description:"ものづくりの原点にある、小さな発見。",
-    intro:"ひとつの発想から、まだ見ぬ世界が生まれていく。",
-    text:"作品が生まれるまでには、数えきれない試行錯誤があります。素材との出会い、形を探す時間、そして自分らしい表現を見つける瞬間。ここでは、クリエイターの歩みや制作への想いを紹介します。",
-    quote:"Every creation begins with a single light.",
-    text2:"何気ない日常の中にある発見を、ひとつずつ形にしていく。その積み重ねが、やがて誰かの心に届く作品へとつながっていきます。",
-    image:"https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1600&q=85",
-    image2:"https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1400&q=85"
-  },
-
-  {
-    creator:"NUIRO",
-    title:"A WORLD OF COLORS",
-    subtitle:"THE BEAUTY OF DETAILS",
-    description:"色と模様がつくり出す、独自の世界。",
-    intro:"色には、言葉にできない感情を伝える力がある。",
-    text:"色の組み合わせや模様の重なり。小さなディテールの中に、つくり手の感性が表れます。何を見て、何を感じ、どのように作品へと落とし込んでいくのか。その世界をたどります。",
-    quote:"A color can tell a story without words.",
-    text2:"ひとつひとつの表現に込められた意味を知ることで、作品の見え方は少しずつ変わっていきます。",
-    image:"https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1600&q=85",
-    image2:"https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1400&q=85"
-  },
-
-  {
-    creator:"LENTREE",
-    title:"BEYOND THE FORM",
-    subtitle:"A NEW WAY OF SEEING",
-    description:"かたちの向こうにある、新しい表現。",
-    intro:"見慣れたものも、視点を変えれば新しく見える。",
-    text:"素材や輪郭、空間との関係。完成した形だけでは見えてこない、作品の背景にある考え方があります。表現の可能性を探りながら生まれる、独自の世界を紹介します。",
-    quote:"Look beyond what you see.",
-    text2:"作品を眺める時間が、新しい発見につながる。そんな体験を届けるために、つくり手は今日も表現を探し続けています。",
-    image:"https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1600&q=85",
-    image2:"https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1400&q=85"
-  }
-
-];
-
-/* ===================================
-   SETTINGS
 =================================== */
 
 const ITEMS_PER_SPREAD = 2;
 
+let features = [];
 let currentSpread = 0;
 let currentFeature = -1;
-
-const totalSpreads = Math.max(
-  1,
-  Math.ceil(features.length / ITEMS_PER_SPREAD)
-);
+let totalSpreads = 1;
 
 const contentsItems = document.getElementById("contentsItems");
 const contentsVisual = document.getElementById("contentsVisual");
 const contentsSpread = document.getElementById("contentsSpread");
-
 const featureSection = document.getElementById("feature");
+
+/* ===================================
+   HELPERS
+=================================== */
+
+function setMessage(message, isError=false){
+
+  contentsItems.innerHTML = "";
+
+  const box = document.createElement("div");
+  box.className = "data-message" + (isError ? " error" : "");
+  box.textContent = message;
+
+  contentsItems.appendChild(box);
+}
+
+function updateVolume(issueNumber){
+
+  if(!issueNumber)return;
+
+  const volume = "VOL. " + issueNumber;
+
+  document.getElementById("coverVolume").textContent =
+    volume + " · 2026";
+
+  document.getElementById("coverVolumeBottom").textContent =
+    volume;
+
+  document.getElementById("contentsVolume").textContent =
+    volume;
+}
+
+function safeImage(url){
+
+  if(!url)return "";
+
+  try{
+    const parsed = new URL(url);
+
+    if(parsed.protocol !== "https:" && parsed.protocol !== "http:"){
+      return "";
+    }
+
+    return parsed.href;
+
+  }catch{
+    return "";
+  }
+}
+
+/* ===================================
+   LOAD JOURNAL DATA
+=================================== */
+
+async function loadJournal(){
+
+  setMessage("JOURNALを読み込んでいます...");
+
+  try{
+
+    /* 公開済み特集を取得 */
+
+    const {data: featureData, error: featureError} =
+      await db
+        .from("journal_features")
+        .select("*")
+        .eq("status", "published")
+        .order("sort_order", {ascending:true})
+        .order("created_at", {ascending:true});
+
+    if(featureError)throw featureError;
+
+    const publishedFeatures = featureData || [];
+
+    if(publishedFeatures.length === 0){
+
+      features = [];
+      renderEmpty();
+
+      return;
+    }
+
+    /* 特集に紐付くページをまとめて取得 */
+
+    const featureIds = publishedFeatures.map(f => f.id);
+
+    const {data: pageData, error: pageError} =
+      await db
+        .from("journal_pages")
+        .select("*")
+        .in("feature_id", featureIds)
+        .order("sort_order", {ascending:true});
+
+    if(pageError)throw pageError;
+
+    const allPages = pageData || [];
+
+    /* 特集ごとにページを紐付ける */
+
+    features = publishedFeatures.map(feature => {
+
+      const pages = allPages.filter(
+        page => page.feature_id === feature.id
+      );
+
+      return {
+
+        id:feature.id,
+
+        creator:feature.creator_name || "",
+
+        title:feature.title || "",
+
+        subtitle:feature.subtitle || "",
+
+        description:feature.description || "",
+
+        intro:feature.intro || "",
+
+        heroImage:safeImage(feature.hero_image),
+
+        issueNumber:feature.issue_number || "",
+
+        pages:pages
+
+      };
+
+    });
+
+    /* 表紙の号数を更新 */
+
+    updateVolume(features[0]?.issueNumber);
+
+    currentSpread = 0;
+    currentFeature = -1;
+
+    featureSection.classList.remove("is-open");
+
+    totalSpreads = Math.max(
+      1,
+      Math.ceil(features.length / ITEMS_PER_SPREAD)
+    );
+
+    renderSpread(0);
+
+  }catch(error){
+
+    console.error("JOURNAL LOAD ERROR:", error);
+
+    features = [];
+
+    setMessage(
+      "JOURNALを読み込めませんでした。時間をおいて再度お試しください。",
+      true
+    );
+
+    document.getElementById("pageIndicator").textContent = "— / —";
+    document.getElementById("storyCount").textContent = "0 STORIES";
+
+    document.getElementById("prevSpread").disabled = true;
+    document.getElementById("nextSpread").disabled = true;
+  }
+}
+
+/* ===================================
+   EMPTY STATE
+=================================== */
+
+function renderEmpty(){
+
+  contentsItems.innerHTML = "";
+
+  const message = document.createElement("div");
+  message.className = "data-message";
+  message.textContent = "現在公開中の特集はありません。";
+
+  contentsItems.appendChild(message);
+
+  contentsVisual.removeAttribute("src");
+
+  document.getElementById("contentsVisualCaption").textContent =
+    "COMING SOON";
+
+  document.getElementById("pageIndicator").textContent = "01 / 01";
+
+  document.getElementById("storyCount").textContent = "00 STORIES";
+
+  document.getElementById("prevSpread").disabled = true;
+  document.getElementById("nextSpread").disabled = true;
+
+  featureSection.classList.remove("is-open");
+}
 
 /* ===================================
    CONTENTS PAGE
@@ -937,38 +1053,46 @@ const featureSection = document.getElementById("feature");
 
 function renderSpread(index){
 
+  if(features.length === 0){
+    renderEmpty();
+    return;
+  }
+
   currentSpread = Math.max(
     0,
     Math.min(index,totalSpreads-1)
   );
 
   const start = currentSpread * ITEMS_PER_SPREAD;
-  const end = Math.min(start + ITEMS_PER_SPREAD,features.length);
+  const end = Math.min(
+    start + ITEMS_PER_SPREAD,
+    features.length
+  );
 
-  contentsItems.innerHTML="";
+  contentsItems.innerHTML = "";
 
   for(let i=start;i<end;i++){
 
-    const item=features[i];
+    const item = features[i];
 
-    const button=document.createElement("button");
-    button.type="button";
-    button.className="contents-item";
-    button.dataset.index=i;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "contents-item";
+    button.dataset.index = i;
 
-    const number=document.createElement("span");
-    number.className="contents-item-number";
-    number.textContent=String(i+1).padStart(2,"0");
+    const number = document.createElement("span");
+    number.className = "contents-item-number";
+    number.textContent = String(i+1).padStart(2,"0");
 
-    const content=document.createElement("span");
+    const content = document.createElement("span");
 
-    const title=document.createElement("span");
-    title.className="contents-item-title";
-    title.textContent=item.title;
+    const title = document.createElement("span");
+    title.className = "contents-item-title";
+    title.textContent = item.title;
 
-    const creator=document.createElement("span");
-    creator.className="contents-item-creator";
-    creator.textContent=item.creator;
+    const creator = document.createElement("span");
+    creator.className = "contents-item-creator";
+    creator.textContent = item.creator;
 
     content.append(title,creator);
     button.append(number,content);
@@ -980,38 +1104,52 @@ function renderSpread(index){
     contentsItems.appendChild(button);
   }
 
-  /* メインビジュアルは各目次ページの先頭クリエイターの写真 */
-  const visualItem=features[start];
+  /* 目次ページの先頭特集の写真 */
+
+  const visualItem = features[start];
 
   if(visualItem){
-    contentsVisual.src=visualItem.image;
-    contentsVisual.alt=visualItem.creator;
-    document.getElementById("contentsVisualCaption").textContent=
-      "CREATOR STORY / "+visualItem.creator;
+
+    const visualSrc =
+      visualItem.heroImage ||
+      safeImage(visualItem.pages?.find(p=>p.image_url)?.image_url);
+
+    if(visualSrc){
+      contentsVisual.src = visualSrc;
+    }else{
+      contentsVisual.removeAttribute("src");
+    }
+
+    contentsVisual.alt = visualItem.creator || "";
+
+    document.getElementById("contentsVisualCaption").textContent =
+      "CREATOR STORY / " + visualItem.creator;
   }
 
-  document.getElementById("pageIndicator").textContent=
+  document.getElementById("pageIndicator").textContent =
     String(currentSpread+1).padStart(2,"0")
-    +" / "+
-    String(totalSpreads).padStart(2,"0");
+    + " / "
+    + String(totalSpreads).padStart(2,"0");
 
-  document.getElementById("prevSpread").disabled=
-    currentSpread===0;
+  document.getElementById("prevSpread").disabled =
+    currentSpread === 0;
 
-  document.getElementById("nextSpread").disabled=
-    currentSpread===totalSpreads-1;
+  document.getElementById("nextSpread").disabled =
+    currentSpread === totalSpreads-1;
 
-  document.getElementById("storyCount").textContent=
-    String(features.length).padStart(2,"0")+" STORIES";
+  document.getElementById("storyCount").textContent =
+    String(features.length).padStart(2,"0") + " STORIES";
 }
 
-/* PAGE TURN */
+/* ===================================
+   PAGE TURN
+=================================== */
 
 function turnSpread(direction){
 
-  const next=currentSpread+direction;
+  const next = currentSpread + direction;
 
-  if(next<0 || next>=totalSpreads)return;
+  if(next < 0 || next >= totalSpreads)return;
 
   contentsSpread.classList.add("turning");
 
@@ -1027,22 +1165,26 @@ document.getElementById("prevSpread")
 document.getElementById("nextSpread")
   .addEventListener("click",()=>turnSpread(1));
 
-/* TOUCH / SWIPE */
+/* ===================================
+   TOUCH / SWIPE
+=================================== */
 
-let touchStartX=0;
-let touchStartY=0;
+let touchStartX = 0;
+let touchStartY = 0;
 
-const contentsStage=document.getElementById("contentsStage");
+const contentsStage = document.getElementById("contentsStage");
 
 contentsStage.addEventListener("touchstart",event=>{
-  touchStartX=event.changedTouches[0].clientX;
-  touchStartY=event.changedTouches[0].clientY;
+
+  touchStartX = event.changedTouches[0].clientX;
+  touchStartY = event.changedTouches[0].clientY;
+
 },{passive:true});
 
 contentsStage.addEventListener("touchend",event=>{
 
-  const deltaX=event.changedTouches[0].clientX-touchStartX;
-  const deltaY=event.changedTouches[0].clientY-touchStartY;
+  const deltaX = event.changedTouches[0].clientX-touchStartX;
+  const deltaY = event.changedTouches[0].clientY-touchStartY;
 
   if(Math.abs(deltaX)<45)return;
   if(Math.abs(deltaX)<Math.abs(deltaY))return;
@@ -1055,22 +1197,26 @@ contentsStage.addEventListener("touchend",event=>{
 
 },{passive:true});
 
-/* DESKTOP MOUSE DRAG */
+/* ===================================
+   DESKTOP MOUSE DRAG
+=================================== */
 
-let mouseStartX=0;
-let mouseDown=false;
+let mouseStartX = 0;
+let mouseDown = false;
 
 contentsStage.addEventListener("mousedown",event=>{
-  mouseDown=true;
-  mouseStartX=event.clientX;
+
+  mouseDown = true;
+  mouseStartX = event.clientX;
+
 });
 
 window.addEventListener("mouseup",event=>{
 
   if(!mouseDown)return;
 
-  const delta=event.clientX-mouseStartX;
-  mouseDown=false;
+  const delta = event.clientX-mouseStartX;
+  mouseDown = false;
 
   if(Math.abs(delta)<65)return;
 
@@ -1078,7 +1224,9 @@ window.addEventListener("mouseup",event=>{
 
 });
 
-/* KEYBOARD */
+/* ===================================
+   KEYBOARD
+=================================== */
 
 document.addEventListener("keydown",event=>{
 
@@ -1093,62 +1241,172 @@ document.addEventListener("keydown",event=>{
 });
 
 /* ===================================
-   FEATURE RENDERER
+   FEATURE BLOCK RENDERER
 =================================== */
 
-function renderFeatureBlocks(blocks){
+function appendBlockTitle(container,title){
 
-  const container=document.getElementById("featureBlocks");
-  container.innerHTML="";
+  if(!title)return;
 
-  if(!Array.isArray(blocks))return;
+  const heading = document.createElement("h3");
+  heading.className = "feature-block-title";
+  heading.textContent = title;
 
-  blocks.forEach(block=>{
+  container.appendChild(heading);
+}
 
-    if(!block || !block.type)return;
+function appendText(container,text,title=""){
 
-    /* TEXT */
-    if(block.type==="text" && block.text){
+  if(!text)return;
 
-      const p=document.createElement("p");
-      p.className="feature-block-text";
-      p.textContent=block.text;
+  appendBlockTitle(container,title);
 
-      container.appendChild(p);
+  const p = document.createElement("p");
+  p.className = "feature-block-text";
+  p.textContent = text;
+
+  container.appendChild(p);
+}
+
+function appendImage(container,url,caption,title=""){
+
+  if(!url)return;
+
+  appendBlockTitle(container,title);
+
+  const figure = document.createElement("figure");
+  figure.className = "feature-block-image";
+
+  const img = document.createElement("img");
+  img.src = url;
+  img.alt = title || "";
+  img.loading = "lazy";
+
+  figure.appendChild(img);
+
+  if(caption){
+
+    const figcaption = document.createElement("figcaption");
+    figcaption.textContent = caption;
+
+    figure.appendChild(figcaption);
+  }
+
+  container.appendChild(figure);
+}
+
+function appendQuote(container,text,title=""){
+
+  if(!text)return;
+
+  appendBlockTitle(container,title);
+
+  const quote = document.createElement("blockquote");
+  quote.className = "feature-block-quote";
+  quote.textContent = text;
+
+  container.appendChild(quote);
+}
+
+/* ===================================
+   SUPABASE PAGE DATA TO BLOCKS
+=================================== */
+
+function renderFeaturePages(pages){
+
+  const container = document.getElementById("featureBlocks");
+
+  container.innerHTML = "";
+
+  if(!Array.isArray(pages) || pages.length===0){
+    return;
+  }
+
+  pages.forEach(page=>{
+
+    if(!page)return;
+
+    const type = page.page_type || "";
+
+    const title = page.title || "";
+    const body = page.body || "";
+    const image = safeImage(page.image_url);
+    const caption = page.caption || "";
+    const quote = page.quote || "";
+
+    /*
+      PHOTO
+      写真とキャプションを表示
+    */
+
+    if(type==="photo"){
+
+      appendImage(container,image,caption,title);
+
+      return;
     }
 
-    /* IMAGE */
-    if(block.type==="image" && block.src){
+    /*
+      TEXT
+      見出しと本文を表示
+    */
 
-      const figure=document.createElement("figure");
-      figure.className="feature-block-image";
+    if(type==="text"){
 
-      const img=document.createElement("img");
-      img.src=block.src;
-      img.alt=block.alt || "";
-      img.loading="lazy";
+      appendText(container,body,title);
 
-      figure.appendChild(img);
+      return;
+    }
 
-      if(block.caption){
+    /*
+      QUOTE
+      引用文を表示
+    */
 
-        const caption=document.createElement("figcaption");
-        caption.textContent=block.caption;
+    if(type==="quote"){
 
-        figure.appendChild(caption);
+      appendQuote(container,quote || body,title);
+
+      return;
+    }
+
+    /*
+      MIXED
+      本文・写真・引用を入力されている順に表示
+    */
+
+    if(type==="mixed"){
+
+      if(body){
+        appendText(container,body,title);
       }
 
-      container.appendChild(figure);
+      if(image){
+        appendImage(container,image,caption);
+      }
+
+      if(quote){
+        appendQuote(container,quote);
+      }
+
+      return;
     }
 
-    /* QUOTE */
-    if(block.type==="quote" && block.text){
+    /*
+      その他のタイプも、保存されている情報を
+      可能な範囲で表示する
+    */
 
-      const quote=document.createElement("blockquote");
-      quote.className="feature-block-quote";
-      quote.textContent=block.text;
+    if(body){
+      appendText(container,body,title);
+    }
 
-      container.appendChild(quote);
+    if(image){
+      appendImage(container,image,caption);
+    }
+
+    if(quote){
+      appendQuote(container,quote);
     }
 
   });
@@ -1162,116 +1420,92 @@ function openFeature(index){
 
   if(!features[index])return;
 
-  currentFeature=index;
+  currentFeature = index;
 
-  const item=features[index];
+  const item = features[index];
 
-  document.getElementById("featureRunningNumber").textContent=
-    "FEATURE "+String(index+1).padStart(2,"0");
+  document.getElementById("featureRunningNumber").textContent =
+    "FEATURE " + String(index+1).padStart(2,"0");
 
-  document.getElementById("featureMeta").textContent=
-    "CREATOR STORY / "+item.creator;
+  document.getElementById("featureMeta").textContent =
+    "CREATOR STORY / " + item.creator;
 
-  document.getElementById("featureTitle").textContent=
+  document.getElementById("featureTitle").textContent =
     item.title || "";
 
-  document.getElementById("featureSubtitle").textContent=
+  document.getElementById("featureSubtitle").textContent =
     item.subtitle || "";
 
   /* INTRO */
-  const intro=document.getElementById("featureIntro");
 
-  intro.textContent=item.intro || "";
-  intro.hidden=!item.intro;
+  const intro = document.getElementById("featureIntro");
+
+  intro.textContent = item.intro || "";
+  intro.hidden = !item.intro;
 
   /* HERO IMAGE */
-  const heroWrap=document.getElementById("featureHeroWrap");
-  const image=document.getElementById("featureImage");
-  const caption=document.getElementById("featureCaption");
 
-  const heroSrc=item.heroImage || item.image || "";
+  const heroWrap = document.getElementById("featureHeroWrap");
+  const image = document.getElementById("featureImage");
+  const caption = document.getElementById("featureCaption");
 
-  heroWrap.hidden=!heroSrc;
+  const heroSrc = safeImage(item.heroImage);
+
+  heroWrap.hidden = !heroSrc;
 
   if(heroSrc){
-    image.src=heroSrc;
-    image.alt=item.creator || "";
-    caption.textContent=item.heroCaption || (
-      item.image ? "A VISUAL STORY BY "+item.creator : ""
-    );
-    caption.hidden=!caption.textContent;
+
+    image.src = heroSrc;
+    image.alt = item.creator || "";
+
+    caption.textContent = "";
+
+    caption.hidden = true;
+
   }else{
+
     image.removeAttribute("src");
-    caption.textContent="";
+    caption.textContent = "";
+    caption.hidden = true;
   }
 
-  /* CONTENT BLOCKS */
-  let blocks=item.blocks;
+  /* PAGE BLOCKS */
 
-  /*
-    古いデータ形式にも対応。
-    blocksへ移行するまでは従来の文章・引用・2枚目の写真も表示する。
-  */
-  if(!Array.isArray(blocks)){
-
-    blocks=[];
-
-    if(item.text){
-      blocks.push({
-        type:"text",
-        text:item.text
-      });
-    }
-
-    if(item.quote){
-      blocks.push({
-        type:"quote",
-        text:item.quote
-      });
-    }
-
-    if(item.text2){
-      blocks.push({
-        type:"text",
-        text:item.text2
-      });
-    }
-
-    if(item.image2){
-      blocks.push({
-        type:"image",
-        src:item.image2,
-        caption:item.image2Caption || "DETAILS / "+item.creator
-      });
-    }
-  }
-
-  renderFeatureBlocks(blocks);
+  renderFeaturePages(item.pages);
 
   /* NEXT STORY */
-  document.getElementById("nextFeature").textContent=
+
+  document.getElementById("nextFeature").textContent =
     index===features.length-1
       ? "BACK TO CONTENTS ↑"
       : "NEXT STORY ↓";
 
   /* SELECTED CONTENTS */
+
   document.querySelectorAll(".contents-item").forEach(button=>{
+
     button.classList.toggle(
       "selected",
       Number(button.dataset.index)===index
     );
+
   });
 
   featureSection.classList.add("is-open");
 
   setTimeout(()=>{
+
     featureSection.scrollIntoView({
       behavior:"smooth",
       block:"start"
     });
+
   },50);
 }
-/* CLOSE FEATURE */
+
+/* ===================================
+   CLOSE FEATURE
+=================================== */
 
 function closeFeature(){
 
@@ -1286,7 +1520,9 @@ function closeFeature(){
 document.getElementById("featureToContents")
   .addEventListener("click",closeFeature);
 
-/* NEXT STORY */
+/* ===================================
+   NEXT STORY
+=================================== */
 
 document.getElementById("nextFeature")
   .addEventListener("click",()=>{
@@ -1296,8 +1532,9 @@ document.getElementById("nextFeature")
       return;
     }
 
-    const nextIndex=currentFeature+1;
-    const nextSpreadIndex=Math.floor(
+    const nextIndex = currentFeature+1;
+
+    const nextSpreadIndex = Math.floor(
       nextIndex/ITEMS_PER_SPREAD
     );
 
@@ -1306,21 +1543,28 @@ document.getElementById("nextFeature")
     }
 
     openFeature(nextIndex);
+
   });
 
-/* BACK TO COVER */
+/* ===================================
+   BACK TO COVER
+=================================== */
 
 document.getElementById("contentsToCover")
   .addEventListener("click",()=>{
+
     document.getElementById("cover").scrollIntoView({
       behavior:"smooth",
       block:"start"
     });
+
   });
 
-/* INITIALIZE */
+/* ===================================
+   INITIALIZE
+=================================== */
 
-renderSpread(0);
+loadJournal();
 
 </script>
 
