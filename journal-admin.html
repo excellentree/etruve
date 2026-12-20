@@ -354,11 +354,40 @@ const STORAGE_KEY = "etruve_journal_features";
 const IMAGE_API_URL = "https://etruve-image-api.excellentree-55.workers.dev/";
 
 let currentUser = null;
+let managedFeatures = [];
+let uploadToken = "";
+let featureSelectedFile = null;
+let pageSelectedFile = null;
+let featurePreviewObjectURL = "";
+let pagePreviewObjectURL = "";
+let currentFeatureId = "";
+let currentPageId = "";
+let selectedPageType = "photo";
+
+const titles = {
+  dashboard: "DASHBOARD",
+  issues: "MAGAZINE ISSUES",
+  features: "FEATURE MANAGEMENT",
+  pages: "PAGE EDITOR",
+  images: "IMAGE LIBRARY",
+  preview: "PREVIEW",
+  settings: "PUBLICATION SETTINGS",
+  r2: "CLOUDFLARE R2"
+};
+
+/* =========================
+   AUTHENTICATION
+========================= */
 
 function showLogin(message = "") {
   $("loginScreen").classList.remove("hidden");
   $("appShell").classList.add("hidden");
   $("loginMessage").textContent = message;
+}
+
+function showApp() {
+  $("loginScreen").classList.add("hidden");
+  $("appShell").classList.remove("hidden");
 }
 
 async function checkAdmin() {
@@ -368,8 +397,9 @@ async function checkAdmin() {
     if (error) throw error;
 
     if (!session) {
+      currentUser = null;
       showLogin();
-      return;
+      return false;
     }
 
     const { data, error: adminError } = await db
@@ -380,28 +410,33 @@ async function checkAdmin() {
 
     if (adminError) {
       showLogin("管理者確認エラー：" + adminError.message);
-      return;
+      return false;
     }
 
     if (!data) {
       await db.auth.signOut();
+      currentUser = null;
       showLogin("このアカウントは管理者登録されていません。");
-      return;
+      return false;
     }
 
-  currentUser = session.user;
-$("loginScreen").classList.add("hidden");
-$("appShell").classList.remove("hidden");
+    currentUser = session.user;
+    showApp();
 
-return true;
+    return true;
 
   } catch (error) {
     showLogin("認証エラー：" + error.message);
+    return false;
   }
 }
 
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
+
+  const button = $("loginForm").querySelector("button");
+  button.disabled = true;
+  button.textContent = "SIGNING IN...";
 
   $("loginMessage").textContent = "ログイン中...";
 
@@ -411,580 +446,1107 @@ $("loginForm").addEventListener("submit", async e => {
       password: $("loginPassword").value
     });
 
-    if (error) {
-      $("loginMessage").textContent = "ログインエラー：" + error.message;
-      return;
+    if (error) throw error;
+
+    const isAdmin = await checkAdmin();
+
+    if (isAdmin) {
+      $("loginPassword").value = "";
+      await loadFeaturesFromSupabase();
     }
 
-    await checkAdmin();
-
   } catch (error) {
-    $("loginMessage").textContent = "エラー：" + error.message;
+    $("loginMessage").textContent =
+      "ログインエラー：" + error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "SIGN IN";
   }
 });
 
 $("logoutButton").addEventListener("click", async () => {
-  await db.auth.signOut();
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert("ログアウトエラー：" + error.message);
+    return;
+  }
+
+  currentUser = null;
+  managedFeatures = [];
+  showLogin();
 });
 
 db.auth.onAuthStateChange(event => {
   if (event === "SIGNED_OUT") {
     currentUser = null;
+    managedFeatures = [];
     showLogin();
   }
 });
 
-  const titles={dashboard:"DASHBOARD",issues:"MAGAZINE ISSUES",features:"FEATURE MANAGEMENT",pages:"PAGE EDITOR",images:"IMAGE LIBRARY",preview:"PREVIEW",settings:"PUBLICATION SETTINGS",r2:"CLOUDFLARE R2"};
-let managedFeatures=[];
-let uploadToken="";
-let featureSelectedFile=null,pageSelectedFile=null;
-let featurePreviewObjectURL="",pagePreviewObjectURL="";
-let currentFeatureId="",currentPageId="",selectedPageType="photo";
-async function loadFeaturesFromSupabase(){
-  const {data:features,error:featureError}=await db
+/* =========================
+   SUPABASE DATA
+========================= */
+
+async function loadFeaturesFromSupabase() {
+  const { data: features, error: featureError } = await db
     .from("journal_features")
     .select("*")
-    .order("sort_order",{ascending:true});
+    .order("sort_order", { ascending: true });
 
-  if(featureError){
-    alert("特集の読み込みエラー："+featureError.message);
+  if (featureError) {
+    alert("特集の読み込みエラー：" + featureError.message);
     return;
   }
 
-  const {data:pages,error:pageError}=await db
+  const { data: pages, error: pageError } = await db
     .from("journal_pages")
     .select("*")
-    .order("sort_order",{ascending:true});
+    .order("sort_order", { ascending: true });
 
-  if(pageError){
-    alert("ページの読み込みエラー："+pageError.message);
+  if (pageError) {
+    alert("ページの読み込みエラー：" + pageError.message);
     return;
   }
 
-  managedFeatures=(features||[]).map(row=>({
-    id:row.id,
-    creator:row.creator_name,
-    title:row.title,
-    subtitle:row.subtitle||"",
-    description:row.description||"",
-    intro:row.intro||"",
-    image:row.hero_image||"",
-    pages:(pages||[])
-      .filter(p=>p.feature_id===row.id)
-      .map(p=>({
-        id:p.id,
-        type:p.page_type,
-        title:p.title||"",
-        image:p.image_url||"",
-        caption:p.caption||"",
-        text:p.body||"",
-        quote:p.quote||""
-      }))
-  }));
-
-  renderFeatures();
-  updateFeatureSelect();
-}const {data:features,error:featureError}=await db
-    .from("journal_features")
-    .select("*")
-    .order("sort_order",{ascending:true});
-
-  if(featureError){
-    alert("特集の読み込みエラー："+featureError.message);
-    return;
-  }
-
-  const {data:pages,error:pageError}=await db
-    .from("journal_pages")
-    .select("*")
-    .order("sort_order",{ascending:true});
-
-  if(pageError){
-    alert("ページの読み込みエラー："+pageError.message);
-    return;
-  }
-
-  managedFeatures=(features||[]).map(row=>({
-    id:row.id,
-    creator:row.creator_name,
-    title:row.title,
-    subtitle:row.subtitle||"",
-    description:row.description||"",
-    intro:row.intro||"",
-    image:row.hero_image||"",
-    pages:(pages||[])
-      .filter(p=>p.feature_id===row.id)
-      .map(p=>({
-        id:p.id,
-        type:p.page_type,
-        title:p.title||"",
-        image:p.image_url||"",
-        caption:p.caption||"",
-        text:p.body||"",
-        quote:p.quote||""
+  managedFeatures = (features || []).map(row => ({
+    id: row.id,
+    creator: row.creator_name,
+    title: row.title,
+    subtitle: row.subtitle || "",
+    description: row.description || "",
+    intro: row.intro || "",
+    image: row.hero_image || "",
+    pages: (pages || [])
+      .filter(p => p.feature_id === row.id)
+      .map(p => ({
+        id: p.id,
+        type: p.page_type,
+        title: p.title || "",
+        image: p.image_url || "",
+        caption: p.caption || "",
+        text: p.body || "",
+        quote: p.quote || ""
       }))
   }));
 
   renderFeatures();
   updateFeatureSelect();
 }
-function showView(name){
-document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
-$(name)?.classList.add("active");
-document.querySelectorAll(".menu button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
-$("topbarTitle").textContent=titles[name]||name.toUpperCase();
-$("sidebar").classList.remove("open");
-window.scrollTo({top:0,behavior:"smooth"});
-}
-document.querySelectorAll(".menu button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
-$("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 
-function saveData(){localStorage.setItem(STORAGE_KEY,JSON.stringify(managedFeatures));}
-function makeId(){return "id-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);}
-function validImageURL(value){
-if(!value)return true;
-try{const u=new URL(value);return u.protocol==="https:"||u.protocol==="http:";}catch(e){return false;}
-}
-function safeImagePreview(img,url){
-if(url&&validImageURL(url)){img.src=url;img.style.display="block";}
-else{img.removeAttribute("src");img.style.display="none";}
+/* =========================
+   NAVIGATION
+========================= */
+
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => {
+    v.classList.remove("active");
+  });
+
+  $(name)?.classList.add("active");
+
+  document.querySelectorAll(".menu button").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === name);
+  });
+
+  $("topbarTitle").textContent = titles[name] || name.toUpperCase();
+
+  $("sidebar").classList.remove("open");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
-/* SHARED R2 UPLOAD */
-async function uploadToR2(file,baseName,statusElement,button){
-if(!file){statusElement.textContent="先に写真を選択してください。";return null;}
-if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
-statusElement.textContent="JPEG・PNG・WEBP・GIF形式を選択してください。";return null;
-}
-if(file.size>10*1024*1024){statusElement.textContent="画像は10MB以内にしてください。";return null;}
-if(!uploadToken){
-const entered=prompt("既存の管理画面で使用している UPLOAD TOKEN を入力してください。");
-if(!entered){statusElement.textContent="アップロードをキャンセルしました。";return null;}
-uploadToken=entered.trim();
-}
-const oldText=button.textContent;
-button.disabled=true;button.textContent="アップロード中...";
-statusElement.textContent="Cloudflare R2へアップロードしています...";
-try{
-const safeName=(baseName||"journal-image").toLowerCase().replace(/[^a-z0-9_-]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"").slice(0,55)||"journal-image";
-const formData=new FormData();
-formData.append("file",file);
-formData.append("filename",safeName+"-"+Date.now());
-const response=await fetch(IMAGE_API_URL,{
-  method:"POST",
-  headers:{Authorization:"Bearer "+uploadToken},
-  body:formData
+document.querySelectorAll(".menu button").forEach(b => {
+  b.addEventListener("click", () => showView(b.dataset.view));
 });
 
-let result;
-try{result=await response.json();}catch(e){throw new Error("サーバーから正しい応答がありませんでした。");}
-if(!response.ok||!result.success)throw new Error(result.error||"アップロードに失敗しました。");
-if(!result.url)throw new Error("画像URLを取得できませんでした。");
-statusElement.textContent="アップロード完了！画像URLを自動入力しました。";
-return result.url;
-}catch(error){
-statusElement.textContent="エラー："+error.message;
-if(/token|unauthorized|認証|401|403/i.test(error.message))uploadToken="";
-return null;
-}finally{
-button.disabled=false;button.textContent=oldText;
-}
-}
-
-/* FEATURE */
-const featureForm=$("featureForm"),featureList=$("featureList");
-function clearFeatureFile(){
-featureSelectedFile=null;$("featureFile").value="";
-if(featurePreviewObjectURL){URL.revokeObjectURL(featurePreviewObjectURL);featurePreviewObjectURL="";}
-}
-function openFeatureForm(feature=null){
-featureForm.classList.add("open");
-$("featureFormHeading").textContent=feature?"Edit Feature":"New Feature";
-$("editFeatureId").value=feature?.id||"";
-$("creatorInput").value=feature?.creator||"";
-$("titleInput").value=feature?.title||"";
-$("subtitleInput").value=feature?.subtitle||"";
-$("descriptionInput").value=feature?.description||"";
-$("introInput").value=feature?.intro||"";
-$("imageInput").value=feature?.image||"";
-$("featureFormMessage").textContent="";
-clearFeatureFile();
-safeImagePreview($("featureImagePreview"),feature?.image||"");
-$("featureUploadStatus").textContent=feature?.image?"登録済みの画像です。変更する場合は新しい写真を選択してください。":"写真を選択してください。";
-featureForm.scrollIntoView({behavior:"smooth",block:"start"});
-}
-function closeFeatureForm(){featureForm.classList.remove("open");}
-$("addFeatureButton").addEventListener("click",()=>openFeatureForm());
-$("cancelFeatureButton").addEventListener("click",closeFeatureForm);
-$("chooseFeatureImage").addEventListener("click",()=>$("featureFile").click());
-$("featureFile").addEventListener("change",()=>{
-const file=$("featureFile").files[0];if(!file)return;
-if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>10*1024*1024){
-$("featureUploadStatus").textContent="画像形式またはファイルサイズを確認してください（10MB以内）。";$("featureFile").value="";return;
-}
-clearFeatureFile();featureSelectedFile=file;
-featurePreviewObjectURL=URL.createObjectURL(file);
-safeImagePreview($("featureImagePreview"),featurePreviewObjectURL);
-$("featureUploadStatus").textContent="写真を選択しました。R2へアップロードしてください。";
-});
-$("uploadFeatureImage").addEventListener("click",async()=>{
-const name=$("titleInput").value.trim()||$("creatorInput").value.trim()||"journal-feature";
-const url=await uploadToR2(featureSelectedFile,name,$("featureUploadStatus"),$("uploadFeatureImage"));
-if(!url)return;
-$("imageInput").value=url;
-safeImagePreview($("featureImagePreview"),url);
-clearFeatureFile();
-});
-$("imageInput").addEventListener("input",()=>{
-if(!featureSelectedFile)safeImagePreview($("featureImagePreview"),$("imageInput").value.trim());
+$("mobileMenu").addEventListener("click", () => {
+  $("sidebar").classList.toggle("open");
 });
 
-$("saveFeatureButton").addEventListener("click",async()=>{
-  const id=$("editFeatureId").value;
-  const creator=$("creatorInput").value.trim();
-  const title=$("titleInput").value.trim();
-  const image=$("imageInput").value.trim();
+/* =========================
+   COMMON
+========================= */
 
-  if(!creator||!title){
-    $("featureFormMessage").textContent="クリエイター名と特集タイトルは必須です。";
+function validImageURL(value) {
+  if (!value) return true;
+
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch (e) {
+    return false;
+  }
+}
+
+function safeImagePreview(img, url) {
+  if (url && validImageURL(url)) {
+    img.src = url;
+    img.style.display = "block";
+  } else {
+    img.removeAttribute("src");
+    img.style.display = "none";
+  }
+}
+
+/* =========================
+   R2 IMAGE UPLOAD
+========================= */
+
+async function uploadToR2(file, baseName, statusElement, button) {
+  if (!file) {
+    statusElement.textContent = "先に写真を選択してください。";
+    return null;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+    statusElement.textContent = "JPEG・PNG・WEBP・GIF形式を選択してください。";
+    return null;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    statusElement.textContent = "画像は10MB以内にしてください。";
+    return null;
+  }
+
+  if (!uploadToken) {
+    const entered = prompt(
+      "既存の管理画面で使用している UPLOAD TOKEN を入力してください。"
+    );
+
+    if (!entered) {
+      statusElement.textContent = "アップロードをキャンセルしました。";
+      return null;
+    }
+
+    uploadToken = entered.trim();
+  }
+
+  const oldText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "アップロード中...";
+
+  statusElement.textContent = "Cloudflare R2へアップロードしています...";
+
+  try {
+    const safeName = (baseName || "journal-image")
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 55) || "journal-image";
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("filename", safeName + "-" + Date.now());
+
+    const response = await fetch(IMAGE_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + uploadToken
+      },
+      body: formData
+    });
+
+    let result;
+
+    try {
+      result = await response.json();
+    } catch (e) {
+      throw new Error("サーバーから正しい応答がありませんでした。");
+    }
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "アップロードに失敗しました。");
+    }
+
+    if (!result.url) {
+      throw new Error("画像URLを取得できませんでした。");
+    }
+
+    statusElement.textContent = "アップロード完了！画像URLを自動入力しました。";
+
+    return result.url;
+
+  } catch (error) {
+    statusElement.textContent = "エラー：" + error.message;
+
+    if (/token|unauthorized|認証|401|403/i.test(error.message)) {
+      uploadToken = "";
+    }
+
+    return null;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = oldText;
+  }
+}
+
+/* =========================
+   FEATURE MANAGEMENT
+========================= */
+
+const featureForm = $("featureForm");
+const featureList = $("featureList");
+
+function clearFeatureFile() {
+  featureSelectedFile = null;
+  $("featureFile").value = "";
+
+  if (featurePreviewObjectURL) {
+    URL.revokeObjectURL(featurePreviewObjectURL);
+    featurePreviewObjectURL = "";
+  }
+}
+
+function openFeatureForm(feature = null) {
+  featureForm.classList.add("open");
+
+  $("featureFormHeading").textContent =
+    feature ? "Edit Feature" : "New Feature";
+
+  $("editFeatureId").value = feature?.id || "";
+  $("creatorInput").value = feature?.creator || "";
+  $("titleInput").value = feature?.title || "";
+  $("subtitleInput").value = feature?.subtitle || "";
+  $("descriptionInput").value = feature?.description || "";
+  $("introInput").value = feature?.intro || "";
+  $("imageInput").value = feature?.image || "";
+
+  $("featureFormMessage").textContent = "";
+
+  clearFeatureFile();
+
+  safeImagePreview(
+    $("featureImagePreview"),
+    feature?.image || ""
+  );
+
+  $("featureUploadStatus").textContent = feature?.image
+    ? "登録済みの画像です。変更する場合は新しい写真を選択してください。"
+    : "写真を選択してください。";
+
+  featureForm.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function closeFeatureForm() {
+  featureForm.classList.remove("open");
+}
+
+$("addFeatureButton").addEventListener("click", () => {
+  openFeatureForm();
+});
+
+$("cancelFeatureButton").addEventListener("click", closeFeatureForm);
+
+$("chooseFeatureImage").addEventListener("click", () => {
+  $("featureFile").click();
+});
+
+$("featureFile").addEventListener("change", () => {
+  const file = $("featureFile").files[0];
+
+  if (!file) return;
+
+  if (
+    !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type) ||
+    file.size > 10 * 1024 * 1024
+  ) {
+    $("featureUploadStatus").textContent =
+      "画像形式またはファイルサイズを確認してください（10MB以内）。";
+
+    $("featureFile").value = "";
     return;
   }
 
-  if(!validImageURL(image)){
-    $("featureFormMessage").textContent="写真URLを確認してください。";
+  clearFeatureFile();
+
+  featureSelectedFile = file;
+  featurePreviewObjectURL = URL.createObjectURL(file);
+
+  safeImagePreview(
+    $("featureImagePreview"),
+    featurePreviewObjectURL
+  );
+
+  $("featureUploadStatus").textContent =
+    "写真を選択しました。R2へアップロードしてください。";
+});
+
+$("uploadFeatureImage").addEventListener("click", async () => {
+  const name =
+    $("titleInput").value.trim() ||
+    $("creatorInput").value.trim() ||
+    "journal-feature";
+
+  const url = await uploadToR2(
+    featureSelectedFile,
+    name,
+    $("featureUploadStatus"),
+    $("uploadFeatureImage")
+  );
+
+  if (!url) return;
+
+  $("imageInput").value = url;
+
+  safeImagePreview($("featureImagePreview"), url);
+
+  clearFeatureFile();
+});
+
+$("imageInput").addEventListener("input", () => {
+  if (!featureSelectedFile) {
+    safeImagePreview(
+      $("featureImagePreview"),
+      $("imageInput").value.trim()
+    );
+  }
+});
+
+$("saveFeatureButton").addEventListener("click", async () => {
+  const id = $("editFeatureId").value;
+  const creator = $("creatorInput").value.trim();
+  const title = $("titleInput").value.trim();
+  const image = $("imageInput").value.trim();
+
+  if (!creator || !title) {
+    $("featureFormMessage").textContent =
+      "クリエイター名と特集タイトルは必須です。";
     return;
   }
 
-  const old=managedFeatures.find(f=>f.id===id);
+  if (!validImageURL(image)) {
+    $("featureFormMessage").textContent =
+      "写真URLを確認してください。";
+    return;
+  }
 
-  const record={
-    creator_name:creator,
+  const old = managedFeatures.find(f => f.id === id);
+
+  const record = {
+    creator_name: creator,
     title,
-    subtitle:$("subtitleInput").value.trim(),
-    description:$("descriptionInput").value.trim(),
-    intro:$("introInput").value.trim(),
-    hero_image:image,
-    status:"draft",
-    sort_order:id
-      ? managedFeatures.findIndex(f=>f.id===id)
+    subtitle: $("subtitleInput").value.trim(),
+    description: $("descriptionInput").value.trim(),
+    intro: $("introInput").value.trim(),
+    hero_image: image,
+    status: "draft",
+    sort_order: id
+      ? managedFeatures.findIndex(f => f.id === id)
       : managedFeatures.length
   };
 
-  if(id) record.id=id;
+  if (id) record.id = id;
 
-  $("saveFeatureButton").disabled=true;
-  $("featureFormMessage").textContent="Supabaseに保存中...";
+  $("saveFeatureButton").disabled = true;
+  $("featureFormMessage").textContent = "Supabaseに保存中...";
 
-  try{
-    const {data,error}=await db
+  try {
+    const { data, error } = await db
       .from("journal_features")
       .upsert(record)
       .select()
       .single();
 
-    if(error) throw error;
+    if (error) throw error;
 
-    const feature={
-      id:data.id,
-      creator:data.creator_name,
-      title:data.title,
-      subtitle:data.subtitle||"",
-      description:data.description||"",
-      intro:data.intro||"",
-      image:data.hero_image||"",
-      pages:old?.pages||[]
+    const feature = {
+      id: data.id,
+      creator: data.creator_name,
+      title: data.title,
+      subtitle: data.subtitle || "",
+      description: data.description || "",
+      intro: data.intro || "",
+      image: data.hero_image || "",
+      pages: old?.pages || []
     };
 
-    if(id){
-      const index=managedFeatures.findIndex(f=>f.id===id);
-      if(index!==-1) managedFeatures[index]=feature;
-    }else{
+    if (id) {
+      const index = managedFeatures.findIndex(f => f.id === id);
+
+      if (index !== -1) {
+        managedFeatures[index] = feature;
+      }
+    } else {
       managedFeatures.push(feature);
     }
 
     renderFeatures();
     closeFeatureForm();
-    $("featureFormMessage").textContent="保存しました！";
 
-  }catch(error){
-    $("featureFormMessage").textContent="保存エラー："+error.message;
-  }finally{
-    $("saveFeatureButton").disabled=false;
+    $("featureFormMessage").textContent = "保存しました！";
+
+  } catch (error) {
+    $("featureFormMessage").textContent =
+      "保存エラー：" + error.message;
+
+  } finally {
+    $("saveFeatureButton").disabled = false;
   }
 });
 
-function renderFeatures(){
-featureList.innerHTML="";
-$("featureTotal").textContent=String(managedFeatures.length).padStart(2,"0")+" STORIES";
-$("dashboardFeatureCount").textContent=String(managedFeatures.length).padStart(2,"0");
-if(!managedFeatures.length){
-const empty=document.createElement("div");empty.className="empty-list";
-empty.textContent="まだ特集がありません。「特集を追加」から作成できます。";
-featureList.appendChild(empty);updateFeatureSelect();return;
+async function deleteFeature(id) {
+  const feature = managedFeatures.find(f => f.id === id);
+
+  if (!feature) return;
+
+  if (!confirm("「" + feature.title + "」を削除しますか？")) {
+    return;
+  }
+
+  try {
+    const { error } = await db
+      .from("journal_features")
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+
+    managedFeatures = managedFeatures.filter(f => f.id !== id);
+
+    renderFeatures();
+    updateFeatureSelect();
+
+    if (currentFeatureId === id) {
+      currentFeatureId = "";
+      pageWorkspace.style.display = "none";
+    }
+
+  } catch (error) {
+    alert("削除エラー：" + error.message);
+  }
 }
-managedFeatures.forEach((f,index)=>{
-const row=document.createElement("div");row.className="feature-row";
-const thumb=document.createElement("div");thumb.className="feature-thumb";
-if(f.image)thumb.style.backgroundImage=`url("${f.image}")`;
-const info=document.createElement("div");info.className="feature-row-info";
-const h=document.createElement("h3");h.textContent=f.title;
-const p=document.createElement("p");p.textContent=f.creator+" · "+String(index+1).padStart(2,"0")+" · "+(f.pages||[]).length+" PAGES";
-info.append(h,p);
-const actions=document.createElement("div");actions.className="feature-row-actions";
-const pages=document.createElement("button");pages.className="outline-button";pages.textContent="ページ編集";
-pages.addEventListener("click",()=>{$("pageFeatureSelect").value=f.id;openPageWorkspace();showView("pages");});
-const edit=document.createElement("button");edit.className="outline-button";edit.textContent="編集";edit.addEventListener("click",()=>openFeatureForm(f));
-const del=document.createElement("button");del.className="outline-button";del.textContent="削除";
-del.addEventListener("click",()=>{if(!confirm("「"+f.title+"」を削除しますか？"))return;managedFeatures=managedFeatures.filter(x=>x.id!==f.id);saveData();renderFeatures();});
-actions.append(pages,edit,del);row.append(thumb,info,actions);featureList.appendChild(row);
-});
-updateFeatureSelect();
+
+function renderFeatures() {
+  featureList.innerHTML = "";
+
+  $("featureTotal").textContent =
+    String(managedFeatures.length).padStart(2, "0") + " STORIES";
+
+  $("dashboardFeatureCount").textContent =
+    String(managedFeatures.length).padStart(2, "0");
+
+  if (!managedFeatures.length) {
+    const empty = document.createElement("div");
+
+    empty.className = "empty-list";
+    empty.textContent =
+      "まだ特集がありません。「特集を追加」から作成できます。";
+
+    featureList.appendChild(empty);
+
+    updateFeatureSelect();
+    return;
+  }
+
+  managedFeatures.forEach((f, index) => {
+    const row = document.createElement("div");
+    row.className = "feature-row";
+
+    const thumb = document.createElement("div");
+    thumb.className = "feature-thumb";
+
+    if (f.image) {
+      thumb.style.backgroundImage = `url("${f.image}")`;
+    }
+
+    const info = document.createElement("div");
+    info.className = "feature-row-info";
+
+    const h = document.createElement("h3");
+    h.textContent = f.title;
+
+    const p = document.createElement("p");
+    p.textContent =
+      f.creator + " · " +
+      String(index + 1).padStart(2, "0") +
+      " · " + (f.pages || []).length + " PAGES";
+
+    info.append(h, p);
+
+    const actions = document.createElement("div");
+    actions.className = "feature-row-actions";
+
+    const pages = document.createElement("button");
+    pages.className = "outline-button";
+    pages.textContent = "ページ編集";
+
+    pages.addEventListener("click", () => {
+      $("pageFeatureSelect").value = f.id;
+      openPageWorkspace();
+      showView("pages");
+    });
+
+    const edit = document.createElement("button");
+    edit.className = "outline-button";
+    edit.textContent = "編集";
+
+    edit.addEventListener("click", () => {
+      openFeatureForm(f);
+    });
+
+    const del = document.createElement("button");
+    del.className = "outline-button";
+    del.textContent = "削除";
+
+    del.addEventListener("click", () => {
+      deleteFeature(f.id);
+    });
+
+    actions.append(pages, edit, del);
+    row.append(thumb, info, actions);
+
+    featureList.appendChild(row);
+  });
+
+  updateFeatureSelect();
 }
 
-/* PAGE FEATURE SELECT */
-const pageFeatureSelect=$("pageFeatureSelect"),pageWorkspace=$("pageWorkspace"),pageList=$("pageList");
-function updateFeatureSelect(){
-const previous=pageFeatureSelect.value;
-pageFeatureSelect.innerHTML='<option value="">特集を選択してください</option>';
-managedFeatures.forEach(f=>{const o=document.createElement("option");o.value=f.id;o.textContent=f.creator+" — "+f.title;pageFeatureSelect.appendChild(o);});
-if(managedFeatures.some(f=>f.id===previous))pageFeatureSelect.value=previous;
+/* =========================
+   PAGE FEATURE SELECT
+========================= */
+
+const pageFeatureSelect = $("pageFeatureSelect");
+const pageWorkspace = $("pageWorkspace");
+const pageList = $("pageList");
+
+function updateFeatureSelect() {
+  const previous = pageFeatureSelect.value;
+
+  pageFeatureSelect.innerHTML =
+    '<option value="">特集を選択してください</option>';
+
+  managedFeatures.forEach(f => {
+    const o = document.createElement("option");
+
+    o.value = f.id;
+    o.textContent = f.creator + " — " + f.title;
+
+    pageFeatureSelect.appendChild(o);
+  });
+
+  if (managedFeatures.some(f => f.id === previous)) {
+    pageFeatureSelect.value = previous;
+  }
 }
-function getCurrentFeature(){return managedFeatures.find(f=>f.id===currentFeatureId);}
-pageFeatureSelect.addEventListener("change",openPageWorkspace);
-function openPageWorkspace(){
-currentFeatureId=pageFeatureSelect.value;currentPageId="";
-const feature=getCurrentFeature();
-if(!feature){pageWorkspace.style.display="none";$("pageCount").textContent="特集を選択してください";return;}
-pageWorkspace.style.display="block";
-if(!Array.isArray(feature.pages))feature.pages=[];
-renderPages();closePageForm();
+
+function getCurrentFeature() {
+  return managedFeatures.find(f => f.id === currentFeatureId);
 }
-const typeNames={photo:"写真ページ",mixed:"写真＋文章",text:"文字だけ",quote:"引用ページ"};
-function renderPages(){
-const feature=getCurrentFeature();if(!feature)return;
-pageList.innerHTML="";$("pageCount").textContent=feature.pages.length+" PAGES · "+feature.title;
-if(!feature.pages.length){const empty=document.createElement("div");empty.className="empty-list";empty.textContent="まだページがありません。ページを追加してください。";pageList.appendChild(empty);}
-feature.pages.forEach((page,index)=>{
-const row=document.createElement("div");row.className="page-item"+(page.id===currentPageId?" selected":"");
-const info=document.createElement("div");info.className="page-item-info";
-const strong=document.createElement("strong");strong.textContent=page.title||"NO TITLE";
-const small=document.createElement("small");small.textContent=String(index+1).padStart(2,"0")+" · "+(typeNames[page.type]||"ページ");
-info.append(strong,small);
-const buttons=document.createElement("div");buttons.className="page-item-buttons";
-const up=document.createElement("button");up.className="mini-button";up.textContent="↑";up.disabled=index===0;up.addEventListener("click",()=>movePage(index,-1));
-const down=document.createElement("button");down.className="mini-button";down.textContent="↓";down.disabled=index===feature.pages.length-1;down.addEventListener("click",()=>movePage(index,1));
-const edit=document.createElement("button");edit.className="mini-button";edit.textContent="✎";edit.addEventListener("click",()=>openPageForm(page));
-const del=document.createElement("button");del.className="mini-button";del.textContent="×";del.addEventListener("click",()=>deletePage(page.id));
-buttons.append(up,down,edit,del);row.append(info,buttons);pageList.appendChild(row);
-});
+
+pageFeatureSelect.addEventListener("change", openPageWorkspace);
+
+function openPageWorkspace() {
+  currentFeatureId = pageFeatureSelect.value;
+  currentPageId = "";
+
+  const feature = getCurrentFeature();
+
+  if (!feature) {
+    pageWorkspace.style.display = "none";
+    $("pageCount").textContent = "特集を選択してください";
+    return;
+  }
+
+  pageWorkspace.style.display = "block";
+
+  if (!Array.isArray(feature.pages)) {
+    feature.pages = [];
+  }
+
+  renderPages();
+  closePageForm();
 }
-async function movePage(index,direction){
-  const feature=getCurrentFeature();
-  if(!feature)return;
 
-  const next=index+direction;
+const typeNames = {
+  photo: "写真ページ",
+  mixed: "写真＋文章",
+  text: "文字だけ",
+  quote: "引用ページ"
+};
 
-  if(next<0||next>=feature.pages.length)return;
+/* =========================
+   PAGE LIST
+========================= */
 
-  const pages=[...feature.pages];
+function renderPages() {
+  const feature = getCurrentFeature();
 
-  [pages[index],pages[next]]=[pages[next],pages[index]];
+  if (!feature) return;
 
-  for(let i=0;i<pages.length;i++){
-    const {error}=await db
+  pageList.innerHTML = "";
+
+  $("pageCount").textContent =
+    feature.pages.length + " PAGES · " + feature.title;
+
+  if (!feature.pages.length) {
+    const empty = document.createElement("div");
+
+    empty.className = "empty-list";
+    empty.textContent =
+      "まだページがありません。ページを追加してください。";
+
+    pageList.appendChild(empty);
+  }
+
+  feature.pages.forEach((page, index) => {
+    const row = document.createElement("div");
+
+    row.className =
+      "page-item" +
+      (page.id === currentPageId ? " selected" : "");
+
+    const info = document.createElement("div");
+    info.className = "page-item-info";
+
+    const strong = document.createElement("strong");
+    strong.textContent = page.title || "NO TITLE";
+
+    const small = document.createElement("small");
+    small.textContent =
+      String(index + 1).padStart(2, "0") +
+      " · " + (typeNames[page.type] || "ページ");
+
+    info.append(strong, small);
+
+    const buttons = document.createElement("div");
+    buttons.className = "page-item-buttons";
+
+    const up = document.createElement("button");
+    up.className = "mini-button";
+    up.textContent = "↑";
+    up.disabled = index === 0;
+
+    up.addEventListener("click", () => movePage(index, -1));
+
+    const down = document.createElement("button");
+    down.className = "mini-button";
+    down.textContent = "↓";
+    down.disabled = index === feature.pages.length - 1;
+
+    down.addEventListener("click", () => movePage(index, 1));
+
+    const edit = document.createElement("button");
+    edit.className = "mini-button";
+    edit.textContent = "✎";
+
+    edit.addEventListener("click", () => openPageForm(page));
+
+    const del = document.createElement("button");
+    del.className = "mini-button";
+    del.textContent = "×";
+
+    del.addEventListener("click", () => deletePage(page.id));
+
+    buttons.append(up, down, edit, del);
+    row.append(info, buttons);
+
+    pageList.appendChild(row);
+  });
+}
+
+async function movePage(index, direction) {
+  const feature = getCurrentFeature();
+
+  if (!feature) return;
+
+  const next = index + direction;
+
+  if (next < 0 || next >= feature.pages.length) return;
+
+  const pages = [...feature.pages];
+
+  [pages[index], pages[next]] = [pages[next], pages[index]];
+
+  for (let i = 0; i < pages.length; i++) {
+    const { error } = await db
       .from("journal_pages")
-      .update({sort_order:i})
-      .eq("id",pages[i].id)
-      .eq("feature_id",feature.id);
+      .update({ sort_order: i })
+      .eq("id", pages[i].id)
+      .eq("feature_id", feature.id);
 
-    if(error){
-      alert("並び替えエラー："+error.message);
+    if (error) {
+      alert("並び替えエラー：" + error.message);
       await loadFeaturesFromSupabase();
       return;
     }
   }
 
-  feature.pages=pages;
+  feature.pages = pages;
   renderPages();
 }
-function deletePage(id){
-const feature=getCurrentFeature();if(!feature||!confirm("このページを削除しますか？"))return;
-feature.pages=feature.pages.filter(p=>p.id!==id);
-if(currentPageId===id)currentPageId="";
-saveData();renderPages();closePageForm();
-}
 
-/* PAGE FORM */
-const pageForm=$("pageForm"),pageEditorEmpty=$("pageEditorEmpty");
-function clearPageFile(){
-pageSelectedFile=null;$("pageFile").value="";
-if(pagePreviewObjectURL){URL.revokeObjectURL(pagePreviewObjectURL);pagePreviewObjectURL="";}
-}
-function openPageForm(page=null){
-currentPageId=page?.id||"";selectedPageType=page?.type||"photo";
-$("pageFormHeading").textContent=page?"ページを編集":"新しいページ";
-$("editPageId").value=page?.id||"";
-$("pageTitleInput").value=page?.title||"";
-$("pageImageInput").value=page?.image||"";
-$("pageCaptionInput").value=page?.caption||"";
-$("pageTextInput").value=page?.text||"";
-$("pageQuoteInput").value=page?.quote||"";
-$("pageMessage").textContent="";
-clearPageFile();
-safeImagePreview($("pageImagePreview"),page?.image||"");
-$("pageUploadStatus").textContent=page?.image?"登録済みの画像です。変更する場合は新しい写真を選択してください。":"写真を選択してください。";
-pageForm.classList.add("open");pageEditorEmpty.style.display="none";$("pageLivePreview").style.display="block";
-document.querySelectorAll(".page-type").forEach(b=>b.classList.toggle("selected",b.dataset.type===selectedPageType));
-updatePageFields();updatePagePreview();renderPages();
-pageForm.scrollIntoView({behavior:"smooth",block:"start"});
-}
-function closePageForm(){
-pageForm.classList.remove("open");pageEditorEmpty.style.display="block";$("pageLivePreview").style.display="none";currentPageId="";renderPages();
-}
-$("addPageButton").addEventListener("click",()=>{if(getCurrentFeature())openPageForm();});
-$("cancelPageButton").addEventListener("click",closePageForm);
-$("choosePageImage").addEventListener("click",()=>$("pageFile").click());
-$("pageFile").addEventListener("change",()=>{
-const file=$("pageFile").files[0];if(!file)return;
-if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>10*1024*1024){
-$("pageUploadStatus").textContent="画像形式またはファイルサイズを確認してください（10MB以内）。";$("pageFile").value="";return;
-}
-clearPageFile();pageSelectedFile=file;pagePreviewObjectURL=URL.createObjectURL(file);
-safeImagePreview($("pageImagePreview"),pagePreviewObjectURL);
-$("pageUploadStatus").textContent="写真を選択しました。R2へアップロードしてください。";
-});
-$("uploadPageImage").addEventListener("click",async()=>{
-const name=$("pageTitleInput").value.trim()||"journal-page";
-const url=await uploadToR2(pageSelectedFile,name,$("pageUploadStatus"),$("uploadPageImage"));
-if(!url)return;
-$("pageImageInput").value=url;
-safeImagePreview($("pageImagePreview"),url);
-clearPageFile();updatePagePreview();
-});
-$("pageImageInput").addEventListener("input",()=>{
-if(!pageSelectedFile)safeImagePreview($("pageImagePreview"),$("pageImageInput").value.trim());
-updatePagePreview();
-});
+async function deletePage(id) {
+  const feature = getCurrentFeature();
 
-document.querySelectorAll(".page-type").forEach(button=>button.addEventListener("click",()=>{
-selectedPageType=button.dataset.type;
-document.querySelectorAll(".page-type").forEach(b=>b.classList.toggle("selected",b===button));
-updatePageFields();updatePagePreview();
-}));
-function updatePageFields(){
-const type=selectedPageType,showImage=type==="photo"||type==="mixed",showText=type==="mixed"||type==="text",showQuote=type==="quote";
-$("pageImageField").style.display=showImage?"block":"none";
-$("pageImageUrlField").style.display=showImage?"block":"none";
-$("pageCaptionField").style.display=showImage?"block":"none";
-$("pageTextField").style.display=showText?"block":"none";
-$("pageQuoteField").style.display=showQuote?"block":"none";
-}
-function updatePagePreview(){
-$("previewPageTitle").textContent=$("pageTitleInput").value;
-const image=$("pageImageInput").value;
-safeImagePreview($("previewPageImage"),image);
-$("previewPageCaption").textContent=$("pageCaptionInput").value;
-$("previewPageText").textContent=(selectedPageType==="mixed"||selectedPageType==="text")?$("pageTextInput").value:"";
-const q=$("previewPageQuote");q.textContent=$("pageQuoteInput").value;q.style.display=selectedPageType==="quote"&&q.textContent?"block":"none";
-}
-["pageTitleInput","pageCaptionInput","pageTextInput","pageQuoteInput"].forEach(id=>$(id).addEventListener("input",updatePagePreview));
-$("savePageButton").addEventListener("click",async()=>{
-  const feature=getCurrentFeature();
-  if(!feature)return;
+  if (!feature) return;
 
-  const id=$("editPageId").value;
-  const title=$("pageTitleInput").value.trim();
-  const image=$("pageImageInput").value.trim();
-
-  if(!title){
-    $("pageMessage").textContent="ページタイトルを入力してください。";
+  if (!confirm("このページを削除しますか？")) {
     return;
   }
 
-  if(image&&!validImageURL(image)){
-    $("pageMessage").textContent="写真URLを確認してください。";
+  try {
+    const { error } = await db
+      .from("journal_pages")
+      .delete()
+      .eq("id", id)
+      .eq("feature_id", feature.id);
+
+    if (error) throw error;
+
+    feature.pages = feature.pages.filter(p => p.id !== id);
+
+    if (currentPageId === id) {
+      currentPageId = "";
+      closePageForm();
+    }
+
+    renderPages();
+
+  } catch (error) {
+    alert("ページ削除エラー：" + error.message);
+  }
+}
+
+/* =========================
+   PAGE FORM
+========================= */
+
+const pageForm = $("pageForm");
+const pageEditorEmpty = $("pageEditorEmpty");
+
+function clearPageFile() {
+  pageSelectedFile = null;
+  $("pageFile").value = "";
+
+  if (pagePreviewObjectURL) {
+    URL.revokeObjectURL(pagePreviewObjectURL);
+    pagePreviewObjectURL = "";
+  }
+}
+
+function openPageForm(page = null) {
+  currentPageId = page?.id || "";
+  selectedPageType = page?.type || "photo";
+
+  $("pageFormHeading").textContent =
+    page ? "ページを編集" : "新しいページ";
+
+  $("editPageId").value = page?.id || "";
+  $("pageTitleInput").value = page?.title || "";
+  $("pageImageInput").value = page?.image || "";
+  $("pageCaptionInput").value = page?.caption || "";
+  $("pageTextInput").value = page?.text || "";
+  $("pageQuoteInput").value = page?.quote || "";
+
+  $("pageMessage").textContent = "";
+
+  clearPageFile();
+
+  safeImagePreview(
+    $("pageImagePreview"),
+    page?.image || ""
+  );
+
+  $("pageUploadStatus").textContent = page?.image
+    ? "登録済みの画像です。変更する場合は新しい写真を選択してください。"
+    : "写真を選択してください。";
+
+  pageForm.classList.add("open");
+  pageEditorEmpty.style.display = "none";
+  $("pageLivePreview").style.display = "block";
+
+  document.querySelectorAll(".page-type").forEach(b => {
+    b.classList.toggle(
+      "selected",
+      b.dataset.type === selectedPageType
+    );
+  });
+
+  updatePageFields();
+  updatePagePreview();
+  renderPages();
+
+  pageForm.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function closePageForm() {
+  pageForm.classList.remove("open");
+  pageEditorEmpty.style.display = "block";
+  $("pageLivePreview").style.display = "none";
+  currentPageId = "";
+
+  renderPages();
+}
+
+$("addPageButton").addEventListener("click", () => {
+  if (getCurrentFeature()) {
+    openPageForm();
+  }
+});
+
+$("cancelPageButton").addEventListener("click", closePageForm);
+
+$("choosePageImage").addEventListener("click", () => {
+  $("pageFile").click();
+});
+
+$("pageFile").addEventListener("change", () => {
+  const file = $("pageFile").files[0];
+
+  if (!file) return;
+
+  if (
+    !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type) ||
+    file.size > 10 * 1024 * 1024
+  ) {
+    $("pageUploadStatus").textContent =
+      "画像形式またはファイルサイズを確認してください（10MB以内）。";
+
+    $("pageFile").value = "";
     return;
   }
 
-  const existing=feature.pages.find(p=>p.id===id);
+  clearPageFile();
 
-  const record={
-    feature_id:feature.id,
-    page_type:selectedPageType,
+  pageSelectedFile = file;
+  pagePreviewObjectURL = URL.createObjectURL(file);
+
+  safeImagePreview(
+    $("pageImagePreview"),
+    pagePreviewObjectURL
+  );
+
+  $("pageUploadStatus").textContent =
+    "写真を選択しました。R2へアップロードしてください。";
+});
+
+$("uploadPageImage").addEventListener("click", async () => {
+  const name =
+    $("pageTitleInput").value.trim() || "journal-page";
+
+  const url = await uploadToR2(
+    pageSelectedFile,
+    name,
+    $("pageUploadStatus"),
+    $("uploadPageImage")
+  );
+
+  if (!url) return;
+
+  $("pageImageInput").value = url;
+
+  safeImagePreview($("pageImagePreview"), url);
+
+  clearPageFile();
+  updatePagePreview();
+});
+
+$("pageImageInput").addEventListener("input", () => {
+  if (!pageSelectedFile) {
+    safeImagePreview(
+      $("pageImagePreview"),
+      $("pageImageInput").value.trim()
+    );
+  }
+
+  updatePagePreview();
+});
+
+/* PAGE TYPE */
+
+document.querySelectorAll(".page-type").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedPageType = button.dataset.type;
+
+    document.querySelectorAll(".page-type").forEach(b => {
+      b.classList.toggle("selected", b === button);
+    });
+
+    updatePageFields();
+    updatePagePreview();
+  });
+});
+
+function updatePageFields() {
+  const type = selectedPageType;
+
+  const showImage = type === "photo" || type === "mixed";
+  const showText = type === "mixed" || type === "text";
+  const showQuote = type === "quote";
+
+  $("pageImageField").style.display = showImage ? "block" : "none";
+  $("pageImageUrlField").style.display = showImage ? "block" : "none";
+  $("pageCaptionField").style.display = showImage ? "block" : "none";
+  $("pageTextField").style.display = showText ? "block" : "none";
+  $("pageQuoteField").style.display = showQuote ? "block" : "none";
+}
+
+function updatePagePreview() {
+  $("previewPageTitle").textContent =
+    $("pageTitleInput").value;
+
+  const image = $("pageImageInput").value;
+
+  safeImagePreview(
+    $("previewPageImage"),
+    image
+  );
+
+  $("previewPageCaption").textContent =
+    $("pageCaptionInput").value;
+
+  $("previewPageText").textContent =
+    (selectedPageType === "mixed" || selectedPageType === "text")
+      ? $("pageTextInput").value
+      : "";
+
+  const q = $("previewPageQuote");
+
+  q.textContent = $("pageQuoteInput").value;
+
+  q.style.display =
+    selectedPageType === "quote" && q.textContent
+      ? "block"
+      : "none";
+}
+
+[
+  "pageTitleInput",
+  "pageCaptionInput",
+  "pageTextInput",
+  "pageQuoteInput"
+].forEach(id => {
+  $(id).addEventListener("input", updatePagePreview);
+});
+
+/* SAVE PAGE */
+
+$("savePageButton").addEventListener("click", async () => {
+  const feature = getCurrentFeature();
+
+  if (!feature) return;
+
+  const id = $("editPageId").value;
+  const title = $("pageTitleInput").value.trim();
+  const image = $("pageImageInput").value.trim();
+
+  if (!title) {
+    $("pageMessage").textContent =
+      "ページタイトルを入力してください。";
+    return;
+  }
+
+  if (image && !validImageURL(image)) {
+    $("pageMessage").textContent =
+      "写真URLを確認してください。";
+    return;
+  }
+
+  const existing = feature.pages.find(p => p.id === id);
+
+  const record = {
+    feature_id: feature.id,
+    page_type: selectedPageType,
     title,
-    body:$("pageTextInput").value.trim(),
-    image_url:image,
-    caption:$("pageCaptionInput").value.trim(),
-    quote:$("pageQuoteInput").value.trim(),
-    sort_order:existing
-      ? feature.pages.findIndex(p=>p.id===id)
+    body: $("pageTextInput").value.trim(),
+    image_url: image,
+    caption: $("pageCaptionInput").value.trim(),
+    quote: $("pageQuoteInput").value.trim(),
+    sort_order: existing
+      ? feature.pages.findIndex(p => p.id === id)
       : feature.pages.length
   };
 
-  $("savePageButton").disabled=true;
-  $("pageMessage").textContent="Supabaseに保存中...";
+  $("savePageButton").disabled = true;
+  $("pageMessage").textContent = "Supabaseに保存中...";
 
-  try{
+  try {
     let result;
 
-    if(id){
-      result=await db
+    if (id) {
+      result = await db
         .from("journal_pages")
         .update(record)
-        .eq("id",id)
-        .eq("feature_id",feature.id)
+        .eq("id", id)
+        .eq("feature_id", feature.id)
         .select()
         .single();
-    }else{
-      result=await db
+
+    } else {
+      result = await db
         .from("journal_pages")
         .insert(record)
         .select()
         .single();
     }
 
-    if(result.error)throw result.error;
+    if (result.error) throw result.error;
 
-    const row=result.data;
+    const row = result.data;
 
-    const page={
-      id:row.id,
-      type:row.page_type,
-      title:row.title||"",
-      image:row.image_url||"",
-      caption:row.caption||"",
-      text:row.body||"",
-      quote:row.quote||""
+    const page = {
+      id: row.id,
+      type: row.page_type,
+      title: row.title || "",
+      image: row.image_url || "",
+      caption: row.caption || "",
+      text: row.body || "",
+      quote: row.quote || ""
     };
 
-    const index=feature.pages.findIndex(p=>p.id===page.id);
+    const index = feature.pages.findIndex(p => p.id === page.id);
 
-    if(index>=0){
-      feature.pages[index]=page;
-    }else{
+    if (index >= 0) {
+      feature.pages[index] = page;
+    } else {
       feature.pages.push(page);
     }
 
-    currentPageId=page.id;
+    currentPageId = page.id;
+
     renderPages();
     openPageForm(page);
-    $("pageMessage").textContent="Supabaseに保存しました！";
 
-  }catch(error){
-    $("pageMessage").textContent="保存エラー："+error.message;
-  }finally{
-    $("savePageButton").disabled=false;
+    $("pageMessage").textContent =
+      "Supabaseに保存しました！";
+
+  } catch (error) {
+    $("pageMessage").textContent =
+      "保存エラー：" + error.message;
+
+  } finally {
+    $("savePageButton").disabled = false;
   }
 });
 
-/* INIT */
-(async()=>{
+/* =========================
+   INITIALIZE
+========================= */
+
+(async function initialize() {
   const isAdmin = await checkAdmin();
 
-  if(isAdmin){
+  if (isAdmin) {
     await loadFeaturesFromSupabase();
   }
 })();
+
 </script>
 </body>
 </html>
