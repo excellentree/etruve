@@ -439,11 +439,31 @@ let featureSelectedFile=null,pageSelectedFile=null;
 let featurePreviewObjectURL="",pagePreviewObjectURL="";
 let currentFeatureId="",currentPageId="",selectedPageType="photo";
 
-try{
-const stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
-managedFeatures=Array.isArray(stored)?stored:[];
-}catch(e){managedFeatures=[]}
+async function loadFeaturesFromSupabase(){
+  const {data,error}=await db
+    .from("journal_features")
+    .select("*")
+    .order("sort_order",{ascending:true});
 
+  if(error){
+    alert("特集の読み込みに失敗しました："+error.message);
+    return;
+  }
+
+  managedFeatures=(data||[]).map(row=>({
+    id:row.id,
+    creator:row.creator_name,
+    title:row.title,
+    subtitle:row.subtitle||"",
+    description:row.description||"",
+    intro:row.intro||"",
+    image:row.hero_image||"",
+    pages:[]
+  }));
+
+  renderFeatures();
+  updateFeatureSelect();
+}
 function showView(name){
 document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
 $(name)?.classList.add("active");
@@ -555,27 +575,78 @@ $("imageInput").addEventListener("input",()=>{
 if(!featureSelectedFile)safeImagePreview($("featureImagePreview"),$("imageInput").value.trim());
 });
 
-$("saveFeatureButton").addEventListener("click",()=>{
-const id=$("editFeatureId").value;
-const creator=$("creatorInput").value.trim();
-const title=$("titleInput").value.trim();
-const image=$("imageInput").value.trim();
-if(!creator||!title){$("featureFormMessage").textContent="クリエイター名と特集タイトルは必須です。";return;}
-if(!validImageURL(image)){$("featureFormMessage").textContent="写真URLを確認してください。";return;}
-const old=managedFeatures.find(f=>f.id===id);
-const feature={
-id:id||makeId(),creator,title,image,
-subtitle:$("subtitleInput").value.trim(),
-description:$("descriptionInput").value.trim(),
-intro:$("introInput").value.trim(),
-pages:old?.pages||[]
-};
-if(id){
-const index=managedFeatures.findIndex(f=>f.id===id);
-if(index!==-1)managedFeatures[index]={...old,...feature};
-}else managedFeatures.push(feature);
-try{saveData();}catch(e){$("featureFormMessage").textContent="保存容量を確認してください。";return;}
-renderFeatures();closeFeatureForm();
+$("saveFeatureButton").addEventListener("click",async()=>{
+  const id=$("editFeatureId").value;
+  const creator=$("creatorInput").value.trim();
+  const title=$("titleInput").value.trim();
+  const image=$("imageInput").value.trim();
+
+  if(!creator||!title){
+    $("featureFormMessage").textContent="クリエイター名と特集タイトルは必須です。";
+    return;
+  }
+
+  if(!validImageURL(image)){
+    $("featureFormMessage").textContent="写真URLを確認してください。";
+    return;
+  }
+
+  const old=managedFeatures.find(f=>f.id===id);
+
+  const record={
+    creator_name:creator,
+    title,
+    subtitle:$("subtitleInput").value.trim(),
+    description:$("descriptionInput").value.trim(),
+    intro:$("introInput").value.trim(),
+    hero_image:image,
+    status:"draft",
+    sort_order:id
+      ? managedFeatures.findIndex(f=>f.id===id)
+      : managedFeatures.length
+  };
+
+  if(id) record.id=id;
+
+  $("saveFeatureButton").disabled=true;
+  $("featureFormMessage").textContent="Supabaseに保存中...";
+
+  try{
+    const {data,error}=await db
+      .from("journal_features")
+      .upsert(record)
+      .select()
+      .single();
+
+    if(error) throw error;
+
+    const feature={
+      id:data.id,
+      creator:data.creator_name,
+      title:data.title,
+      subtitle:data.subtitle||"",
+      description:data.description||"",
+      intro:data.intro||"",
+      image:data.hero_image||"",
+      pages:old?.pages||[]
+    };
+
+    if(id){
+      const index=managedFeatures.findIndex(f=>f.id===id);
+      if(index!==-1) managedFeatures[index]=feature;
+    }else{
+      managedFeatures.push(feature);
+    }
+
+    renderFeatures();
+    closeFeatureForm();
+    $("featureFormMessage").textContent="保存しました！";
+
+  }catch(error){
+    $("featureFormMessage").textContent="保存エラー："+error.message;
+  }finally{
+    $("saveFeatureButton").disabled=false;
+  }
 });
 
 function renderFeatures(){
