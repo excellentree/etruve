@@ -177,6 +177,30 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
   font-size:11px;
   line-height:1.6;
 }
+  /* PUBLICATION TOGGLE */
+.feature-status-toggle{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:12px;
+}
+.status-toggle-button{
+  min-width:110px;
+  padding:8px 13px;
+  border:1px solid var(--line);
+  background:#29251f;
+  color:#c4a77b;
+  font-size:11px;
+}
+.status-toggle-button.is-published{
+  background:#263329;
+  color:#a9c9a4;
+  border-color:#526b54;
+}
+.status-toggle-button:disabled{
+  opacity:.5;
+  cursor:wait;
+}
 </style>
 </head>
 <body>
@@ -937,7 +961,56 @@ async function deleteFeature(id) {
     alert("削除エラー：" + error.message);
   }
 }
+async function toggleFeatureStatus(id) {
+  const feature = managedFeatures.find(f => f.id === id);
 
+  if (!feature) return;
+
+  const nextStatus =
+    feature.status === "published" ? "draft" : "published";
+
+  const confirmed = confirm(
+    nextStatus === "published"
+      ? "この特集を公開しますか？"
+      : "この特集を下書きに戻しますか？"
+  );
+
+  if (!confirmed) return;
+
+  const buttons = featureList.querySelectorAll(
+    ".status-toggle-button"
+  );
+
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
+
+  try {
+    const { error } = await db
+      .from("journal_features")
+      .update({
+        status: nextStatus,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    feature.status = nextStatus;
+
+    renderFeatures();
+
+  } catch (error) {
+    alert("公開状態の変更に失敗しました。\n" + error.message);
+
+  } finally {
+    featureList.querySelectorAll(
+      ".status-toggle-button"
+    ).forEach(button => {
+      button.disabled = false;
+    });
+  }
+}
 function renderFeatures() {
   featureList.innerHTML = "";
 
@@ -983,20 +1056,26 @@ p.textContent =
   String(index + 1).padStart(2, "0") +
   " · " + (f.pages || []).length + " PAGES";
 
-const status = document.createElement("span");
-status.className = "tag";
-status.textContent =
-  f.status === "published" ? "公開中" : "下書き";
+const statusArea = document.createElement("div");
+statusArea.className = "feature-status-toggle";
 
-if (f.status === "published") {
-  status.style.background = "#263329";
-  status.style.color = "#a9c9a4";
-} else {
-  status.style.background = "#29251f";
-  status.style.color = "#c4a77b";
-}
+const toggle = document.createElement("button");
+toggle.className = "status-toggle-button";
+toggle.textContent =
+  f.status === "published" ? "公開中 ✓" : "下書き";
 
-info.append(h, p, status);
+toggle.classList.toggle(
+  "is-published",
+  f.status === "published"
+);
+
+toggle.addEventListener("click", () => {
+  toggleFeatureStatus(f.id);
+});
+
+statusArea.appendChild(toggle);
+
+info.append(h, p, statusArea);
 
     const actions = document.createElement("div");
     actions.className = "feature-row-actions";
