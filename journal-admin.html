@@ -439,20 +439,28 @@ let managedFeatures=[];
 let uploadToken="";
 let featureSelectedFile=null,pageSelectedFile=null;
 let featurePreviewObjectURL="",pagePreviewObjectURL="";
-let currentFeatureId="",currentPageId="",selectedPageType="photo";
-
-async function loadFeaturesFromSupabase(){
-  const {data,error}=await db
+let currentFeatureId="",currentPageId="",selectedPageType="async function loadFeaturesFromSupabase(){
+  const {data:features,error:featureError}=await db
     .from("journal_features")
     .select("*")
     .order("sort_order",{ascending:true});
 
-  if(error){
-    alert("特集の読み込みに失敗しました："+error.message);
+  if(featureError){
+    alert("特集の読み込みエラー："+featureError.message);
     return;
   }
 
-  managedFeatures=(data||[]).map(row=>({
+  const {data:pages,error:pageError}=await db
+    .from("journal_pages")
+    .select("*")
+    .order("sort_order",{ascending:true});
+
+  if(pageError){
+    alert("ページの読み込みエラー："+pageError.message);
+    return;
+  }
+
+  managedFeatures=(features||[]).map(row=>({
     id:row.id,
     creator:row.creator_name,
     title:row.title,
@@ -460,7 +468,17 @@ async function loadFeaturesFromSupabase(){
     description:row.description||"",
     intro:row.intro||"",
     image:row.hero_image||"",
-    pages:[]
+    pages:(pages||[])
+      .filter(p=>p.feature_id===row.id)
+      .map(p=>({
+        id:p.id,
+        type:p.page_type,
+        title:p.title||"",
+        image:p.image_url||"",
+        caption:p.caption||"",
+        text:p.body||"",
+        quote:p.quote||""
+      }))
   }));
 
   renderFeatures();
@@ -716,11 +734,34 @@ const del=document.createElement("button");del.className="mini-button";del.textC
 buttons.append(up,down,edit,del);row.append(info,buttons);pageList.appendChild(row);
 });
 }
-function movePage(index,direction){
-const feature=getCurrentFeature();if(!feature)return;const next=index+direction;
-if(next<0||next>=feature.pages.length)return;
-[feature.pages[index],feature.pages[next]]=[feature.pages[next],feature.pages[index]];
-saveData();renderPages();
+async function movePage(index,direction){
+  const feature=getCurrentFeature();
+  if(!feature)return;
+
+  const next=index+direction;
+
+  if(next<0||next>=feature.pages.length)return;
+
+  const pages=[...feature.pages];
+
+  [pages[index],pages[next]]=[pages[next],pages[index]];
+
+  for(let i=0;i<pages.length;i++){
+    const {error}=await db
+      .from("journal_pages")
+      .update({sort_order:i})
+      .eq("id",pages[i].id)
+      .eq("feature_id",feature.id);
+
+    if(error){
+      alert("並び替えエラー："+error.message);
+      await loadFeaturesFromSupabase();
+      return;
+    }
+  }
+
+  feature.pages=pages;
+  renderPages();
 }
 function deletePage(id){
 const feature=getCurrentFeature();if(!feature||!confirm("このページを削除しますか？"))return;
@@ -803,16 +844,93 @@ $("previewPageText").textContent=(selectedPageType==="mixed"||selectedPageType==
 const q=$("previewPageQuote");q.textContent=$("pageQuoteInput").value;q.style.display=selectedPageType==="quote"&&q.textContent?"block":"none";
 }
 ["pageTitleInput","pageCaptionInput","pageTextInput","pageQuoteInput"].forEach(id=>$(id).addEventListener("input",updatePagePreview));
-$("savePageButton").addEventListener("click",()=>{
-const feature=getCurrentFeature();if(!feature)return;
-const title=$("pageTitleInput").value.trim(),image=$("pageImageInput").value.trim();
-if(!title){$("pageMessage").textContent="ページタイトルを入力してください。";return;}
-if(image&&!validImageURL(image)){$("pageMessage").textContent="写真URLを確認してください。";return;}
-const page={id:currentPageId||makeId(),type:selectedPageType,title,image,caption:$("pageCaptionInput").value.trim(),text:$("pageTextInput").value.trim(),quote:$("pageQuoteInput").value.trim()};
-const index=feature.pages.findIndex(p=>p.id===page.id);
-if(index>=0)feature.pages[index]=page;else feature.pages.push(page);
-try{saveData();}catch(e){$("pageMessage").textContent="保存できませんでした。";return;}
-currentPageId=page.id;renderPages();openPageForm(page);$("pageMessage").textContent="ページを保存しました。";
+$("savePageButton").addEventListener("click",async()=>{
+  const feature=getCurrentFeature();
+  if(!feature)return;
+
+  const id=$("editPageId").value;
+  const title=$("pageTitleInput").value.trim();
+  const image=$("pageImageInput").value.trim();
+
+  if(!title){
+    $("pageMessage").textContent="ページタイトルを入力してください。";
+    return;
+  }
+
+  if(image&&!validImageURL(image)){
+    $("pageMessage").textContent="写真URLを確認してください。";
+    return;
+  }
+
+  const existing=feature.pages.find(p=>p.id===id);
+
+  const record={
+    feature_id:feature.id,
+    page_type:selectedPageType,
+    title,
+    body:$("pageTextInput").value.trim(),
+    image_url:image,
+    caption:$("pageCaptionInput").value.trim(),
+    quote:$("pageQuoteInput").value.trim(),
+    sort_order:existing
+      ? feature.pages.findIndex(p=>p.id===id)
+      : feature.pages.length
+  };
+
+  $("savePageButton").disabled=true;
+  $("pageMessage").textContent="Supabaseに保存中...";
+
+  try{
+    let result;
+
+    if(id){
+      result=await db
+        .from("journal_pages")
+        .update(record)
+        .eq("id",id)
+        .eq("feature_id",feature.id)
+        .select()
+        .single();
+    }else{
+      result=await db
+        .from("journal_pages")
+        .insert(record)
+        .select()
+        .single();
+    }
+
+    if(result.error)throw result.error;
+
+    const row=result.data;
+
+    const page={
+      id:row.id,
+      type:row.page_type,
+      title:row.title||"",
+      image:row.image_url||"",
+      caption:row.caption||"",
+      text:row.body||"",
+      quote:row.quote||""
+    };
+
+    const index=feature.pages.findIndex(p=>p.id===page.id);
+
+    if(index>=0){
+      feature.pages[index]=page;
+    }else{
+      feature.pages.push(page);
+    }
+
+    currentPageId=page.id;
+    renderPages();
+    openPageForm(page);
+    $("pageMessage").textContent="Supabaseに保存しました！";
+
+  }catch(error){
+    $("pageMessage").textContent="保存エラー："+error.message;
+  }finally{
+    $("savePageButton").disabled=false;
+  }
 });
 
 /* INIT */
