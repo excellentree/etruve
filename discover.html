@@ -1996,35 +1996,33 @@ async function openWorkAlbum(work, creator){
     albumPhotos.push(work.image_url);
   }
 
-  try{
+  
+  // 追加写真を取得
+  const { data, error } = await db
+    .from("work_images")
+    .select("id, work_id, image_url, display_order")
+    .eq("work_id", work.id)
+    .order("display_order", { ascending: true });
 
-    // 追加写真を取得
-    const { data, error } = await db
-      .from("work_images")
-      .select("id,work_id,image_url,display_order")
-      .eq("work_id", work.id)
-      .order("display_order", { ascending: true });
-
-    if(error) throw error;
-
-    (data || []).forEach(item => {
-
-      if(item.image_url){
-        albumPhotos.push(item.image_url);
-      }
-
-    });
-
-  }catch(error){
-
-    console.error("アルバム写真取得エラー:", error);
-
-    if(!albumPhotos.length){
-      $("albumDescription").textContent =
-        "写真を取得できませんでした。";
-    }
-
+  if(error) {
+    $("albumDescription").textContent =
+      "取得エラー: " + error.message;
+  } else {
+    $("albumDescription").textContent =
+      "作品ID: " + work.id +
+      "\n取得件数: " + (data?.length || 0) +
+      "\n画像URLあり: " +
+      (data || []).filter(item => item.image_url).length;
   }
+
+  if(error) throw error;
+
+  (data || []).forEach(item => {
+    if(item.image_url) {
+      albumPhotos.push(item.image_url);
+    }
+  });
+
 
   if(!albumPhotos.length){
     alert("表示できる写真がありません。");
