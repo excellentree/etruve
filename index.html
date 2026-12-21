@@ -560,123 +560,171 @@ html.intro-seen .daily { display: block; }
 
 .pepite-image-link.has-image .pepite-placeholder { display: none; }
 
-/* EXPLORE THE GALLERY */
+
+/* FIND YOUR CONSTELLATION */
 
 .explore-section {
   max-width: 1100px;
-  margin: 100px auto 0;
+  margin: 95px auto 0;
   padding: 0 7%;
 }
 
-.section-heading { text-align: center; }
+.section-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
 
 .section-heading .eyebrow {
   color: #9e7d4b;
-  font-family: Georgia,serif;
-  font-size: 10px;
-  letter-spacing: 4px;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 5px;
 }
 
-.section-heading h2 {
-  margin-top: 15px;
-  font-family: Georgia,serif;
-  font-size: clamp(30px,5vw,42px);
-  font-weight: 400;
-  letter-spacing: 3px;
-}
-
-.section-heading p {
-  margin-top: 15px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 2;
-}
+/* THREE MAIN CARDS */
 
 .explore-grid {
   display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 18px;
-  margin-top: 42px;
+  grid-template-columns: 1fr;
+  gap: 22px;
 }
 
 .explore-card {
-  min-height: 230px;
-  padding: 35px;
+  min-height: 250px;
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 35px 30px;
   overflow: hidden;
-  background: #e7e0d5;
-  color: var(--text);
-  transition: transform .4s ease,background .4s ease;
+  isolation: isolate;
+  border: 1px solid rgba(158,125,75,.3);
+  border-radius: 3px;
+  color: #f5f1e8;
   text-decoration: none;
+  background-color: #393126;
+  transition: transform .35s ease, box-shadow .35s ease;
 }
 
-.explore-card:hover {
-  transform: translateY(-5px);
-  background: #ded5c7;
-}
+/* PHOTO */
 
-.explore-card::before {
-  content: "";
+.explore-card img {
   position: absolute;
-  width: 180px;
-  height: 180px;
-  border: 1px solid rgba(158,125,75,.22);
-  border-radius: 50%;
-  right: -35px;
-  top: -45px;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .7s ease;
 }
+
+/* DARK OVERLAY */
 
 .explore-card::after {
   content: "";
   position: absolute;
-  width: 120px;
-  height: 120px;
-  border: 1px solid rgba(158,125,75,.18);
-  border-radius: 50%;
-  right: -5px;
-  top: -15px;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(31,27,22,.94) 0%,
+    rgba(31,27,22,.82) 48%,
+    rgba(31,27,22,.12) 100%
+  );
+}
+
+.explore-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.15);
+}
+
+.explore-card:hover img {
+  transform: scale(1.04);
 }
 
 .explore-number {
-  position: absolute;
-  top: 25px;
-  left: 35px;
-  color: #a28a68;
-  font-family: Georgia,serif;
+  color: #d1b47e;
+  font-family: Georgia, serif;
   font-size: 11px;
-  letter-spacing: 2px;
+  letter-spacing: 3px;
+  margin-bottom: 15px;
 }
 
 .explore-card h3 {
-  position: relative;
-  z-index: 1;
-  font-family: Georgia,serif;
-  font-size: clamp(21px,3vw,28px);
+  color: #d1b47e;
+  font-family: Georgia, serif;
+  font-size: 10px;
   font-weight: 400;
-  letter-spacing: 2px;
+  letter-spacing: 4px;
+  margin-bottom: 12px;
+}
+
+.explore-card .card-japanese {
+  color: #f8f3e9;
+  font-family: serif;
+  font-size: clamp(29px, 6vw, 39px);
+  font-weight: 400;
+  letter-spacing: 3px;
+  line-height: 1.5;
 }
 
 .explore-card p {
-  position: relative;
-  z-index: 1;
-  margin-top: 10px;
-  color: #766d60;
-  font-size: 11px;
+  margin-top: 8px;
+  color: #e0d6c6;
+  font-size: 12px;
   letter-spacing: 1px;
+  line-height: 1.8;
 }
 
 .explore-card .coming {
-  position: relative;
-  z-index: 1;
-  margin-top: 20px;
-  color: #9e7d4b;
-  font-family: Georgia,serif;
-  font-size: 9px;
-  letter-spacing: 2px;
+  margin-top: 22px;
+  color: #d1b47e;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 3px;
 }
+
+.explore-card:focus-visible {
+  outline: 2px solid #c9a96e;
+  outline-offset: 4px;
+}
+
+/* MOBILE */
+
+@media (max-width:700px) {
+
+  .explore-section {
+    margin-top: 75px;
+    padding: 0 6%;
+  }
+
+  .section-heading {
+    margin-bottom: 28px;
+  }
+
+  .explore-grid {
+    gap: 16px;
+  }
+
+  .explore-card {
+    min-height: 220px;
+    padding: 27px 23px;
+  }
+
+  .explore-card .card-japanese {
+    font-size: 30px;
+  }
+
+  .explore-card p {
+    font-size: 11px;
+  }
+
+  .explore-card .coming {
+    margin-top: 17px;
+  }
+}
+
 
 /* BRAND MESSAGE */
 
@@ -864,63 +912,86 @@ html.intro-seen .daily { display: block; }
     </a>
   </section>
 
-  <!-- EXPLORE -->
+  
+<!-- FIND YOUR CONSTELLATION -->
 
-  <section class="explore-section">
-    <div class="section-heading">
-  <div class="eyebrow">FIND YOUR CONSTELLATION</div>
-</div>
+<section class="explore-section">
 
-    <div class="explore-grid">
+  <div class="section-heading">
+    <div class="eyebrow">FIND YOUR CONSTELLATION</div>
+  </div>
 
-      <!-- 01 DISCOVER -->
+  <div class="explore-grid">
 
-      <a href="./discover.html" class="explore-card">
-        <div class="explore-number">01</div>
-        <h3>DISCOVER</h3>
-        <p>作品から、新しい才能と出会う。</p>
-        <div class="coming">EXPLORE</div>
-      </a>
+    <!-- 01 DISCOVER -->
 
-      <!-- 02 EXHIBITION -->
+    <a href="./discover.html" class="explore-card">
 
-      <div class="explore-card">
-        <div class="explore-number">02</div>
-        <h3>EXHIBITION</h3>
-        <p>クリエイターの世界を訪れる。</p>
-        <div class="coming">COMING SOON</div>
-      </div>
+      <img
+        src="./images/discover.jpg"
+        alt="作品が展示されたアートギャラリー"
+      >
 
-      <!-- 03 CREATORS：公開済み -->
+      <div class="explore-number">01</div>
 
-      <a href="./creators.html" class="explore-card">
-        <div class="explore-number">03</div>
-        <h3>CREATORS</h3>
-        <p>人から、新しい才能を探す。</p>
-        <div class="coming">EXPLORE</div>
-      </a>
+      <h3>DISCOVER</h3>
 
-      <!-- 04 SPECIAL COLLECTION：未公開 -->
+      <div class="card-japanese">作品から探す</div>
 
-      <div class="explore-card">
-        <div class="explore-number">04</div>
-        <h3>SPECIAL COLLECTION</h3>
-        <p>テーマごとに広がる、特別な出会い。</p>
-        <div class="coming">COMING SOON</div>
-      </div>
-      
-<!-- 05 EDITORIAL -->
+      <p>作品をきっかけに、新しい才能と出会う。</p>
 
-<a href="./editorial.html" class="explore-card">
-  <div class="explore-number">05</div>
-  <h3>EDITORIAL</h3>
-  <p>クリエイターの物語を、雑誌で読む。</p>
-  <div class="coming">READ THE JOURNAL</div>
-</a>
+      <div class="coming">EXPLORE →</div>
+
+    </a>
 
 
-    </div>
-  </section>
+    <!-- 02 CREATORS -->
+
+    <a href="./creators.html" class="explore-card">
+
+      <img
+        src="./images/creators.jpg"
+        alt="クリエイターの制作風景"
+      >
+
+      <div class="explore-number">02</div>
+
+      <h3>CREATORS</h3>
+
+      <div class="card-japanese">人から探す</div>
+
+      <p>クリエイターのプロフィールや活動を見る。</p>
+
+      <div class="coming">EXPLORE →</div>
+
+    </a>
+
+
+    <!-- 03 EDITORIAL -->
+
+    <a href="./editorial.html" class="explore-card">
+
+      <img
+        src="./images/editorial.jpg"
+        alt="開かれたクリエイターマガジン"
+      >
+
+      <div class="explore-number">03</div>
+
+      <h3>EDITORIAL</h3>
+
+      <div class="card-japanese">雑誌を読む</div>
+
+      <p>インタビューや制作背景、クリエイターの物語を読む。</p>
+
+      <div class="coming">READ THE JOURNAL →</div>
+
+    </a>
+
+  </div>
+
+</section>
+
 
   <!-- BRAND STORY -->
 
