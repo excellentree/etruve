@@ -962,6 +962,148 @@ html.direct-exhibition #directLoading {
     font-size: 12px;
   }
 }
+/* =========================
+   ÉTRUVE LUXURY MUSEUM
+========================= */
+
+.museum {
+  background:
+    radial-gradient(
+      ellipse at 50% 43%,
+      rgba(117, 91, 62, .22),
+      transparent 48%
+    ),
+    linear-gradient(
+      180deg,
+      #171a19 0%,
+      #202320 68%,
+      #111514 100%
+    );
+}
+
+/* 天井・スポットライト */
+
+.museum::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0,0,0,.5),
+      transparent 22%
+    ),
+    radial-gradient(
+      ellipse at 50% 35%,
+      rgba(226,185,125,.17),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 12% 18%,
+      rgba(255,225,180,.12),
+      transparent 13%
+    ),
+    radial-gradient(
+      ellipse at 88% 18%,
+      rgba(255,225,180,.12),
+      transparent 13%
+    );
+}
+
+/* 美術館の床 */
+
+.museum::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 230px;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(213,177,126,.2),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      transparent,
+      rgba(0,0,0,.45)
+    );
+}
+
+/* 星空を控えめに */
+
+.stars {
+  opacity: .18;
+}
+
+.star-trail {
+  opacity: .25;
+}
+
+/* 作品展示フレーム */
+
+.artwork-frame {
+  background: #292820;
+
+  border: 1px solid rgba(201,169,110,.65);
+
+  box-shadow:
+    0 15px 35px rgba(0,0,0,.5),
+    0 0 35px rgba(201,169,110,.08);
+}
+
+/* 作品の周囲に柔らかな光 */
+
+.artwork {
+  box-shadow:
+    0 0 35px rgba(225,190,140,.12);
+}
+
+/* 作品名 */
+
+.art-title {
+  letter-spacing: 4px;
+}
+
+/* クリエイター名 */
+
+.art-creator {
+  letter-spacing: 5px;
+  margin-top: 20px;
+}
+
+/* コントロール */
+
+.museum-controls {
+  margin-top: 40px;
+}
+
+/* スマホ調整 */
+
+@media (max-width:700px) {
+
+  .artwork-frame {
+    padding: 12px;
+    border-color: rgba(201,169,110,.7);
+  }
+
+  .art-title {
+    letter-spacing: 3px;
+  }
+
+  .art-creator {
+    margin-top: 18px;
+  }
+
+}
 
 </style>
 </head>
@@ -2202,148 +2344,6 @@ document.addEventListener("keydown",event=>{
 
 initializeDiscover();
 
-/* =========================
-   ÉTRUVE LUXURY MUSEUM
-========================= */
-
-.museum {
-  background:
-    radial-gradient(
-      ellipse at 50% 43%,
-      rgba(117, 91, 62, .22),
-      transparent 48%
-    ),
-    linear-gradient(
-      180deg,
-      #171a19 0%,
-      #202320 68%,
-      #111514 100%
-    );
-}
-
-/* 天井・スポットライト */
-
-.museum::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-
-  background:
-    linear-gradient(
-      180deg,
-      rgba(0,0,0,.5),
-      transparent 22%
-    ),
-    radial-gradient(
-      ellipse at 50% 35%,
-      rgba(226,185,125,.17),
-      transparent 38%
-    ),
-    radial-gradient(
-      ellipse at 12% 18%,
-      rgba(255,225,180,.12),
-      transparent 13%
-    ),
-    radial-gradient(
-      ellipse at 88% 18%,
-      rgba(255,225,180,.12),
-      transparent 13%
-    );
-}
-
-/* 美術館の床 */
-
-.museum::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 230px;
-  z-index: 0;
-  pointer-events: none;
-
-  background:
-    radial-gradient(
-      ellipse at 50% 0%,
-      rgba(213,177,126,.2),
-      transparent 65%
-    ),
-    linear-gradient(
-      180deg,
-      transparent,
-      rgba(0,0,0,.45)
-    );
-}
-
-/* 星空を控えめに */
-
-.stars {
-  opacity: .18;
-}
-
-.star-trail {
-  opacity: .25;
-}
-
-/* 作品展示フレーム */
-
-.artwork-frame {
-  background: #292820;
-
-  border: 1px solid rgba(201,169,110,.65);
-
-  box-shadow:
-    0 15px 35px rgba(0,0,0,.5),
-    0 0 35px rgba(201,169,110,.08);
-}
-
-/* 作品の周囲に柔らかな光 */
-
-.artwork {
-  box-shadow:
-    0 0 35px rgba(225,190,140,.12);
-}
-
-/* 作品名 */
-
-.art-title {
-  letter-spacing: 4px;
-}
-
-/* クリエイター名 */
-
-.art-creator {
-  letter-spacing: 5px;
-  margin-top: 20px;
-}
-
-/* コントロール */
-
-.museum-controls {
-  margin-top: 40px;
-}
-
-/* スマホ調整 */
-
-@media (max-width:700px) {
-
-  .artwork-frame {
-    padding: 12px;
-    border-color: rgba(201,169,110,.7);
-  }
-
-  .art-title {
-    letter-spacing: 3px;
-  }
-
-  .art-creator {
-    margin-top: 18px;
-  }
-
-}
 
 </script>
 
