@@ -3336,7 +3336,63 @@ const story =
   creator.bio ||
   "作品を通して、その人だけの世界に触れる。";
 
-$("exhibitionStory").textContent = story;
+
+const storyElement = $("exhibitionStory");
+const fullStory = story;
+const shortLength = 120;
+
+// 以前の「続きを読む」ボタンを削除
+const oldButton = $("storyMoreButton");
+if(oldButton) oldButton.remove();
+
+// 最初は120文字まで表示
+storyElement.textContent =
+  fullStory.length > shortLength
+    ? fullStory.slice(0, shortLength) + "…"
+    : fullStory;
+
+// 全文が長い場合だけボタンを追加
+if(fullStory.length > shortLength){
+
+  const moreButton = document.createElement("button");
+
+  moreButton.id = "storyMoreButton";
+  moreButton.textContent = "続きを読む ＋";
+
+  moreButton.style.cssText = `
+    display:block;
+    margin-top:12px;
+    padding:8px 0;
+    border:none;
+    background:transparent;
+    color:#c9a96e;
+    font-size:12px;
+    letter-spacing:2px;
+    cursor:pointer;
+  `;
+
+  let expanded = false;
+
+  moreButton.addEventListener("click", () => {
+
+    expanded = !expanded;
+
+    storyElement.textContent = expanded
+      ? fullStory
+      : fullStory.slice(0, shortLength) + "…";
+
+    moreButton.textContent = expanded
+      ? "閉じる −"
+      : "続きを読む ＋";
+
+  });
+
+  storyElement.insertAdjacentElement(
+    "afterend",
+    moreButton
+  );
+}
+
 
   // メイン展示作品
   const heroImage = $("creatorHeroImage");
