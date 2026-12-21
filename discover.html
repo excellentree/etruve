@@ -2451,6 +2451,34 @@ html.direct-exhibition #directLoading {
 
 }
 
+/* STORY READ MORE */
+
+.story-toggle {
+  display: none;
+  margin-top: 10px;
+  padding: 5px 0;
+
+  color: #d8bd86;
+  background: transparent;
+  border: none;
+
+  font-family: Georgia, serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.story-toggle.visible {
+  display: inline-block;
+}
+
+/* 全文表示 */
+.hero-story.expanded p {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
 </style>
 </head>
 
@@ -2620,7 +2648,9 @@ html.direct-exhibition #directLoading {
         <p id="exhibitionStory">
           作品を通して、その人だけの世界に触れる。
         </p>
-
+      <button id="storyToggle" class="story-toggle">
+  READ MORE ↓
+</button>
       </div>
 
     </div>
@@ -2730,6 +2760,21 @@ const db = window.supabase.createClient(
 );
 
 const $ = id => document.getElementById(id);
+
+/* STORY EXPANSION */
+
+$("storyToggle").addEventListener("click", () => {
+
+  const story = document.querySelector(".hero-story");
+  const button = $("storyToggle");
+
+  const expanded = story.classList.toggle("expanded");
+
+  button.textContent = expanded
+    ? "CLOSE ↑"
+    : "READ MORE ↓";
+
+});
 
 let artworks = [];
 let currentIndex = 0;
@@ -2942,6 +2987,7 @@ async function loadArtworks(){
         creators!inner (
           id,
           display_name,
+          avatar_url,
           genre,
           bio,
           introduction,
@@ -3285,10 +3331,12 @@ async function openExhibition(){
   $("exhibitionCategory").textContent =
     creator.genre || "CREATOR";
 
-  $("exhibitionStory").textContent =
-    creator.introduction ||
-    creator.bio ||
-    "作品を通して、その人だけの世界に触れる。";
+const story =
+  creator.introduction ||
+  creator.bio ||
+  "作品を通して、その人だけの世界に触れる。";
+
+$("exhibitionStory").textContent = story;
 
   // メイン展示作品
   const heroImage = $("creatorHeroImage");
