@@ -1530,6 +1530,274 @@ html.direct-exhibition #directLoading {
     );
 }
 
+/* =====================================
+   ÉTRUVE — PERSONAL EXHIBITION ROOM
+   NEW GALLERY DESIGN
+===================================== */
+
+.exhibition {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  padding: 120px 6% 100px;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      rgba(151,112,67,.18),
+      transparent 48%
+    ),
+    linear-gradient(
+      180deg,
+      #171714 0%,
+      #292720 65%,
+      #171613 100%
+    );
+
+  color: #f5f1e8;
+}
+
+/* 天井とスポットライト */
+.exhibition::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 250px;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 18% 100%,
+      rgba(232,192,131,.25),
+      transparent 28%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      rgba(232,192,131,.3),
+      transparent 28%
+    ),
+    radial-gradient(
+      ellipse at 82% 100%,
+      rgba(232,192,131,.25),
+      transparent 28%
+    ),
+    linear-gradient(
+      180deg,
+      #11110f 0%,
+      #26241f 75%,
+      transparent 100%
+    );
+}
+
+/* 床と反射光 */
+.exhibition::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 230px;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(204,166,110,.25),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(90,75,55,.15),
+      #171613 85%
+    );
+}
+
+/* 展示室内のコンテンツ */
+.exhibition > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 個展タイトル */
+.back-button {
+  color: #d5bb8b;
+}
+
+.exhibition-head {
+  margin-top: 65px;
+  margin-bottom: 65px;
+}
+
+.exhibition-head h1 {
+  color: #f5f1e8;
+  letter-spacing: 6px;
+  text-shadow: 0 5px 20px rgba(0,0,0,.5);
+}
+
+.exhibition-head .eyebrow {
+  color: #d1b47d;
+}
+
+.exhibition-category {
+  color: #c6b18f;
+}
+
+.exhibition-story {
+  color: #c5bcae;
+}
+
+/* =====================================
+   AUTOMATIC LUXURY ART FRAMES
+===================================== */
+
+.work-grid {
+  max-width: 1100px;
+  column-gap: 28px;
+}
+
+.work-card {
+  margin-bottom: 38px;
+  color: #f5f1e8;
+}
+
+/* 額縁の外側 */
+.work-image {
+  position: relative;
+  padding: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #765126,
+    #e4c783,
+    #9b733d,
+    #e0bd78,
+    #68461f
+  );
+
+  border: 1px solid #d1ac69;
+
+  box-shadow:
+    0 0 0 2px #211b13,
+    0 0 0 4px rgba(201,169,110,.55),
+    0 15px 35px rgba(0,0,0,.6),
+    0 0 25px rgba(201,169,110,.12);
+}
+
+/* 内側のアイボリーマット */
+.work-image::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 5px solid #e8ddc5;
+  box-shadow:
+    inset 0 0 8px rgba(0,0,0,.15);
+  pointer-events: none;
+}
+
+/* 作品画像 */
+.work-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 380px;
+  object-fit: contain;
+  background: #e8ddc5;
+  transition: transform .6s ease;
+}
+
+/* 作品名 */
+.work-card h3 {
+  margin-top: 20px;
+  color: #f0e7d6;
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+/* 作品説明 */
+.work-card p {
+  color: #b9aa91;
+}
+
+/* クリエイターリンク */
+.creator-links {
+  border-top-color: rgba(201,169,110,.45);
+}
+
+.creator-link {
+  color: #e0c58e;
+  border-color: #ad8b55;
+}
+
+.creator-link.shop {
+  background: #c9a96e;
+  color: #211f1b;
+  border-color: #c9a96e;
+}
+
+/* =====================================
+   MOBILE GALLERY
+===================================== */
+
+@media (max-width:700px) {
+
+  .exhibition {
+    padding: 100px 6% 80px;
+  }
+
+  .exhibition-head {
+    margin-top: 60px;
+    margin-bottom: 48px;
+  }
+
+  .exhibition-head h1 {
+    font-size: 36px;
+    letter-spacing: 4px;
+  }
+
+  .exhibition-story {
+    font-size: 12px;
+    line-height: 2.2;
+  }
+
+  .work-grid {
+    columns: 2;
+    column-gap: 15px;
+  }
+
+  .work-card {
+    margin-bottom: 28px;
+  }
+
+  .work-image {
+    padding: 7px;
+  }
+
+  .work-image::after {
+    inset: 7px;
+    border-width: 3px;
+  }
+
+  .work-image img {
+    max-height: 280px;
+  }
+
+  .work-card h3 {
+    margin-top: 15px;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .creator-links {
+    margin-top: 45px;
+  }
+
+}
+
 </style>
 </head>
 
