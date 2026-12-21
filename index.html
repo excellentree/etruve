@@ -726,9 +726,7 @@ html.intro-seen .daily { display: block; }
 /* MOBILE */
 
 @media (max-width:700px) {
-  .daily-feature {
-　　　padding: 55px 6% 0;
-}
+
   .intro { padding: 35px 6% 30px; }
   .logo { font-size: 39px; letter-spacing: 6px; }
   .gallery {
@@ -765,9 +763,14 @@ html.intro-seen .daily { display: block; }
   .home-welcome { padding: 55px 6% 40px; }
   .home-welcome h1 { font-size: 31px; line-height: 1.5; }
   .home-welcome p { font-size: 11px; }
-  .daily-feature { padding: 0 6%; }
+.daily-feature {
+  padding: 55px 6% 0;
+}
   .pepite-image-link,.pepite-image-link img { min-height: 300px; }
-  .explore-section { margin-top: 80px; padding: 0 6%; }
+.explore-section {
+  margin-top: 50px;
+  padding: 0 6%;
+}
   .explore-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 30px; }
   .explore-card { min-height: 180px; padding: 28px; }
   .explore-number { left: 28px; top: 20px; }
