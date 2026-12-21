@@ -1798,6 +1798,560 @@ html.direct-exhibition #directLoading {
 
 }
 
+/* =========================================
+   ÉTRUVE PERSONAL EXHIBITION
+   LUXURY GALLERY DESIGN
+========================================= */
+
+.exhibition {
+  position: relative;
+  isolation: isolate;
+  display: none;
+  min-height: 100svh;
+  overflow: hidden;
+
+  padding: 105px 6% 65px;
+
+  color: #f5f1e8;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 42%,
+      rgba(130,100,66,.24),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      #171613,
+      #29251f 65%,
+      #171613
+    );
+}
+
+.exhibition.show {
+  display: block;
+  animation: fadeIn .7s ease;
+}
+
+/* ARCHITECTURE */
+
+.gallery-architecture {
+  position: absolute;
+  z-index: -1;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  width: min(86%, 1250px);
+  height: 790px;
+
+  border: 2px solid rgba(155,112,65,.45);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+
+  box-shadow:
+    0 0 0 8px rgba(0,0,0,.35),
+    0 0 0 11px rgba(201,169,110,.12),
+    inset 0 0 35px rgba(0,0,0,.4);
+}
+
+.gallery-architecture::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+
+  border: 1px solid rgba(201,169,110,.25);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+}
+
+/* LIGHTING */
+
+.exhibition::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse 110px 280px at 23% 13%,
+      rgba(255,209,143,.23),
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 110px 280px at 50% 13%,
+      rgba(255,209,143,.25),
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 110px 280px at 77% 13%,
+      rgba(255,209,143,.23),
+      transparent 75%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(0,0,0,.6),
+      transparent 25%
+    );
+}
+
+/* FLOOR */
+
+.exhibition::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 220px;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(215,174,115,.22),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      transparent,
+      rgba(0,0,0,.55)
+    );
+}
+
+.gallery-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1120px;
+  margin: auto;
+}
+
+/* BACK */
+
+.back-button {
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  color: #e2c58f;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+/* CREATOR TITLE */
+
+.exhibition-head {
+  margin: 43px auto 55px;
+  text-align: center;
+}
+
+.exhibition-head .eyebrow {
+  color: #d8b978;
+  font-size: 11px;
+  letter-spacing: 6px;
+}
+
+.exhibition-head h1 {
+  margin-top: 13px;
+
+  color: #f5f1e8;
+  font-family: Georgia, serif;
+  font-size: clamp(38px, 6vw, 58px);
+  font-weight: 400;
+  letter-spacing: 8px;
+
+  text-shadow: 0 5px 20px rgba(0,0,0,.5);
+}
+
+.exhibition-category {
+  margin-top: 13px;
+  color: #d6c5a4;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 5px;
+}
+
+/* MAIN HERO */
+
+.creator-hero {
+  width: min(100%, 850px);
+  margin: auto;
+
+  display: grid;
+  grid-template-columns: 1.35fr .75fr;
+  align-items: center;
+  gap: 45px;
+}
+
+/* MAIN FRAME */
+
+.hero-art-frame {
+  padding: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #765126,
+    #e6c982,
+    #8a602d,
+    #d7b36c,
+    #68451e
+  );
+
+  border: 1px solid #d5b16d;
+
+  box-shadow:
+    0 0 0 3px #211a12,
+    0 0 0 5px rgba(201,169,110,.5),
+    0 20px 45px rgba(0,0,0,.65),
+    0 0 35px rgba(201,169,110,.15);
+}
+
+.hero-art-mat {
+  height: 310px;
+  padding: 9px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #e8ddc5;
+  border: 1px solid #b79b69;
+}
+
+.hero-art-mat img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* STORY */
+
+.hero-story {
+  position: relative;
+  padding-left: 24px;
+  text-align: left;
+}
+
+.hero-story-line {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 1px;
+
+  background: linear-gradient(
+    transparent,
+    #c9a96e,
+    transparent
+  );
+}
+
+.hero-story h2 {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: 3px;
+}
+
+.hero-story-category {
+  margin-top: 8px;
+  color: #d1b47d;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.hero-story p {
+  margin-top: 22px;
+
+  color: #d0c7b9;
+  font-size: 13px;
+  line-height: 2.2;
+  white-space: pre-wrap;
+}
+
+/* COLLECTION HEADING */
+
+.collection-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+
+  max-width: 600px;
+  margin: 85px auto 35px;
+}
+
+.collection-heading span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #b18c54
+  );
+}
+
+.collection-heading span:last-child {
+  transform: rotate(180deg);
+}
+
+.collection-heading h2 {
+  color: #d8bd86;
+  font: 13px Georgia, serif;
+  letter-spacing: 6px;
+  white-space: nowrap;
+}
+
+/* WORK GRID */
+
+.work-grid {
+  max-width: 950px;
+  margin: auto;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 35px 28px;
+}
+
+.work-card {
+  width: 100%;
+  margin: 0;
+  display: block;
+
+  color: #f5f1e8;
+  text-align: center;
+  cursor: pointer;
+}
+
+.work-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+
+  padding: 9px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(
+    135deg,
+    #765126,
+    #e5c783,
+    #8e6735,
+    #d8b46d,
+    #68451f
+  );
+
+  border: 1px solid #d0aa69;
+
+  box-shadow:
+    0 0 0 3px rgba(0,0,0,.55),
+    0 12px 25px rgba(0,0,0,.55);
+}
+
+.work-image::after {
+  content: none;
+}
+
+.work-image img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+
+  padding: 5px;
+  background: #e8ddc5;
+
+  transition: transform .5s ease;
+}
+
+.work-card:hover .work-image img {
+  transform: scale(1.035);
+}
+
+.work-card h3 {
+  margin-top: 17px;
+
+  color: #f0e6d3;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+/* DISCOVER MORE */
+
+.discover-heading {
+  margin: 65px auto 20px;
+  text-align: center;
+
+  color: #d8bd86;
+  font: 11px Georgia, serif;
+  letter-spacing: 5px;
+}
+
+.creator-links {
+  max-width: 700px;
+  margin: auto;
+  padding: 20px 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+
+  border-top: 1px solid rgba(201,169,110,.4);
+  border-bottom: 1px solid rgba(201,169,110,.2);
+}
+
+.creator-link {
+  min-width: 150px;
+  padding: 12px 20px;
+
+  color: #e1c895;
+  background: transparent;
+  border: none;
+  border-right: 1px solid rgba(201,169,110,.4);
+
+  font: 10px Georgia, serif;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+
+.creator-link:last-child {
+  border-right: none;
+}
+
+.creator-link.shop {
+  color: #e1c895;
+  background: transparent;
+  border-color: rgba(201,169,110,.4);
+}
+
+/* MOBILE */
+
+@media(max-width:700px) {
+
+  .exhibition {
+    padding: 100px 6% 55px;
+  }
+
+  .gallery-architecture {
+    top: 55px;
+    width: 94%;
+    height: 580px;
+  }
+
+  .exhibition-head {
+    margin: 48px auto 38px;
+  }
+
+  .exhibition-head h1 {
+    font-size: 37px;
+    letter-spacing: 5px;
+  }
+
+  .exhibition-head .eyebrow {
+    font-size: 9px;
+    letter-spacing: 4px;
+  }
+
+  .exhibition-category {
+    font-size: 9px;
+    letter-spacing: 3px;
+  }
+
+  .creator-hero {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    width: 100%;
+  }
+
+  .hero-art-frame {
+    width: 100%;
+    max-width: 430px;
+    margin: auto;
+    padding: 8px;
+  }
+
+  .hero-art-mat {
+    height: min(65vw, 300px);
+    min-height: 200px;
+  }
+
+  .hero-story {
+    max-width: 430px;
+    margin: auto;
+    padding-left: 20px;
+  }
+
+  .hero-story h2 {
+    font-size: 20px;
+  }
+
+  .hero-story p {
+    margin-top: 15px;
+    font-size: 12px;
+    line-height: 2.1;
+  }
+
+  .collection-heading {
+    margin: 55px auto 25px;
+    gap: 12px;
+  }
+
+  .collection-heading h2 {
+    font-size: 11px;
+    letter-spacing: 4px;
+  }
+
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 27px 14px;
+  }
+
+  .work-image {
+    padding: 6px;
+  }
+
+  .work-image img {
+    padding: 4px;
+  }
+
+  .work-card h3 {
+    margin-top: 12px;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .discover-heading {
+    margin-top: 48px;
+  }
+
+  .creator-links {
+    gap: 0;
+  }
+
+  .creator-link {
+    min-width: 33.33%;
+    padding: 12px 5px;
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+}
+.gallery-architecture {
+  z-index: 0;
+  pointer-events: none;
+}
 </style>
 </head>
 
@@ -1912,39 +2466,90 @@ html.direct-exhibition #directLoading {
 
 </main>
 
-<!-- EXHIBITION MODE -->
 
+<!-- EXHIBITION MODE -->
 <section class="exhibition" id="exhibition">
 
-  <button class="back-button" id="backButton">
-    ← BACK TO MUSEUM
-  </button>
+  <div class="gallery-architecture"></div>
 
-  <div class="exhibition-head">
+  <div class="gallery-content">
 
-    <div class="eyebrow">
-      PERSONAL EXHIBITION
+    <button class="back-button" id="backButton">
+      ← BACK TO MUSEUM
+    </button>
+
+    <!-- CREATOR TITLE -->
+    <div class="exhibition-head">
+
+      <div class="eyebrow">PERSONAL EXHIBITION</div>
+
+      <h1 id="exhibitionName">CREATOR NAME</h1>
+
+      <div class="exhibition-category" id="exhibitionCategory">
+        TEXTILE CREATOR
+      </div>
+
     </div>
 
-    <h1 id="exhibitionName">
-      CREATOR NAME
-    </h1>
+    <!-- MAIN EXHIBITION -->
+    <div class="creator-hero">
 
-    <div class="exhibition-category" id="exhibitionCategory">
-      ARTIST / CREATOR
+      <div class="hero-art-column">
+
+        <div class="hero-art-frame">
+          <div class="hero-art-mat">
+            <img
+              id="creatorHeroImage"
+              src=""
+              alt="Creator artwork"
+            >
+          </div>
+        </div>
+
+      </div>
+
+      <div class="hero-story">
+
+        <div class="hero-story-line"></div>
+
+        <h2 id="heroCreatorName">CREATOR</h2>
+
+        <div class="hero-story-category" id="heroCreatorCategory">
+          CATEGORY
+        </div>
+
+        <p id="exhibitionStory">
+          作品を通して、その人だけの世界に触れる。
+        </p>
+
+      </div>
+
     </div>
 
-    <p class="exhibition-story" id="exhibitionStory">
-      作品を通して、その人だけの世界に触れる。
-    </p>
+    <!-- WORK COLLECTION -->
+    <div class="collection-heading">
+
+      <span></span>
+
+      <h2>WORKS COLLECTION</h2>
+
+      <span></span>
+
+    </div>
+
+    <div class="work-grid" id="workGrid"></div>
+
+    <!-- EXTERNAL LINKS -->
+    <div class="discover-heading">
+      DISCOVER MORE
+    </div>
+
+    <div class="creator-links" id="creatorLinks"></div>
 
   </div>
 
-  <div class="work-grid" id="workGrid"></div>
-
-  <div class="creator-links" id="creatorLinks"></div>
-
 </section>
+
 
 <!-- WORK PHOTO ALBUM -->
 
@@ -2586,6 +3191,28 @@ async function openExhibition(){
     creator.bio ||
     "作品を通して、その人だけの世界に触れる。";
 
+  // メイン展示作品
+  const heroImage = $("creatorHeroImage");
+
+  heroImage.style.display = "block";
+  heroImage.src = item.image || "";
+  heroImage.alt = item.title || "Creator artwork";
+
+  if(!item.image){
+    heroImage.style.display = "none";
+  }
+
+  heroImage.onerror = () => {
+    heroImage.style.display = "none";
+  };
+
+  // メイン展示横のクリエイター情報
+  $("heroCreatorName").textContent =
+    creator.display_name || item.creator;
+
+  $("heroCreatorCategory").textContent =
+    creator.genre || "CREATOR";
+
   const grid = $("workGrid");
 
   grid.innerHTML =
@@ -2713,7 +3340,7 @@ async function openExhibition(){
 
   $("museum").style.display = "none";
   $("exhibition").classList.add("show");
-
+$("headerLabel").textContent = "EXHIBITION MODE";
   $("headerLabel").textContent = "EXHIBITION MODE";
 
   window.scrollTo(0, 0);
