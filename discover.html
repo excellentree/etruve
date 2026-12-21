@@ -1436,8 +1436,7 @@ async function loadArtworks(){
       setStatus("公開中の作品はまだありません。");
 
       $("artTitle").textContent = "NO ARTWORKS YET";
-      $("artIntention").textContent =
-        "新しい作品との出会いをお楽しみに。";
+    
       $("artCreator").textContent = "ÉTRUVE";
 
       $("mainArtwork").className = "artwork";
@@ -1517,7 +1516,7 @@ function renderMuseum(){
     }
 
     $("artTitle").textContent = item.title;
-    $("artIntention").textContent = item.intention;
+    
     $("artCreator").textContent = "BY " + item.creator;
 
     mainArtwork.style.opacity = "1";
