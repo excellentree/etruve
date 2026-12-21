@@ -1288,6 +1288,152 @@ html.direct-exhibition #directLoading {
 
 }
 
+/* =========================
+   ÉTRUVE FIXED LUXURY FRAME
+========================= */
+
+/* 展示位置を固定 */
+.museum-content {
+  min-height: calc(100svh - 140px);
+  display: grid;
+  grid-template-rows: 1fr auto auto auto;
+  justify-items: center;
+  align-items: center;
+  gap: 0;
+}
+
+/* 豪華な額縁 */
+.artwork-frame {
+  position: relative;
+  width: min(82vw, 440px);
+  height: min(48svh, 520px);
+  min-height: 0;
+  max-height: none;
+  margin: 0 auto;
+  padding: 14px;
+
+  background: linear-gradient(
+    135deg,
+    #8d642c,
+    #e3c27e,
+    #765020,
+    #d6b36b,
+    #6f4a20
+  );
+
+  border: 2px solid #d3ad67;
+
+  box-shadow:
+    0 0 0 2px #211b12,
+    0 0 0 4px #9b743b,
+    0 0 0 6px rgba(201,169,110,.3),
+    0 20px 45px rgba(0,0,0,.75),
+    0 0 35px rgba(224,181,106,.16);
+}
+
+/* 内側のマット */
+.artwork {
+  width: 100%;
+  height: 100%;
+  padding: 9px;
+
+  background: #e8ddc5;
+
+  border: 1px solid #b79b69;
+
+  box-shadow:
+    inset 0 0 12px rgba(0,0,0,.18),
+    0 0 15px rgba(0,0,0,.25);
+}
+
+/* 作品画像は枠内に完全固定 */
+.artwork img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+
+  object-fit: contain;
+  object-position: center;
+
+  background: #e8ddc5;
+}
+
+/* 作品名・作者名の位置を安定 */
+.art-info {
+  width: 100%;
+  min-height: 100px;
+  margin-top: 18px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.art-title {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 0 5px;
+
+  font-size: clamp(19px, 5vw, 28px);
+  letter-spacing: 3px;
+  line-height: 1.5;
+
+  color: #f5f1e8;
+  text-align: center;
+}
+
+.art-creator {
+  margin-top: 8px;
+  color: #d3b476;
+}
+
+/* 操作部分を下部に固定 */
+.museum-controls {
+  width: 100%;
+  margin-top: 0;
+  padding-top: 25px;
+}
+
+.tap-hint {
+  margin-top: 22px;
+  padding-bottom: 12px;
+  text-align: center;
+}
+
+/* スマートフォン */
+@media (max-width: 700px) {
+
+  .museum {
+    padding: 100px 6% 30px;
+  }
+
+  .museum-content {
+    min-height: calc(100svh - 130px);
+  }
+
+  .artwork-frame {
+    width: min(82vw, 390px);
+    height: min(48svh, 430px);
+    padding: 12px;
+  }
+
+  .artwork {
+    padding: 7px;
+  }
+
+  .art-info {
+    min-height: 95px;
+    margin-top: 15px;
+  }
+
+  .museum-controls {
+    padding-top: 22px;
+  }
+}
+
 </style>
 </head>
 
