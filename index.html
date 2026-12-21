@@ -836,6 +836,53 @@ html.intro-seen .daily { display: block; }
     scroll-behavior: auto !important;
   }
 }
+  
+/* EXPLORE CARD IMAGES */
+
+.explore-card {
+  background-size: cover;
+  background-position: center;
+  color: #fffaf0;
+  position: relative;
+  isolation: isolate;
+}
+
+.explore-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(25,22,18,.15),
+    rgba(25,22,18,.65)
+  );
+  z-index: -1;
+}
+
+.explore-card::after {
+  display: none;
+}
+
+.discover-card {
+  background-image: url("./images/discover.jpeg");
+}
+
+.creators-card {
+  background-image: url("./images/creators.jpeg");
+}
+
+.editorial-card {
+  background-image: url("./images/editional.jpeg");
+}
+
+.explore-card p {
+  color: #f0e8dc;
+}
+
+.explore-card .coming {
+  color: #e4c58e;
+}
+
 </style>
 </head>
 
