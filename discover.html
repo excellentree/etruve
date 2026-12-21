@@ -1643,12 +1643,31 @@ function selectRandomStartingCreator(){
    CONNECTION STATUS
 ========================= */
 
+
+let statusTimer = null;
+
 function setStatus(message, success = true){
 
   const status = $("connectionStatus");
 
+  clearTimeout(statusTimer);
+
   status.textContent = message;
   status.style.background = success ? "#287a50" : "#a83232";
+  status.style.opacity = "1";
+
+  if(success){
+
+    statusTimer = setTimeout(() => {
+      status.style.opacity = "0";
+      status.style.pointerEvents = "none";
+    }, 3000);
+
+  } else {
+
+    status.style.pointerEvents = "auto";
+
+  }
 
 }
 
