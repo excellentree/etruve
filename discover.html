@@ -2352,6 +2352,105 @@ html.direct-exhibition #directLoading {
   z-index: 0;
   pointer-events: none;
 }
+  
+/* =====================================
+   ÉTRUVE MOBILE COMPACT EXHIBITION
+===================================== */
+
+@media (max-width: 700px) {
+
+  /* 展示室全体 */
+  .exhibition {
+    padding: 95px 5% 40px;
+  }
+
+  /* タイトル */
+  .exhibition-head {
+    margin: 28px auto 25px;
+  }
+
+  .exhibition-head h1 {
+    font-size: 34px;
+    letter-spacing: 5px;
+  }
+
+  /* メイン展示を左右配置にする */
+  .creator-hero {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    gap: 15px;
+  }
+
+  /* メイン作品 */
+  .hero-art-frame {
+    width: 100%;
+    padding: 6px;
+  }
+
+  .hero-art-mat {
+    height: 180px;
+    min-height: 0;
+    padding: 5px;
+  }
+
+  /* 紹介文 */
+  .hero-story {
+    padding-left: 12px;
+  }
+
+  .hero-story h2 {
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+
+  .hero-story-category {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .hero-story p {
+    margin-top: 10px;
+    font-size: 10px;
+    line-height: 1.7;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 7;
+    overflow: hidden;
+  }
+
+  /* 作品一覧 */
+  .collection-heading {
+    margin: 40px auto 20px;
+  }
+
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
+  .work-image {
+    aspect-ratio: 1 / 1;
+    padding: 6px;
+  }
+
+  .work-card h3 {
+    margin-top: 10px;
+    font-size: 11px;
+  }
+
+  /* 外部リンク */
+  .discover-heading {
+    margin-top: 40px;
+  }
+
+  .creator-links {
+    margin-top: 12px;
+  }
+
+}
+
 </style>
 </head>
 
