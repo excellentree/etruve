@@ -2014,14 +2014,15 @@ async function openWorkAlbum(work, creator){
       }
     });
 
-  } catch(error) {
+ } catch(error) {
 
-    console.error("アルバム写真取得エラー:", error);
+  console.error("アルバム写真取得エラー:", error);
 
-    $("albumDescription").textContent =
-      "追加写真の取得に失敗しました。";
+  $("albumDescription").textContent =
+    "追加写真の取得エラー: " +
+    (error.message || String(error));
 
-  }
+}
 
   if(!albumPhotos.length){
     alert("表示できる写真がありません。");
