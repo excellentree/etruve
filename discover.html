@@ -3373,19 +3373,25 @@ if(fullStory.length > shortLength){
 
   let expanded = false;
 
-  moreButton.addEventListener("click", () => {
+  
+moreButton.addEventListener("click", () => {
 
-    expanded = !expanded;
+  expanded = !expanded;
 
-    storyElement.textContent = expanded
-      ? fullStory
-      : fullStory.slice(0, shortLength) + "…";
+  // CSSの7行制限を解除
+  document.querySelector(".hero-story")
+    .classList.toggle("expanded", expanded);
 
-    moreButton.textContent = expanded
-      ? "閉じる −"
-      : "続きを読む ＋";
+  storyElement.textContent = expanded
+    ? fullStory
+    : fullStory.slice(0, shortLength) + "…";
 
-  });
+  moreButton.textContent = expanded
+    ? "閉じる −"
+    : "続きを読む ＋";
+
+});
+
 
   storyElement.insertAdjacentElement(
     "afterend",
@@ -3394,20 +3400,36 @@ if(fullStory.length > shortLength){
 }
 
 
-  // メイン展示作品
-  const heroImage = $("creatorHeroImage");
+  
+// メイン展示：クリエイターのプロフィール画像
+const heroImage = $("creatorHeroImage");
 
-  heroImage.style.display = "block";
-  heroImage.src = item.image || "";
-  heroImage.alt = item.title || "Creator artwork";
+const profileImage = creator.avatar_url || "";
+const artworkImage = item.image || "";
 
-  if(!item.image){
+heroImage.style.display = "block";
+
+heroImage.src = profileImage || artworkImage;
+
+heroImage.alt =
+  creator.display_name || "Creator";
+
+heroImage.onerror = () => {
+
+  // プロフィール画像が読み込めなければ代表作品に切り替え
+  if(profileImage && artworkImage &&
+     heroImage.src !== artworkImage){
+
+    heroImage.src = artworkImage;
+
+  }else{
+
     heroImage.style.display = "none";
+
   }
 
-  heroImage.onerror = () => {
-    heroImage.style.display = "none";
-  };
+};
+
 
   // メイン展示横のクリエイター情報
   $("heroCreatorName").textContent =
