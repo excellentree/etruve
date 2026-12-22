@@ -1,1573 +1,779 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 <title>ÉTRUVE JOURNAL</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{
   --black:#080808;
-  --paper:#111111;
+  --paper:#111;
   --white:#eeeae2;
   --gold:#ad9064;
   --muted:#96918a;
   --line:rgba(235,230,220,.17);
 }
-
-*{margin:0;padding:0;box-sizing:border-box}
-
-html{
-  scroll-behavior:smooth;
-  scroll-padding-top:25px;
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:var(--black);color:var(--white);
+  font-family:"Helvetica Neue",Arial,sans-serif
 }
-
-body{
-  background:var(--black);
-  color:var(--white);
-  font-family:"Helvetica Neue",Arial,sans-serif;
-}
-
 button{font:inherit;cursor:pointer}
-
-/* HEADER */
-
-.header{
-  height:70px;
-  padding:0 6%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--line);
-  background:var(--black);
+#journal{
+  position:fixed;inset:0;width:100%;height:100%;
+  height:100dvh;overflow:hidden;background:var(--black);
+  touch-action:pan-y
 }
-
-.logo{
-  color:var(--white);
-  text-decoration:none;
-  font:24px Georgia,serif;
-  letter-spacing:4px;
+#track{
+  display:flex;width:100%;height:100%;
+  transform:translate3d(0,0,0);
+  transition:transform .48s cubic-bezier(.22,.7,.2,1);
+  will-change:transform
 }
-
-.back-link{
-  color:var(--muted);
-  text-decoration:none;
-  font:10px Georgia,serif;
-  letter-spacing:2px;
-}
-
-/* INTRO */
-
-.intro{
-  padding:55px 20px 38px;
-  text-align:center;
-}
-
-.eyebrow{
-  color:var(--gold);
-  font:10px Georgia,serif;
-  letter-spacing:5px;
-}
-
-.intro h1{
-  margin-top:15px;
-  font:400 clamp(36px,6vw,54px) Georgia,serif;
-  letter-spacing:7px;
-}
-
-.intro p{
-  margin-top:13px;
-  color:var(--muted);
-  font:12px Georgia,serif;
-  letter-spacing:2px;
-}
-
-/* MAGAZINE */
-
-.magazine-wrap{
-  width:min(100% - 32px,1000px);
-  margin:0 auto 100px;
-}
-
-.magazine{
-  background:var(--paper);
-  border:1px solid rgba(255,255,255,.06);
+.slide{
+  position:relative;flex:0 0 100%;width:100%;
+  height:100%;height:100dvh;overflow:hidden;
+  background:var(--paper)
 }
 
 /* COVER */
-
 .cover{
-  position:relative;
-  min-height:680px;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
+  position:relative;min-height:100%;
+  display:flex;flex-direction:column;
   justify-content:space-between;
-  padding:30px 36px;
-  background:#090909;
+  padding:calc(30px + env(safe-area-inset-top)) 36px calc(30px + env(safe-area-inset-bottom));
+  overflow:hidden;background:#090909
 }
-
 .cover-photo{
-  position:absolute;
-  inset:0;
+  position:absolute;inset:0;
   background:
-    linear-gradient(
-      180deg,
-      rgba(0,0,0,.5),
-      rgba(0,0,0,.05) 35%,
-      rgba(0,0,0,.78)
-    ),
-    url("https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1800&q=85")
-    center/cover;
-  filter:brightness(.78);
+    linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.05) 35%,rgba(0,0,0,.78)),
+    url("https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1800&q=85") center/cover;
+  filter:brightness(.78)
 }
-
 .cover-frame{
-  position:absolute;
-  inset:17px;
+  position:absolute;inset:17px;
   border:1px solid rgba(220,195,155,.4);
-  pointer-events:none;
+  pointer-events:none
 }
-
-.cover-top,
-.cover-main,
-.cover-bottom{
-  position:relative;
-  z-index:1;
+.cover-top,.cover-main,.cover-bottom{
+  position:relative;z-index:1
 }
-
-.cover-top{
-  display:flex;
-  justify-content:space-between;
-  color:#e5d6bd;
-  font:10px Georgia,serif;
-  letter-spacing:3px;
+.cover-top,.cover-bottom{
+  display:flex;justify-content:space-between;gap:12px;
+  color:#e5d6bd;font:10px Georgia,serif;letter-spacing:3px
 }
-
-.cover-main{
-  margin:auto 0;
-  padding:65px 0;
-}
-
-.cover-kicker{
-  color:#e5d6bd;
-  font:10px Georgia,serif;
-  letter-spacing:4px;
-}
-
-.cover h2{
+.cover-main{margin:auto 0;padding:55px 0}
+.cover-kicker{color:#e5d6bd;font:10px Georgia,serif;letter-spacing:4px}
+.cover h1{
   margin-top:20px;
-  font:400 clamp(50px,10vw,105px) Georgia,serif;
-  line-height:.95;
-  letter-spacing:2px;
+  font:400 clamp(50px,10vw,105px)/.95 Georgia,serif;
+  letter-spacing:2px
 }
-
-.cover-subtitle{
-  margin-top:22px;
-  font:10px Georgia,serif;
-  letter-spacing:4px;
-}
-
+.cover-subtitle{margin-top:22px;font:10px Georgia,serif;letter-spacing:4px}
 .cover-theme{
   margin-top:65px;
   font:400 clamp(25px,4vw,42px)/1.2 Georgia,serif;
-  letter-spacing:2px;
-}
-
-.cover-bottom{
-  display:flex;
-  justify-content:space-between;
-  color:#e5d6bd;
-  font:9px Georgia,serif;
-  letter-spacing:3px;
+  letter-spacing:2px
 }
 
 /* COMMON PAGE */
-
-.page-inner{
-  padding:35px clamp(22px,6%,65px);
+.page{
+  height:100%;
+  padding:calc(26px + env(safe-area-inset-top)) clamp(20px,5vw,58px) calc(22px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;overflow:hidden
 }
-
-.running-header{
-  display:flex;
-  justify-content:space-between;
-  padding-bottom:15px;
-  border-bottom:1px solid var(--line);
-  color:var(--muted);
-  font:10px Georgia,serif;
-  letter-spacing:3px;
+.running{
+  display:flex;justify-content:space-between;gap:12px;
+  padding-bottom:13px;border-bottom:1px solid var(--line);
+  color:var(--muted);font:10px Georgia,serif;
+  letter-spacing:3px;flex-shrink:0
 }
-
 .page-footer{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-top:35px;
-  padding-top:15px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;margin-top:auto;padding-top:13px;
   border-top:1px solid var(--line);
-  color:var(--muted);
-  font:9px Georgia,serif;
-  letter-spacing:2px;
+  color:var(--muted);font:9px Georgia,serif;
+  letter-spacing:2px;flex-shrink:0
 }
-
-.nav-button{
-  border:0;
-  background:transparent;
-  color:var(--gold);
-  font:10px Georgia,serif;
-  letter-spacing:2px;
-  padding:8px 0;
-}
+.gold{color:var(--gold)}
 
 /* CONTENTS */
-
-.contents-heading{
-  margin-top:35px;
-  color:var(--white);
-  font:400 clamp(40px,7vw,64px) Georgia,serif;
-  letter-spacing:4px;
+.contents-title{
+  margin-top:clamp(24px,5vh,48px);
+  font:400 clamp(40px,8vw,64px) Georgia,serif;
+  letter-spacing:4px
 }
-
-.contents-lead{
-  margin-top:9px;
-  color:var(--muted);
-  font-size:11px;
-  letter-spacing:2px;
+.contents-lead{margin-top:8px;color:var(--muted);font-size:11px;letter-spacing:2px}
+.contents-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin-top:clamp(22px,4vh,38px);
+  overflow:hidden;align-content:start
 }
-
-/* SWIPE AREA */
-
-.contents-stage{
-  position:relative;
-  margin-top:35px;
-  overflow:hidden;
-  touch-action:pan-y;
-  user-select:none;
-  -webkit-user-select:none;
-}
-
-.contents-spread{
-  display:grid;
-  grid-template-columns:3fr 1fr;
-  min-height:390px;
-  background:#e9e7e2;
-  color:#171717;
-  transform-origin:left center;
-  transition:transform .42s ease,opacity .3s ease;
-}
-
-.contents-spread.turning{
-  opacity:.35;
-  transform:perspective(1200px) rotateY(-8deg);
-}
-
-.contents-list{
-  padding:30px clamp(16px,4vw,38px);
-  display:flex;
-  flex-direction:column;
-}
-
-.contents-list-heading{
-  margin-bottom:20px;
-  color:#29251f;
-  font:10px Georgia,serif;
-  letter-spacing:2px;
-}
-
-.contents-items{
-  display:flex;
-  flex-direction:column;
-  flex:1;
-}
-
 .contents-item{
-  display:grid;
-  grid-template-columns:38px 1fr;
-  gap:9px;
-  align-items:start;
-  padding:13px 0;
-  border:0;
-  border-bottom:1px solid rgba(30,25,20,.16);
-  background:transparent;
-  color:#211f1b;
-  text-align:left;
-  transition:padding .25s;
+  min-width:0;min-height:72px;
+  display:flex;align-items:center;gap:12px;padding:12px;
+  border:1px solid rgba(30,25,20,.12);
+  background:#e9e7e2;color:#211f1b;text-align:left
+}
+.contents-item:active{background:#d9d2c6}
+.contents-num{color:#a88b60;font:16px Georgia,serif}
+.contents-copy{min-width:0}
+.contents-name{
+  display:block;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font:15px Georgia,serif
+}
+.contents-creator{
+  display:block;margin-top:5px;color:#81796e;
+  font-size:9px;letter-spacing:1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.contents-empty{
+  grid-column:1/-1;color:var(--muted);
+  padding:24px 0;font:12px/2 Georgia,serif
 }
 
-.contents-item:hover{padding-left:6px}
-
-.contents-item-number{
-  color:#a88b60;
-  font:16px Georgia,serif;
-}
-
-.contents-item-title{
-  display:block;
-  font:400 clamp(12px,1.8vw,17px) Georgia,serif;
-  line-height:1.5;
-}
-
-.contents-item-creator{
-  display:block;
-  margin-top:7px;
-  color:#81796e;
-  font-family:Arial,sans-serif;
-  font-size:9px;
-  letter-spacing:2px;
-}
-
-.contents-item.selected .contents-item-title{
-  color:#9b7747;
-}
-
-.contents-visual{
-  position:relative;
-  min-height:390px;
-  overflow:hidden;
-  background:#29251f;
-}
-
-.contents-visual img{
-  width:100%;
-  height:100%;
-  position:absolute;
-  inset:0;
-  object-fit:cover;
-}
-
-.contents-visual::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(0deg,rgba(0,0,0,.5),transparent 55%);
-  pointer-events:none;
-}
-
-.contents-visual-caption{
-  position:absolute;
-  z-index:1;
-  bottom:22px;
-  left:20px;
-  right:20px;
-  color:white;
-  font:10px Georgia,serif;
-  letter-spacing:2px;
-}
-
-/* SWIPE CONTROLS */
-
-.swipe-controls{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-top:22px;
-}
-
-.swipe-hint{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  color:var(--muted);
-  font:9px Georgia,serif;
-  letter-spacing:2px;
-}
-
-.swipe-hint .arrows{
-  color:var(--gold);
-  font-size:17px;
-  letter-spacing:3px;
-}
-
-.page-indicator{
-  color:var(--gold);
-  font:12px Georgia,serif;
-  letter-spacing:2px;
-  font-variant-numeric:tabular-nums;
-}
-
-.spread-buttons{
-  display:flex;
-  gap:12px;
-}
-
-.spread-button{
-  width:37px;
-  height:37px;
-  border:1px solid var(--line);
-  border-radius:50%;
-  background:transparent;
-  color:var(--white);
-  font-size:16px;
-  transition:.2s;
-}
-
-.spread-button:hover{
-  background:var(--gold);
-  color:#080808;
-}
-
-.spread-button:disabled{
-  opacity:.25;
-  cursor:default;
-}
-
-/* FEATURE */
-
-#feature{
-  display:none;
-  margin-top:55px;
-  border-top:1px solid var(--line);
-}
-
-#feature.is-open{
-  display:block;
-  animation:featureIn .6s ease both;
-}
-
-@keyframes featureIn{
-  from{opacity:0;transform:translateY(22px)}
-  to{opacity:1;transform:translateY(0)}
-}
-
-.feature-meta{
-  margin-top:35px;
-  color:var(--gold);
-  font:10px Georgia,serif;
-  letter-spacing:3px;
-}
-
-.feature-title{
-  margin-top:16px;
-  color:var(--white);
-  font:400 clamp(36px,7vw,68px) Georgia,serif;
-  line-height:1.08;
-}
-
-.feature-subtitle{
-  margin-top:15px;
-  color:var(--muted);
-  font:11px Georgia,serif;
-  letter-spacing:3px;
-}
-
-.feature-hero{
-  width:100%;
-  height:clamp(240px,48vw,500px);
-  margin-top:32px;
-  overflow:hidden;
-  background:#202020;
-}
-
-.feature-hero img{
-  width:100%;
-  height:100%;
-  display:block;
-  object-fit:cover;
-}
-
-.feature-caption{
-  margin-top:9px;
-  color:var(--muted);
-  text-align:right;
-  font:9px Georgia,serif;
-  letter-spacing:2px;
-}
-
-.feature-body{
-  max-width:680px;
-  margin:55px auto;
-}
-
+/* FEATURE PAGES */
+.feature-meta{margin-top:clamp(22px,4vh,38px);color:var(--gold);font:10px Georgia,serif;letter-spacing:3px}
+.feature-title{margin-top:14px;font:400 clamp(34px,7vw,64px)/1.08 Georgia,serif}
+.feature-subtitle{margin-top:12px;color:var(--muted);font:11px Georgia,serif;letter-spacing:2px}
+.hero{width:100%;height:min(39vh,390px);margin-top:clamp(18px,3vh,30px);background:#222;overflow:hidden}
+.hero img,.block-image img{display:block;width:100%;height:100%;object-fit:cover}
 .feature-intro{
-  color:var(--white);
-  font:400 20px/1.9 Georgia,"Yu Mincho",serif;
-  text-align:center;
+  max-width:720px;margin:clamp(20px,4vh,42px) auto 0;
+  color:#d6d0c6;font:16px/2.1 Georgia,"Yu Mincho",serif;
+  white-space:pre-wrap
+}
+.content-area{
+  flex:1;min-height:0;display:flex;flex-direction:column;
+  justify-content:center;overflow:hidden;padding:clamp(18px,4vh,42px) 0
+}
+.block-title{margin-bottom:13px;font:400 clamp(22px,4vw,32px)/1.4 Georgia,serif}
+.block-text{
+  color:#c0bbb2;font-size:clamp(13px,2vw,16px);
+  line-height:2.15;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.block-image{height:min(58vh,620px);width:100%;overflow:hidden;background:#222}
+.block-caption{margin-top:8px;color:var(--muted);text-align:right;font:9px Georgia,serif;letter-spacing:2px}
+.block-quote{
+  padding:clamp(20px,5vh,48px) 12px;
+  border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);
+  color:#d1b58b;font:italic clamp(20px,4vw,30px)/1.7 Georgia,serif;
+  text-align:center;white-space:pre-wrap
+}
+.page-count{color:var(--gold);font:11px Georgia,serif;letter-spacing:2px}
+.nav{border:0;background:transparent;color:var(--gold);font:10px Georgia,serif;letter-spacing:2px;padding:10px 0}
+.swipe-note{
+  position:absolute;bottom:calc(60px + env(safe-area-inset-bottom));
+  left:0;right:0;text-align:center;
+  color:rgba(238,234,226,.45);font:9px Georgia,serif;
+  letter-spacing:3px;pointer-events:none
 }
 
-.feature-blocks{
-  display:flex;
-  flex-direction:column;
-  gap:42px;
+/* TOP CONTROLS */
+.top-actions{
+  position:absolute;z-index:10;
+  top:calc(12px + env(safe-area-inset-top));
+  left:18px;right:18px;
+  display:flex;justify-content:space-between;pointer-events:none
+}
+.top-actions a,.top-actions button{
+  pointer-events:auto;color:rgba(238,234,226,.72);
+  text-decoration:none;border:0;background:rgba(0,0,0,.25);
+  padding:8px 10px;font:9px Georgia,serif;
+  letter-spacing:1.5px;backdrop-filter:blur(8px)
+}
+#status{
+  position:absolute;z-index:12;left:0;right:0;
+  bottom:calc(14px + env(safe-area-inset-bottom));
+  text-align:center;color:var(--muted);
+  font:10px Georgia,serif;letter-spacing:1px;
+  pointer-events:none
 }
 
-.feature-block-title{
-  margin-bottom:12px;
-  color:var(--white);
-  font:400 22px/1.5 Georgia,serif;
+@media(min-width:760px){
+  .slide{display:flex;justify-content:center}
+  .cover,.page{width:min(100%,1100px);margin:0 auto}
+  .page{padding-left:7%;padding-right:7%}
+  .contents-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-
-.feature-block-text{
-  margin-top:0;
-  color:#c0bbb2;
-  font-size:13px;
-  line-height:2.3;
-  white-space:pre-wrap;
-}
-
-.feature-block-image{
-  width:100%;
-  margin:0;
-}
-
-.feature-block-image img{
-  display:block;
-  width:100%;
-  height:auto;
-  max-height:680px;
-  object-fit:cover;
-}
-
-.feature-block-image figcaption{
-  margin-top:9px;
-  color:var(--muted);
-  text-align:right;
-  font:9px Georgia,serif;
-  letter-spacing:2px;
-}
-
-.feature-block-quote{
-  margin:8px 0;
-  padding:30px 15px;
-  border-top:1px solid var(--gold);
-  border-bottom:1px solid var(--gold);
-  color:#d1b58b;
-  font:italic 22px/1.7 Georgia,serif;
-  text-align:center;
-  white-space:pre-wrap;
-}
-
-#featureHeroWrap[hidden],
-.feature-intro[hidden]{
-  display:none;
-}
-
-.feature-navigation{
-  display:flex;
-  justify-content:space-between;
-  gap:20px;
-  margin-top:45px;
-  padding-top:20px;
-  border-top:1px solid var(--line);
-}
-
-/* EMPTY / ERROR */
-
-.data-message{
-  padding:45px 20px;
-  color:var(--muted);
-  text-align:center;
-  font:12px/2 Georgia,serif;
-  letter-spacing:1px;
-}
-
-.data-message.error{color:#c58b7e}
-
-/* FOOTER */
-
-.footer{
-  padding:35px 20px;
-  border-top:1px solid var(--line);
-  background:var(--black);
-  color:#77716a;
-  text-align:center;
-  font:9px Georgia,serif;
-  letter-spacing:3px;
-}
-
-/* MOBILE */
-
 @media(max-width:600px){
-
-  .header{height:64px}
-  .logo{font-size:21px}
-
-  .intro{padding:42px 15px 30px}
-  .intro h1{letter-spacing:5px}
-
-  .magazine-wrap{
-    width:calc(100% - 20px);
-    margin-bottom:65px;
-  }
-
-  .cover{
-    min-height:620px;
-    padding:24px 22px;
-  }
-
+  .cover{padding-left:22px;padding-right:22px}
   .cover-frame{inset:12px}
-  .cover h2{font-size:58px}
+  .cover h1{font-size:58px}
   .cover-theme{font-size:28px}
-
-  .page-inner{padding:25px 19px}
-
-  .contents-heading{margin-top:28px}
-  .contents-stage{margin-top:28px}
-
-  .contents-spread{
-    grid-template-columns:3fr 1fr;
-    min-height:300px;
-  }
-
-  .contents-list{padding:20px 12px}
-  .contents-list-heading{font-size:8px;margin-bottom:12px}
-
-  .contents-item{
-    grid-template-columns:25px 1fr;
-    gap:5px;
-    padding:11px 0;
-  }
-
-  .contents-item-number{font-size:13px}
-  .contents-item-title{font-size:11px}
-  .contents-item-creator{font-size:8px}
-
-  .contents-visual{min-height:300px}
-
-  .contents-visual-caption{
-    left:10px;
-    right:10px;
-    bottom:12px;
-    font-size:8px;
-  }
-
-  .swipe-hint{font-size:8px;gap:6px}
-  .swipe-hint .arrows{font-size:15px}
-
-  .spread-button{
-    width:32px;
-    height:32px;
-  }
-
-  .feature-title{font-size:38px}
-  .feature-intro{font-size:17px}
-  .feature-block-text{font-size:12px}
-  .feature-block-quote{font-size:19px}
+  .contents-grid{gap:8px}
+  .contents-item{min-height:66px;padding:9px}
+  .contents-name{font-size:13px}
+  .hero{height:34vh}
+  .page-footer{font-size:8px}
 }
-
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{
-    animation-duration:.01ms!important;
-    transition-duration:.01ms!important;
-    scroll-behavior:auto!important;
-  }
+  #track{transition:none}
 }
 </style>
 </head>
 
 <body>
+<main id="journal" aria-label="ÉTRUVE JOURNAL">
 
-<header class="header">
-  <a href="./index.html" class="logo">ÉTRUVE</a>
-  <a href="./index.html" class="back-link">← BACK TO GALLERY</a>
-</header>
+  <div class="top-actions">
+    <a href="./index.html">ÉTRUVE</a>
+    <button id="toContentsTop" type="button">CONTENTS</button>
+  </div>
 
-<section class="intro">
-  <div class="eyebrow">THE WORLD OF CREATORS</div>
-  <h1>EDITORIAL</h1>
-  <p>Stories behind every star.</p>
-</section>
+  <div id="track">
 
-<main class="magazine-wrap">
+    <!-- COVER -->
+    <section class="slide cover" id="coverSlide">
+      <div class="cover-photo"></div>
+      <div class="cover-frame"></div>
 
-<div class="magazine">
-
-  <!-- COVER -->
-
-  <section class="cover" id="cover">
-
-    <div class="cover-photo"></div>
-    <div class="cover-frame"></div>
-
-    <div class="cover-top">
-      <span>ÉTRUVE JOURNAL</span>
-      <span id="coverVolume">VOL. 001 · 2026</span>
-    </div>
-
-    <div class="cover-main">
-      <div class="cover-kicker">THE WORLD OF CREATORS</div>
-      <h2>ÉTRUVE</h2>
-      <div class="cover-subtitle">THE ART OF DISCOVERY</div>
-      <div class="cover-theme">
-        THE BIRTH<br>OF A STAR
-      </div>
-    </div>
-
-    <div class="cover-bottom">
-      <span>ART · PEOPLE · STORIES</span>
-      <span id="coverVolumeBottom">VOL. 001</span>
-    </div>
-
-  </section>
-
-  <!-- CONTENTS -->
-
-  <section class="page" id="contents">
-
-    <div class="page-inner">
-
-      <div class="running-header">
+      <div class="cover-top">
         <span>ÉTRUVE JOURNAL</span>
-        <span id="contentsVolume">VOL. 001</span>
+        <span id="coverVolume">VOL. 001 · 2026</span>
       </div>
 
-      <h2 class="contents-heading">CONTENTS</h2>
-
-      <div class="contents-lead">
-        この号に収録されたクリエイターたち
+      <div class="cover-main">
+        <div class="cover-kicker">THE WORLD OF CREATORS</div>
+        <h1>ÉTRUVE</h1>
+        <div class="cover-subtitle">THE ART OF DISCOVERY</div>
+        <div class="cover-theme">THE BIRTH<br>OF A STAR</div>
       </div>
 
-      <div class="contents-stage" id="contentsStage">
+      <div class="cover-bottom">
+        <span>ART · PEOPLE · STORIES</span>
+        <span id="coverVolumeBottom">VOL. 001</span>
+      </div>
 
-        <div class="contents-spread" id="contentsSpread">
+      <div class="swipe-note">SWIPE TO OPEN　→</div>
+    </section>
 
-          <div class="contents-list">
-            <div class="contents-list-heading">IN THIS ISSUE</div>
-            <div class="contents-items" id="contentsItems"></div>
-          </div>
-
-          <div class="contents-visual">
-            <img id="contentsVisual" src="" alt="ÉTRUVE Journal editorial image">
-            <div class="contents-visual-caption" id="contentsVisualCaption">
-              THE ART OF DISCOVERY
-            </div>
-          </div>
-
+    <!-- CONTENTS -->
+    <section class="slide" id="contentsSlide">
+      <div class="page">
+        <div class="running">
+          <span>ÉTRUVE JOURNAL</span>
+          <span id="contentsVolume">VOL. 001</span>
         </div>
 
-      </div>
+        <h2 class="contents-title">CONTENTS</h2>
+        <p class="contents-lead">この号に収録されたクリエイターたち</p>
 
-      <div class="swipe-controls">
-
-        <div class="swipe-hint">
-          <span class="arrows">← →</span>
-          <span>SWIPE TO TURN</span>
+        <div class="contents-grid" id="contentsGrid">
+          <p class="contents-empty">JOURNALを読み込んでいます...</p>
         </div>
 
-        <div class="page-indicator" id="pageIndicator">
-          01 / 01
+        <div class="page-footer">
+          <button class="nav" id="backCover">← COVER</button>
+          <span>ÉTRUVE JOURNAL</span>
+          <span id="storyCount">00 STORIES</span>
         </div>
-
-        <div class="spread-buttons">
-          <button class="spread-button" id="prevSpread" type="button" aria-label="Previous page">←</button>
-          <button class="spread-button" id="nextSpread" type="button" aria-label="Next page">→</button>
-        </div>
-
       </div>
+    </section>
 
-      <div class="page-footer">
-        <button class="nav-button" id="contentsToCover" type="button">↑ COVER</button>
-        <span>ÉTRUVE JOURNAL</span>
-        <span id="storyCount">00 STORIES</span>
-      </div>
+    <!-- CREATOR FEATURE -->
+    <section class="slide" id="featureSlide">
+      <div id="featurePage" style="width:100%;height:100%;overflow:hidden"></div>
+    </section>
 
-    </div>
+  </div>
 
-  </section>
-
-  <!-- FEATURE -->
-
-  <section id="feature">
-
-    <div class="page-inner">
-
-      <div class="running-header">
-        <span>ÉTRUVE JOURNAL</span>
-        <span id="featureRunningNumber">FEATURE 01</span>
-      </div>
-
-      <article class="feature">
-
-        <div class="feature-meta" id="featureMeta"></div>
-
-        <h2 class="feature-title" id="featureTitle"></h2>
-
-        <div class="feature-subtitle" id="featureSubtitle"></div>
-
-        <div id="featureHeroWrap">
-          <div class="feature-hero">
-            <img id="featureImage" alt="">
-          </div>
-          <div class="feature-caption" id="featureCaption"></div>
-        </div>
-
-        <div class="feature-body">
-          <div class="feature-intro" id="featureIntro"></div>
-          <div class="feature-blocks" id="featureBlocks"></div>
-        </div>
-
-      </article>
-
-      <div class="feature-navigation">
-
-        <button class="nav-button" id="featureToContents" type="button">
-          ← CONTENTS
-        </button>
-
-        <button class="nav-button" id="nextFeature" type="button">
-          NEXT STORY →
-        </button>
-
-      </div>
-
-    </div>
-
-  </section>
-
-</div>
+  <div id="status" aria-live="polite"></div>
 </main>
 
-<footer class="footer">
-  ÉTRUVE · EVERY STAR HAS A STORY.
-</footer>
-
 <script>
-/* ===================================
-   SUPABASE SETTINGS
-=================================== */
+/* SUPABASE SETTINGS */
+const SUPABASE_URL="https://soqoegeahclxxcnvugod.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
 
-const SUPABASE_URL =
-  "https://soqoegeahclxxcnvugod.supabase.co";
-
-const SUPABASE_ANON_KEY =
-  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
-
-const db = window.supabase.createClient(
+const db=window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
 
-/* ===================================
-   MAGAZINE DATA
-=================================== */
+/* ELEMENTS */
+const track=document.getElementById('track');
+const grid=document.getElementById('contentsGrid');
+const featurePage=document.getElementById('featurePage');
 
-const ITEMS_PER_SPREAD = 2;
+let features=[];
+let currentSlide=0;
+let currentFeature=-1;
+let featurePages=[];
+let featurePageIndex=0;
 
-let features = [];
-let currentSpread = 0;
-let currentFeature = -1;
-let totalSpreads = 1;
-
-const contentsItems = document.getElementById("contentsItems");
-const contentsVisual = document.getElementById("contentsVisual");
-const contentsSpread = document.getElementById("contentsSpread");
-const featureSection = document.getElementById("feature");
-
-/* ===================================
-   HELPERS
-=================================== */
-
-function setMessage(message, isError=false){
-
-  contentsItems.innerHTML = "";
-
-  const box = document.createElement("div");
-  box.className = "data-message" + (isError ? " error" : "");
-  box.textContent = message;
-
-  contentsItems.appendChild(box);
-}
-
-function updateVolume(issueNumber){
-
-  if(!issueNumber)return;
-
-  const volume = "VOL. " + issueNumber;
-
-  document.getElementById("coverVolume").textContent =
-    volume + " · 2026";
-
-  document.getElementById("coverVolumeBottom").textContent =
-    volume;
-
-  document.getElementById("contentsVolume").textContent =
-    volume;
-}
-
+/* HELPERS */
 function safeImage(url){
-
-  if(!url)return "";
-
+  if(!url)return '';
   try{
-    const parsed = new URL(url);
-
-    if(parsed.protocol !== "https:" && parsed.protocol !== "http:"){
-      return "";
-    }
-
-    return parsed.href;
-
+    const u=new URL(url);
+    return ['https:','http:'].includes(u.protocol)?u.href:'';
   }catch{
-    return "";
+    return '';
   }
 }
 
-/* ===================================
-   LOAD JOURNAL DATA
-=================================== */
+function el(tag,className,text){
+  const node=document.createElement(tag);
+  if(className)node.className=className;
+  if(text!==undefined)node.textContent=text;
+  return node;
+}
 
-async function loadJournal(){
+/* SLIDE CONTROL */
+function go(index){
+  currentSlide=Math.max(0,Math.min(index,2));
+  track.style.transform=`translate3d(-${currentSlide*100}%,0,0)`;
 
-  setMessage("JOURNALを読み込んでいます...");
+  document.getElementById('toContentsTop').style.visibility=
+    currentSlide===0?'hidden':'visible';
+}
 
-  try{
+function setVolume(value){
+  if(!value)return;
 
-    /* 公開済み特集を取得 */
+  const v='VOL. '+value;
 
-    const {data: featureData, error: featureError} =
-      await db
-        .from("journal_features")
-        .select("*")
-        .eq("status", "published")
-        .order("sort_order", {ascending:true})
-        .order("created_at", {ascending:true});
+  document.getElementById('coverVolume').textContent=v+' · 2026';
+  document.getElementById('coverVolumeBottom').textContent=v;
+  document.getElementById('contentsVolume').textContent=v;
+}
 
-    if(featureError)throw featureError;
+/* CONTENTS */
+function renderContents(){
+  grid.innerHTML='';
 
-    const publishedFeatures = featureData || [];
+  if(!features.length){
+    grid.appendChild(el(
+      'p',
+      'contents-empty',
+      '現在公開中の特集はありません。'
+    ));
+    return;
+  }
 
-    if(publishedFeatures.length === 0){
+  features.forEach((f,i)=>{
+    const b=el('button','contents-item');
+    b.type='button';
 
-      features = [];
-      renderEmpty();
-
-      return;
-    }
-
-    /* 特集に紐付くページをまとめて取得 */
-
-    const featureIds = publishedFeatures.map(f => f.id);
-
-    const {data: pageData, error: pageError} =
-      await db
-        .from("journal_pages")
-        .select("*")
-        .in("feature_id", featureIds)
-        .order("sort_order", {ascending:true});
-
-    if(pageError)throw pageError;
-
-    const allPages = pageData || [];
-
-    /* 特集ごとにページを紐付ける */
-
-    features = publishedFeatures.map(feature => {
-
-      const pages = allPages.filter(
-        page => page.feature_id === feature.id
-      );
-
-      return {
-
-        id:feature.id,
-
-        creator:feature.creator_name || "",
-
-        title:feature.title || "",
-
-        subtitle:feature.subtitle || "",
-
-        description:feature.description || "",
-
-        intro:feature.intro || "",
-
-        heroImage:safeImage(feature.hero_image),
-
-        issueNumber:feature.issue_number || "",
-
-        pages:pages
-
-      };
-
-    });
-
-    /* 表紙の号数を更新 */
-
-    updateVolume(features[0]?.issueNumber);
-
-    currentSpread = 0;
-    currentFeature = -1;
-
-    featureSection.classList.remove("is-open");
-
-    totalSpreads = Math.max(
-      1,
-      Math.ceil(features.length / ITEMS_PER_SPREAD)
+    const n=el(
+      'span',
+      'contents-num',
+      String(i+1).padStart(2,'0')
     );
 
-    renderSpread(0);
+    const copy=el('span','contents-copy');
 
- }catch(error){
+    copy.append(
+      el('span','contents-name',f.title||f.creator||'CREATOR'),
+      el('span','contents-creator',f.creator)
+    );
 
-  console.error("JOURNAL LOAD ERROR:", error);
+    b.append(n,copy);
+    b.addEventListener('click',()=>openFeature(i));
 
-  features = [];
+    grid.appendChild(b);
+  });
 
-  setMessage(
-    "読み込みエラー：" + (error.message || String(error)),
-    true
+  document.getElementById('storyCount').textContent=
+    String(features.length).padStart(2,'0')+' STORIES';
+}
+
+/* PAGE HEADER / FOOTER */
+function makeRunning(label){
+  const h=el('div','running');
+
+  h.append(
+    el('span','','ÉTRUVE JOURNAL'),
+    el('span','',label)
   );
 
-  document.getElementById("pageIndicator").textContent = "— / —";
-  document.getElementById("storyCount").textContent = "0 STORIES";
-
-  document.getElementById("prevSpread").disabled = true;
-  document.getElementById("nextSpread").disabled = true;
-}
+  return h;
 }
 
-/* ===================================
-   EMPTY STATE
-=================================== */
+function makeFooter(left,right){
+  const f=el('div','page-footer');
+  const a=el('button','nav',left);
 
-function renderEmpty(){
+  a.type='button';
+  a.addEventListener('click',()=>go(1));
 
-  contentsItems.innerHTML = "";
-
-  const message = document.createElement("div");
-  message.className = "data-message";
-  message.textContent = "現在公開中の特集はありません。";
-
-  contentsItems.appendChild(message);
-
-  contentsVisual.removeAttribute("src");
-
-  document.getElementById("contentsVisualCaption").textContent =
-    "COMING SOON";
-
-  document.getElementById("pageIndicator").textContent = "01 / 01";
-
-  document.getElementById("storyCount").textContent = "00 STORIES";
-
-  document.getElementById("prevSpread").disabled = true;
-  document.getElementById("nextSpread").disabled = true;
-
-  featureSection.classList.remove("is-open");
-}
-
-/* ===================================
-   CONTENTS PAGE
-=================================== */
-
-function renderSpread(index){
-
-  if(features.length === 0){
-    renderEmpty();
-    return;
-  }
-
-  currentSpread = Math.max(
-    0,
-    Math.min(index,totalSpreads-1)
+  f.append(
+    a,
+    el('span','','ÉTRUVE JOURNAL'),
+    el('span','page-count',right)
   );
 
-  const start = currentSpread * ITEMS_PER_SPREAD;
-  const end = Math.min(
-    start + ITEMS_PER_SPREAD,
-    features.length
+  return f;
+}
+
+/* CREATOR INTRO PAGE */
+function addPageIntro(item){
+  const page=el('div','page');
+
+  page.appendChild(
+    makeRunning('FEATURE '+String(currentFeature+1).padStart(2,'0'))
   );
 
-  contentsItems.innerHTML = "";
+  page.appendChild(
+    el('div','feature-meta','CREATOR STORY / '+item.creator)
+  );
 
-  for(let i=start;i<end;i++){
+  page.appendChild(
+    el('h2','feature-title',item.title||item.creator)
+  );
 
-    const item = features[i];
-
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "contents-item";
-    button.dataset.index = i;
-
-    const number = document.createElement("span");
-    number.className = "contents-item-number";
-    number.textContent = String(i+1).padStart(2,"0");
-
-    const content = document.createElement("span");
-
-    const title = document.createElement("span");
-    title.className = "contents-item-title";
-    title.textContent = item.title;
-
-    const creator = document.createElement("span");
-    creator.className = "contents-item-creator";
-    creator.textContent = item.creator;
-
-    content.append(title,creator);
-    button.append(number,content);
-
-    button.addEventListener("click",()=>{
-      openFeature(i);
-    });
-
-    contentsItems.appendChild(button);
+  if(item.subtitle){
+    page.appendChild(el('p','feature-subtitle',item.subtitle));
   }
 
-  /* 目次ページの先頭特集の写真 */
+  const hero=safeImage(item.heroImage);
 
-  const visualItem = features[start];
+  if(hero){
+    const wrap=el('div','hero');
+    const img=document.createElement('img');
 
-  if(visualItem){
+    img.src=hero;
+    img.alt=item.creator||'';
 
-    const visualSrc =
-      visualItem.heroImage ||
-      safeImage(visualItem.pages?.find(p=>p.image_url)?.image_url);
-
-    if(visualSrc){
-      contentsVisual.src = visualSrc;
-    }else{
-      contentsVisual.removeAttribute("src");
-    }
-
-    contentsVisual.alt = visualItem.creator || "";
-
-    document.getElementById("contentsVisualCaption").textContent =
-      "CREATOR STORY / " + visualItem.creator;
+    wrap.appendChild(img);
+    page.appendChild(wrap);
   }
 
-  document.getElementById("pageIndicator").textContent =
-    String(currentSpread+1).padStart(2,"0")
-    + " / "
-    + String(totalSpreads).padStart(2,"0");
+  if(item.intro){
+    page.appendChild(el('p','feature-intro',item.intro));
+  }
 
-  document.getElementById("prevSpread").disabled =
-    currentSpread === 0;
+  page.appendChild(makeFooter('← CONTENTS','INTRO'));
 
-  document.getElementById("nextSpread").disabled =
-    currentSpread === totalSpreads-1;
-
-  document.getElementById("storyCount").textContent =
-    String(features.length).padStart(2,"0") + " STORIES";
+  return page;
 }
 
-/* ===================================
-   PAGE TURN
-=================================== */
-
-function turnSpread(direction){
-
-  const next = currentSpread + direction;
-
-  if(next < 0 || next >= totalSpreads)return;
-
-  contentsSpread.classList.add("turning");
-
-  setTimeout(()=>{
-    renderSpread(next);
-    contentsSpread.classList.remove("turning");
-  },180);
-}
-
-document.getElementById("prevSpread")
-  .addEventListener("click",()=>turnSpread(-1));
-
-document.getElementById("nextSpread")
-  .addEventListener("click",()=>turnSpread(1));
-
-/* ===================================
-   TOUCH / SWIPE
-=================================== */
-
-let touchStartX = 0;
-let touchStartY = 0;
-
-const contentsStage = document.getElementById("contentsStage");
-
-contentsStage.addEventListener("touchstart",event=>{
-
-  touchStartX = event.changedTouches[0].clientX;
-  touchStartY = event.changedTouches[0].clientY;
-
-},{passive:true});
-
-contentsStage.addEventListener("touchend",event=>{
-
-  const deltaX = event.changedTouches[0].clientX-touchStartX;
-  const deltaY = event.changedTouches[0].clientY-touchStartY;
-
-  if(Math.abs(deltaX)<45)return;
-  if(Math.abs(deltaX)<Math.abs(deltaY))return;
-
-  if(deltaX<0){
-    turnSpread(1);
-  }else{
-    turnSpread(-1);
-  }
-
-},{passive:true});
-
-/* ===================================
-   DESKTOP MOUSE DRAG
-=================================== */
-
-let mouseStartX = 0;
-let mouseDown = false;
-
-contentsStage.addEventListener("mousedown",event=>{
-
-  mouseDown = true;
-  mouseStartX = event.clientX;
-
-});
-
-window.addEventListener("mouseup",event=>{
-
-  if(!mouseDown)return;
-
-  const delta = event.clientX-mouseStartX;
-  mouseDown = false;
-
-  if(Math.abs(delta)<65)return;
-
-  turnSpread(delta<0 ? 1 : -1);
-
-});
-
-/* ===================================
-   KEYBOARD
-=================================== */
-
-document.addEventListener("keydown",event=>{
-
-  if(event.key==="ArrowRight"){
-    turnSpread(1);
-  }
-
-  if(event.key==="ArrowLeft"){
-    turnSpread(-1);
-  }
-
-});
-
-/* ===================================
-   FEATURE BLOCK RENDERER
-=================================== */
-
-function appendBlockTitle(container,title){
-
-  if(!title)return;
-
-  const heading = document.createElement("h3");
-  heading.className = "feature-block-title";
-  heading.textContent = title;
-
-  container.appendChild(heading);
-}
-
-function appendText(container,text,title=""){
-
-  if(!text)return;
-
-  appendBlockTitle(container,title);
-
-  const p = document.createElement("p");
-  p.className = "feature-block-text";
-  p.textContent = text;
-
-  container.appendChild(p);
-}
-
-function appendImage(container,url,caption,title=""){
-
-  if(!url)return;
-
-  appendBlockTitle(container,title);
-
-  const figure = document.createElement("figure");
-  figure.className = "feature-block-image";
-
-  const img = document.createElement("img");
-  img.src = url;
-  img.alt = title || "";
-  img.loading = "lazy";
-
-  figure.appendChild(img);
-
-  if(caption){
-
-    const figcaption = document.createElement("figcaption");
-    figcaption.textContent = caption;
-
-    figure.appendChild(figcaption);
-  }
-
-  container.appendChild(figure);
-}
-
-function appendQuote(container,text,title=""){
-
-  if(!text)return;
-
-  appendBlockTitle(container,title);
-
-  const quote = document.createElement("blockquote");
-  quote.className = "feature-block-quote";
-  quote.textContent = text;
-
-  container.appendChild(quote);
-}
-
-/* ===================================
-   SUPABASE PAGE DATA TO BLOCKS
-=================================== */
-
-function renderFeaturePages(pages){
-
-  const container = document.getElementById("featureBlocks");
-
-  container.innerHTML = "";
-
-  if(!Array.isArray(pages) || pages.length===0){
-    return;
-  }
-
-  pages.forEach(page=>{
-
-    if(!page)return;
-
-    const type = page.page_type || "";
-
-    const title = page.title || "";
-    const body = page.body || "";
-    const image = safeImage(page.image_url);
-    const caption = page.caption || "";
-    const quote = page.quote || "";
-
-    /*
-      PHOTO
-      写真とキャプションを表示
-    */
-
-    if(type==="photo"){
-
-      appendImage(container,image,caption,title);
-
-      return;
-    }
-
-    /*
-      TEXT
-      見出しと本文を表示
-    */
-
-    if(type==="text"){
-
-      appendText(container,body,title);
-
-      return;
-    }
-
-    /*
-      QUOTE
-      引用文を表示
-    */
-
-    if(type==="quote"){
-
-      appendQuote(container,quote || body,title);
-
-      return;
-    }
-
-    /*
-      MIXED
-      本文・写真・引用を入力されている順に表示
-    */
-
-    if(type==="mixed"){
-
-      if(body){
-        appendText(container,body,title);
-      }
-
-      if(image){
-        appendImage(container,image,caption);
-      }
-
-      if(quote){
-        appendQuote(container,quote);
-      }
-
-      return;
-    }
-
-    /*
-      その他のタイプも、保存されている情報を
-      可能な範囲で表示する
-    */
-
-    if(body){
-      appendText(container,body,title);
+/* CREATOR CONTENT PAGE */
+function addContentPage(item,p,index,total){
+  const page=el('div','page');
+  page.appendChild(
+    makeRunning('FEATURE '+String(currentFeature+1).padStart(2,'0'))
+  );
+
+  const area=el('div','content-area');
+
+  const title=p.title||'';
+  const type=p.page_type||'';
+  const body=p.body||'';
+  const image=safeImage(p.image_url);
+  const quote=p.quote||'';
+
+  if(type==='photo'||(image&&!body&&!quote)){
+    if(title){
+      area.appendChild(el('h2','block-title',title));
     }
 
     if(image){
-      appendImage(container,image,caption);
+      const figure=el('figure','');
+      const box=el('div','block-image');
+      const img=document.createElement('img');
+
+      img.src=image;
+      img.alt=title||item.creator;
+      img.loading='lazy';
+
+      box.appendChild(img);
+      figure.appendChild(box);
+
+      if(p.caption){
+        figure.appendChild(
+          el('figcaption','block-caption',p.caption)
+        );
+      }
+
+      area.appendChild(figure);
+    }
+  }
+  else if(type==='quote'||(!body&&quote)){
+    if(title){
+      area.appendChild(el('h2','block-title',title));
+    }
+
+    area.appendChild(
+      el('blockquote','block-quote',quote||body)
+    );
+  }
+  else if(type==='mixed'){
+    if(title){
+      area.appendChild(el('h2','block-title',title));
+    }
+
+    if(body){
+      area.appendChild(el('p','block-text',body));
+    }
+
+    if(image){
+      const figure=el('figure','');
+      const box=el('div','block-image');
+      const img=document.createElement('img');
+
+      img.src=image;
+      img.alt=title||item.creator;
+
+      box.appendChild(img);
+      figure.appendChild(box);
+
+      if(p.caption){
+        figure.appendChild(
+          el('figcaption','block-caption',p.caption)
+        );
+      }
+
+      area.appendChild(figure);
     }
 
     if(quote){
-      appendQuote(container,quote);
+      area.appendChild(el('blockquote','block-quote',quote));
+    }
+  }
+  else{
+    if(title){
+      area.appendChild(el('h2','block-title',title));
     }
 
-  });
-}
+    if(body){
+      area.appendChild(el('p','block-text',body));
+    }
 
-/* ===================================
-   FEATURE
-=================================== */
+    if(image){
+      const box=el('div','block-image');
+      const img=document.createElement('img');
 
-function openFeature(index){
+      img.src=image;
+      img.alt=title||item.creator;
 
-  if(!features[index])return;
+      box.appendChild(img);
+      area.appendChild(box);
+    }
 
-  currentFeature = index;
-
-  const item = features[index];
-
-  document.getElementById("featureRunningNumber").textContent =
-    "FEATURE " + String(index+1).padStart(2,"0");
-
-  document.getElementById("featureMeta").textContent =
-    "CREATOR STORY / " + item.creator;
-
-  document.getElementById("featureTitle").textContent =
-    item.title || "";
-
-  document.getElementById("featureSubtitle").textContent =
-    item.subtitle || "";
-
-  /* INTRO */
-
-  const intro = document.getElementById("featureIntro");
-
-  intro.textContent = item.intro || "";
-  intro.hidden = !item.intro;
-
-  /* HERO IMAGE */
-
-  const heroWrap = document.getElementById("featureHeroWrap");
-  const image = document.getElementById("featureImage");
-  const caption = document.getElementById("featureCaption");
-
-  const heroSrc = safeImage(item.heroImage);
-
-  heroWrap.hidden = !heroSrc;
-
-  if(heroSrc){
-
-    image.src = heroSrc;
-    image.alt = item.creator || "";
-
-    caption.textContent = "";
-
-    caption.hidden = true;
-
-  }else{
-
-    image.removeAttribute("src");
-    caption.textContent = "";
-    caption.hidden = true;
+    if(quote){
+      area.appendChild(el('blockquote','block-quote',quote));
+    }
   }
 
-  /* PAGE BLOCKS */
+  if(!area.childNodes.length){
+    area.appendChild(el('p','block-text',''));
+  }
 
-  renderFeaturePages(item.pages);
+  page.appendChild(area);
 
-  /* NEXT STORY */
+  page.appendChild(
+    makeFooter(
+      '← CONTENTS',
+      String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0')
+    )
+  );
 
-  document.getElementById("nextFeature").textContent =
-    index===features.length-1
-      ? "BACK TO CONTENTS ↑"
-      : "NEXT STORY ↓";
+  return page;
+}
 
-  /* SELECTED CONTENTS */
+/* SHOW CURRENT FEATURE PAGE */
+function showFeaturePage(){
+  featurePage.innerHTML='';
 
-  document.querySelectorAll(".contents-item").forEach(button=>{
+  const item=features[currentFeature];
+  if(!item)return;
 
-    button.classList.toggle(
-      "selected",
-      Number(button.dataset.index)===index
+  let node;
+
+  if(featurePageIndex===0){
+    node=addPageIntro(item);
+  }else{
+    node=addContentPage(
+      item,
+      featurePages[featurePageIndex-1],
+      featurePageIndex,
+      featurePages.length+1
     );
+  }
 
-  });
-
-  featureSection.classList.add("is-open");
-
-  setTimeout(()=>{
-
-    featureSection.scrollIntoView({
-      behavior:"smooth",
-      block:"start"
-    });
-
-  },50);
+  featurePage.appendChild(node);
 }
 
-/* ===================================
-   CLOSE FEATURE
-=================================== */
+/* OPEN CREATOR */
+function openFeature(index){
+  if(!features[index])return;
 
-function closeFeature(){
+  currentFeature=index;
+  featurePages=Array.isArray(features[index].pages)
+    ?features[index].pages:[];
+  featurePageIndex=0;
 
-  featureSection.classList.remove("is-open");
-
-  document.getElementById("contents").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
+  showFeaturePage();
+  go(2);
 }
 
-document.getElementById("featureToContents")
-  .addEventListener("click",closeFeature);
+/* NEXT / PREVIOUS */
+function next(){
+  if(currentSlide===0){
+    go(1);
+    return;
+  }
 
-/* ===================================
-   NEXT STORY
-=================================== */
+  if(currentSlide===1){
+    return;
+  }
 
-document.getElementById("nextFeature")
-  .addEventListener("click",()=>{
+  if(featurePageIndex<featurePages.length){
+    featurePageIndex++;
+    showFeaturePage();
+  }else{
+    go(1);
+  }
+}
 
-    if(currentFeature>=features.length-1){
-      closeFeature();
+function previous(){
+  if(currentSlide===2){
+    if(featurePageIndex>0){
+      featurePageIndex--;
+      showFeaturePage();
+    }else{
+      go(1);
+    }
+    return;
+  }
+
+  if(currentSlide===1){
+    go(0);
+    return;
+  }
+}
+
+/* LOAD SUPABASE DATA */
+async function loadJournal(){
+  try{
+    const {data:fd,error:fe}=await db
+      .from('journal_features')
+      .select('*')
+      .eq('status','published')
+      .order('sort_order',{ascending:true})
+      .order('created_at',{ascending:true});
+
+    if(fe)throw fe;
+
+    const published=fd||[];
+
+    if(!published.length){
+      features=[];
+      renderContents();
       return;
     }
 
-    const nextIndex = currentFeature+1;
+    const ids=published.map(f=>f.id);
 
-    const nextSpreadIndex = Math.floor(
-      nextIndex/ITEMS_PER_SPREAD
+    const {data:pd,error:pe}=await db
+      .from('journal_pages')
+      .select('*')
+      .in('feature_id',ids)
+      .order('sort_order',{ascending:true});
+
+    if(pe)throw pe;
+
+    const pages=pd||[];
+
+    features=published.map(f=>({
+      id:f.id,
+      creator:f.creator_name||'',
+      title:f.title||'',
+      subtitle:f.subtitle||'',
+      description:f.description||'',
+      intro:f.intro||'',
+      heroImage:safeImage(f.hero_image),
+      issueNumber:f.issue_number||'',
+      pages:pages.filter(p=>p.feature_id===f.id)
+    }));
+
+    setVolume(features[0]?.issueNumber);
+    renderContents();
+
+  }catch(error){
+    console.error('JOURNAL LOAD ERROR:',error);
+
+    grid.innerHTML='';
+
+    grid.appendChild(
+      el(
+        'p',
+        'contents-empty',
+        '読み込みエラー：'+(error.message||String(error))
+      )
     );
 
-    if(nextSpreadIndex!==currentSpread){
-      renderSpread(nextSpreadIndex);
-    }
+    document.getElementById('status').textContent=
+      'JOURNAL LOAD ERROR';
+  }
+}
 
-    openFeature(nextIndex);
+/* TOUCH SWIPE */
+let startX=0;
+let startY=0;
 
-  });
+const journal=document.getElementById('journal');
 
-/* ===================================
-   BACK TO COVER
-=================================== */
+journal.addEventListener('touchstart',e=>{
+  startX=e.changedTouches[0].clientX;
+  startY=e.changedTouches[0].clientY;
+},{passive:true});
 
-document.getElementById("contentsToCover")
-  .addEventListener("click",()=>{
+journal.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-startX;
+  const dy=e.changedTouches[0].clientY-startY;
 
-    document.getElementById("cover").scrollIntoView({
-      behavior:"smooth",
-      block:"start"
-    });
+  if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.15)return;
 
-  });
+  if(dx<0){
+    next();
+  }else{
+    previous();
+  }
+},{passive:true});
 
-/* ===================================
-   INITIALIZE
-=================================== */
+/* DESKTOP MOUSE DRAG */
+let mouseX=0;
+let mouseDown=false;
 
+journal.addEventListener('mousedown',e=>{
+  mouseX=e.clientX;
+  mouseDown=true;
+});
+
+window.addEventListener('mouseup',e=>{
+  if(!mouseDown)return;
+
+  mouseDown=false;
+
+  const dx=e.clientX-mouseX;
+
+  if(Math.abs(dx)>65){
+    (dx<0?next:previous)();
+  }
+});
+
+/* KEYBOARD */
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')next();
+  if(e.key==='ArrowLeft')previous();
+});
+
+/* BUTTONS */
+document.getElementById('backCover')
+  .addEventListener('click',()=>go(0));
+
+document.getElementById('toContentsTop')
+  .addEventListener('click',()=>go(1));
+
+/* INITIALIZE */
 loadJournal();
-
 </script>
-
 </body>
 </html>
