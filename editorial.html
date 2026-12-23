@@ -321,6 +321,23 @@ button{font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){
   #track{transition:none}
 }
+  /* CREATOR ACTION */
+.action-button{
+  display:block;
+  width:100%;
+  padding:22px 18px;
+  margin-bottom:16px;
+  border:1px solid var(--gold);
+  background:transparent;
+  color:var(--white);
+  text-align:left;
+  font:400 18px Georgia,serif;
+  letter-spacing:1px;
+}
+
+.action-button:active{
+  background:rgba(173,144,100,.12);
+}
 </style>
 </head>
 
@@ -722,7 +739,69 @@ function addContentPage(item,p,index,total){
 
   return page;
 }
+/* CREATOR ACTION PAGE */
+function addActionPage(item){
+  const page=el('div','page');
 
+  page.appendChild(
+    makeRunning('THE NEXT STEP')
+  );
+
+  page.appendChild(
+    el('div','feature-meta','CONTINUE YOUR DISCOVERY')
+  );
+
+  page.appendChild(
+    el('h2','feature-title',item.creator||'CREATOR')
+  );
+
+  page.appendChild(
+    el(
+      'p',
+      'feature-subtitle',
+      'このクリエイターの世界を、もっと深く。'
+    )
+  );
+
+  const actions=el('div','content-area');
+
+  const exhibition=el(
+    'button',
+    'action-button',
+    '個展を見に行く　→'
+  );
+
+  exhibition.type='button';
+
+  exhibition.addEventListener('click',()=>{
+    if(item.exhibitionUrl){
+      window.location.href=item.exhibitionUrl;
+    }
+  });
+
+  const support=el(
+    'button',
+    'action-button',
+    '応援する　→'
+  );
+
+  support.type='button';
+
+  support.addEventListener('click',()=>{
+    if(item.supportUrl){
+      window.location.href=item.supportUrl;
+    }
+  });
+
+  actions.append(exhibition,support);
+  page.appendChild(actions);
+
+  page.appendChild(
+    makeFooter('← CONTENTS','THE END')
+  );
+
+  return page;
+}
 /* SHOW CURRENT FEATURE PAGE */
 function showFeaturePage(){
   featurePage.innerHTML='';
@@ -733,30 +812,25 @@ function showFeaturePage(){
   let node;
 
   if(featurePageIndex===0){
+
     node=addPageIntro(item);
-  }else{
+
+  }else if(featurePageIndex<=featurePages.length){
+
     node=addContentPage(
       item,
       featurePages[featurePageIndex-1],
       featurePageIndex,
       featurePages.length+1
     );
+
+  }else{
+
+    node=addActionPage(item);
+
   }
 
   featurePage.appendChild(node);
-}
-
-/* OPEN CREATOR */
-function openFeature(index){
-  if(!features[index])return;
-
-  currentFeature=index;
-  featurePages=Array.isArray(features[index].pages)
-    ?features[index].pages:[];
-  featurePageIndex=0;
-
-  showFeaturePage();
-  go(2);
 }
 
 /* NEXT / PREVIOUS */
@@ -776,13 +850,13 @@ function next(){
     return;
   }
 
-  // 特集ページを次へ
-  if(featurePageIndex < featurePages.length){
-    featurePageIndex++;
-    showFeaturePage();
-  }else{
-    go(1);
-  }
+  /// 特集ページ → 最後のアクションページ
+if(featurePageIndex < featurePages.length+1){
+  featurePageIndex++;
+  showFeaturePage();
+}else{
+  go(1);
+}
 }
 
 function previous(){
