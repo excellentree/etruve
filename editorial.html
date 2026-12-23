@@ -802,6 +802,36 @@ function addActionPage(item){
 
   return page;
 }
+
+  /* OPEN CREATOR */
+function openFeature(index){
+
+  if(!features[index]){
+    document.getElementById('status').textContent=
+      'CREATOR DATA NOT FOUND';
+    return;
+  }
+
+  currentFeature=index;
+
+  featurePages=Array.isArray(features[index].pages)
+    ?features[index].pages:[];
+
+  featurePageIndex=0;
+
+  try{
+    showFeaturePage();
+    go(2);
+
+    document.getElementById('status').textContent='';
+
+  }catch(error){
+    console.error('FEATURE DISPLAY ERROR:',error);
+
+    document.getElementById('status').textContent=
+      '表示エラー：'+error.message;
+  }
+}
 /* SHOW CURRENT FEATURE PAGE */
 function showFeaturePage(){
   featurePage.innerHTML='';
