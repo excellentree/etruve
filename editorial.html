@@ -774,10 +774,14 @@ function addActionPage(item){
   exhibition.type='button';
 
   exhibition.addEventListener('click',()=>{
-    if(item.exhibitionUrl){
-      window.location.href=item.exhibitionUrl;
-    }
-  });
+  if(!item.creatorId){
+    alert('個展ページがまだ登録されていません。');
+    return;
+  }
+
+  window.location.href=
+    './discover.html?creator='+encodeURIComponent(item.creatorId);
+});
 
   const support=el(
     'button',
@@ -946,8 +950,9 @@ async function loadJournal(){
     const pages=pd||[];
 
     features=published.map(f=>({
-      id:f.id,
-      creator:f.creator_name||'',
+  id:f.id,
+  creatorId:f.creator_id||'',
+  creator:f.creator_name||'',
       title:f.title||'',
       subtitle:f.subtitle||'',
       description:f.description||'',
