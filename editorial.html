@@ -807,22 +807,7 @@ function previous(){
   }
 }
 
-function previous(){
-  if(currentSlide===2){
-    if(featurePageIndex>0){
-      featurePageIndex--;
-      showFeaturePage();
-    }else{
-      go(1);
-    }
-    return;
-  }
 
-  if(currentSlide===1){
-    go(0);
-    return;
-  }
-}
 
 /* LOAD SUPABASE DATA */
 async function loadJournal(){
