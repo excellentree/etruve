@@ -615,20 +615,49 @@ function openFeature(index){
 
 /* NEXT / PREVIOUS */
 function next(){
+
+  // 表紙 → 目次
   if(currentSlide===0){
     go(1);
     return;
   }
 
+  // 目次 → 最初の特集の1ページ目
   if(currentSlide===1){
+    if(features.length > 0){
+      openFeature(0);
+    }
     return;
   }
 
-  if(featurePageIndex<featurePages.length){
+  // 特集ページを次へ
+  if(featurePageIndex < featurePages.length){
     featurePageIndex++;
     showFeaturePage();
   }else{
     go(1);
+  }
+}
+
+function previous(){
+
+  // 特集ページを戻る
+  if(currentSlide===2){
+
+    if(featurePageIndex > 0){
+      featurePageIndex--;
+      showFeaturePage();
+    }else{
+      go(1);
+    }
+
+    return;
+  }
+
+  // 目次 → 表紙
+  if(currentSlide===1){
+    go(0);
+    return;
   }
 }
 
