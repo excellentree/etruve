@@ -1499,10 +1499,17 @@ function updatePageFields() {
 }
 
 function updatePagePreview() {
+
   $("previewPageTitle").textContent =
     $("pageTitleInput").value;
 
-  const image = $("pageImageInput").value;
+  const hasImage =
+    selectedPageType === "photo" ||
+    selectedPageType === "mixed";
+
+  const image = hasImage
+    ? $("pageImageInput").value.trim()
+    : "";
 
   safeImagePreview(
     $("previewPageImage"),
@@ -1510,10 +1517,15 @@ function updatePagePreview() {
   );
 
   $("previewPageCaption").textContent =
-    $("pageCaptionInput").value;
+    hasImage
+      ? $("pageCaptionInput").value
+      : "";
 
   $("previewPageText").textContent =
-    (selectedPageType === "mixed" || selectedPageType === "text")
+    (
+      selectedPageType === "mixed" ||
+      selectedPageType === "text"
+    )
       ? $("pageTextInput").value
       : "";
 
@@ -1526,16 +1538,6 @@ function updatePagePreview() {
       ? "block"
       : "none";
 }
-
-[
-  "pageTitleInput",
-  "pageCaptionInput",
-  "pageTextInput",
-  "pageQuoteInput"
-].forEach(id => {
-  $(id).addEventListener("input", updatePagePreview);
-});
-
 /* SAVE PAGE */
 
 $("savePageButton").addEventListener("click", async () => {
@@ -1561,18 +1563,36 @@ $("savePageButton").addEventListener("click", async () => {
 
   const existing = feature.pages.find(p => p.id === id);
 
-  const record = {
-    feature_id: feature.id,
-    page_type: selectedPageType,
-    title,
-    body: $("pageTextInput").value.trim(),
-    image_url: image,
-    caption: $("pageCaptionInput").value.trim(),
-    quote: $("pageQuoteInput").value.trim(),
-    sort_order: existing
-      ? feature.pages.findIndex(p => p.id === id)
-      : feature.pages.length
-  };
+  const hasImage =
+  selectedPageType === "photo" ||
+  selectedPageType === "mixed";
+
+const record = {
+  feature_id: feature.id,
+  page_type: selectedPageType,
+  title,
+
+  body:
+    selectedPageType === "mixed" ||
+    selectedPageType === "text"
+      ? $("pageTextInput").value.trim()
+      : "",
+
+  image_url: hasImage ? image : "",
+
+  caption: hasImage
+    ? $("pageCaptionInput").value.trim()
+    : "",
+
+  quote:
+    selectedPageType === "quote"
+      ? $("pageQuoteInput").value.trim()
+      : "",
+
+  sort_order: existing
+    ? feature.pages.findIndex(p => p.id === id)
+    : feature.pages.length
+};
 
   $("savePageButton").disabled = true;
   $("pageMessage").textContent = "Supabaseに保存中...";
