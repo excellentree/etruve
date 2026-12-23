@@ -101,42 +101,149 @@ button{font:inherit;cursor:pointer}
 }
 .gold{color:var(--gold)}
 
-/* CONTENTS */
-.contents-title{
-  margin-top:clamp(24px,5vh,48px);
-  font:400 clamp(40px,8vw,64px) Georgia,serif;
-  letter-spacing:4px
-}
-.contents-lead{margin-top:8px;color:var(--muted);font-size:11px;letter-spacing:2px}
-.contents-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;margin-top:clamp(22px,4vh,38px);
-  overflow:hidden;align-content:start
-}
-.contents-item{
-  min-width:0;min-height:72px;
-  display:flex;align-items:center;gap:12px;padding:12px;
-  border:1px solid rgba(30,25,20,.12);
-  background:#e9e7e2;color:#211f1b;text-align:left
-}
-.contents-item:active{background:#d9d2c6}
-.contents-num{color:#a88b60;font:16px Georgia,serif}
-.contents-copy{min-width:0}
-.contents-name{
-  display:block;overflow:hidden;text-overflow:ellipsis;
-  white-space:nowrap;font:15px Georgia,serif
-}
-.contents-creator{
-  display:block;margin-top:5px;color:#81796e;
-  font-size:9px;letter-spacing:1px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
-}
-.contents-empty{
-  grid-column:1/-1;color:var(--muted);
-  padding:24px 0;font:12px/2 Georgia,serif
+/* CONTENTS / EDITOR'S INDEX */
+#contentsSlide{
+  background:#090909;
 }
 
-/* FEATURE PAGES */
+#contentsSlide .page{
+  background:#090909;
+}
+
+.contents-title{
+  margin-top:clamp(22px,4vh,42px);
+  font:400 clamp(38px,7vw,58px) Georgia,serif;
+  letter-spacing:3px;
+}
+
+.contents-lead{
+  margin-top:9px;
+  color:#a59c8e;
+  font:10px Georgia,serif;
+  letter-spacing:2px;
+}
+
+.contents-grid{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin-top:clamp(20px,3.5vh,34px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  flex:1;
+  min-height:0;
+  align-content:initial;
+  scrollbar-width:none;
+}
+
+.contents-grid::-webkit-scrollbar{
+  display:none;
+}
+
+.contents-item{
+  width:100%;
+  min-width:0;
+  min-height:clamp(76px,11vh,105px);
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr) 65px;
+  align-items:center;
+  gap:12px;
+  padding:13px 4px;
+  border:0;
+  border-bottom:1px solid rgba(235,230,220,.17);
+  background:transparent;
+  color:var(--white);
+  text-align:left;
+  transition:background .2s;
+}
+
+.contents-item:first-child{
+  border-top:1px solid rgba(235,230,220,.17);
+}
+
+.contents-item:active{
+  background:rgba(173,144,100,.10);
+}
+
+.contents-num{
+  color:var(--gold);
+  font:400 23px Georgia,serif;
+  letter-spacing:1px;
+}
+
+.contents-copy{
+  min-width:0;
+}
+
+.contents-name{
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#eeeae2;
+  font:400 clamp(18px,3vw,23px) Georgia,serif;
+  letter-spacing:.5px;
+}
+
+.contents-creator{
+  display:block;
+  margin-top:7px;
+  color:#aaa196;
+  font:10px Georgia,serif;
+  letter-spacing:1px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.contents-range{
+  color:#8e877d;
+  text-align:right;
+  font:10px Georgia,serif;
+  letter-spacing:1px;
+  white-space:nowrap;
+}
+
+.contents-empty{
+  color:var(--muted);
+  padding:24px 0;
+  font:12px/2 Georgia,serif;
+}
+
+@media(min-width:760px){
+  .contents-grid{
+    max-width:850px;
+  }
+
+  .contents-item{
+    grid-template-columns:55px minmax(0,1fr) 85px;
+  }
+}
+
+@media(max-width:600px){
+  .contents-item{
+    min-height:78px;
+    padding:12px 2px;
+    grid-template-columns:38px minmax(0,1fr) 58px;
+    gap:9px;
+  }
+
+  .contents-num{
+    font-size:21px;
+  }
+
+  .contents-name{
+    font-size:17px;
+  }
+
+  .contents-creator{
+    font-size:9px;
+  }
+
+  .contents-range{
+    font-size:9px;
+  }
+}/* FEATURE PAGES */
 .feature-meta{margin-top:clamp(22px,4vh,38px);color:var(--gold);font:10px Georgia,serif;letter-spacing:3px}
 .feature-title{margin-top:14px;font:400 clamp(34px,7vw,64px)/1.08 Georgia,serif}
 .feature-subtitle{margin-top:12px;color:var(--muted);font:11px Georgia,serif;letter-spacing:2px}
@@ -252,28 +359,35 @@ button{font:inherit;cursor:pointer}
       <div class="swipe-note">SWIPE TO OPEN　→</div>
     </section>
 
-    <!-- CONTENTS -->
-    <section class="slide" id="contentsSlide">
-      <div class="page">
-        <div class="running">
-          <span>ÉTRUVE JOURNAL</span>
-          <span id="contentsVolume">VOL. 001</span>
-        </div>
+<!-- CONTENTS -->
+<section class="slide" id="contentsSlide">
+  <div class="page">
 
-        <h2 class="contents-title">CONTENTS</h2>
-        <p class="contents-lead">この号に収録されたクリエイターたち</p>
+    <div class="running">
+      <span>ÉTRUVE JOURNAL</span>
+      <span id="contentsVolume">VOL. 001</span>
+    </div>
 
-        <div class="contents-grid" id="contentsGrid">
-          <p class="contents-empty">JOURNALを読み込んでいます...</p>
-        </div>
+    <h2 class="contents-title">EDITOR'S INDEX</h2>
 
-        <div class="page-footer">
-          <button class="nav" id="backCover">← COVER</button>
-          <span>ÉTRUVE JOURNAL</span>
-          <span id="storyCount">00 STORIES</span>
-        </div>
-      </div>
-    </section>
+    <p class="contents-lead">
+      A COLLECTION OF CREATORS
+    </p>
+
+    <div class="contents-grid" id="contentsGrid">
+      <p class="contents-empty">
+        JOURNALを読み込んでいます...
+      </p>
+    </div>
+
+    <div class="page-footer">
+      <button class="nav" id="backCover">← COVER</button>
+      <span>ÉTRUVE JOURNAL</span>
+      <span id="storyCount">00 STORIES</span>
+    </div>
+
+  </div>
+</section>
 
     <!-- CREATOR FEATURE -->
     <section class="slide" id="featureSlide">
@@ -343,20 +457,34 @@ function setVolume(value){
   document.getElementById('contentsVolume').textContent=v;
 }
 
-/* CONTENTS */
+/* CONTENTS / EDITOR'S INDEX */
 function renderContents(){
   grid.innerHTML='';
 
   if(!features.length){
-    grid.appendChild(el(
-      'p',
-      'contents-empty',
-      '現在公開中の特集はありません。'
-    ));
+    grid.appendChild(
+      el(
+        'p',
+        'contents-empty',
+        '現在公開中の特集はありません。'
+      )
+    );
     return;
   }
 
+  let pageNumber=1;
+
   features.forEach((f,i)=>{
+
+    const pageTotal=1+(f.pages?.length||0);
+    const start=pageNumber;
+    const end=pageNumber+pageTotal-1;
+
+    const range=
+      String(start).padStart(2,'0')+
+      ' — '+
+      String(end).padStart(2,'0');
+
     const b=el('button','contents-item');
     b.type='button';
 
@@ -368,21 +496,39 @@ function renderContents(){
 
     const copy=el('span','contents-copy');
 
+    const creatorName=f.creator||f.title||'CREATOR';
+
+    const tagline=
+      f.description||
+      f.subtitle||
+      f.title||
+      'CREATOR STORY';
+
     copy.append(
-      el('span','contents-name',f.title||f.creator||'CREATOR'),
-      el('span','contents-creator',f.creator)
+      el('span','contents-name',creatorName),
+      el('span','contents-creator',tagline)
     );
 
-    b.append(n,copy);
-    b.addEventListener('click',()=>openFeature(i));
+    const pageRange=el(
+      'span',
+      'contents-range',
+      range
+    );
+
+    b.append(n,copy,pageRange);
+
+    b.addEventListener('click',()=>{
+      openFeature(i);
+    });
 
     grid.appendChild(b);
+
+    pageNumber+=pageTotal;
   });
 
   document.getElementById('storyCount').textContent=
     String(features.length).padStart(2,'0')+' STORIES';
 }
-
 /* PAGE HEADER / FOOTER */
 function makeRunning(label){
   const h=el('div','running');
