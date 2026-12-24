@@ -263,6 +263,7 @@ button{font:inherit;cursor:pointer}
   color:#c0bbb2;font-size:clamp(13px,2vw,16px);
   line-height:2.15;white-space:pre-wrap;overflow-wrap:anywhere
 }
+/* 写真＋文字 */
 .block-image{
   height:min(34vh,360px);
   width:100%;
@@ -270,6 +271,20 @@ button{font:inherit;cursor:pointer}
   background:#222;
 }
 
+/* 写真だけ */
+.block-image.photo-only{
+  height:min(65vh,650px);
+  width:100%;
+  overflow:hidden;
+  background:#222;
+}
+
+.block-image img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
 .block-image img{
   width:100%;
   height:100%;
@@ -649,7 +664,7 @@ function addContentPage(item,p,index,total){
 
     if(image){
       const figure=el('figure','');
-      const box=el('div','block-image');
+      const box=el('div','block-image photo-only');
       const img=document.createElement('img');
 
       img.src=image;
