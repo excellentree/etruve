@@ -2478,7 +2478,170 @@ html.direct-exhibition #directLoading {
   overflow: visible;
   -webkit-line-clamp: unset;
 }
+/* =================================
+   MUSEUM SIDE NAVIGATION
+================================= */
 
+.artwork-frame {
+  position: relative;
+}
+
+.museum-side-arrow {
+  position: absolute;
+  z-index: 10;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 46px;
+  height: 46px;
+
+  border: 1px solid rgba(201,169,110,.8);
+  border-radius: 50%;
+
+  background: rgba(20,18,15,.55);
+  color: #f5f1e8;
+
+  font-size: 27px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: .3s ease;
+}
+
+.museum-side-arrow:active {
+  background: #c9a96e;
+  color: #211f1b;
+}
+
+.museum-side-arrow.left {
+  left: -23px;
+}
+
+.museum-side-arrow.right {
+  right: -23px;
+}
+
+/* 下部のドット */
+
+.museum-controls {
+  margin-top: 22px;
+  padding-top: 0;
+  justify-content: center;
+}
+
+/* =================================
+   MUSEUM COMMUNITY
+================================= */
+
+.museum-community {
+  width: 100%;
+  max-width: 440px;
+  margin: 24px auto 0;
+  padding: 20px 10px;
+
+  border-top: 1px solid rgba(201,169,110,.3);
+  border-bottom: 1px solid rgba(201,169,110,.2);
+
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.community-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.community-heading {
+  color: #c9a96e;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.community-divider {
+  width: 55%;
+  height: 1px;
+  background: rgba(201,169,110,.2);
+  margin: 0 auto;
+}
+
+/* FIRST DISCOVER */
+
+.first-discover-user {
+  min-height: 42px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.community-empty {
+  color: #a99d89;
+  font-family: Georgia, serif;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+
+/* SUPPORTERS */
+
+.supporter-list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+
+.supporter-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #c9a96e;
+  background: #39332b;
+}
+
+/* MOBILE */
+
+@media (max-width:700px) {
+
+  .museum-side-arrow {
+    width: 39px;
+    height: 39px;
+    font-size: 23px;
+  }
+
+  .museum-side-arrow.left {
+    left: -19px;
+  }
+
+  .museum-side-arrow.right {
+    right: -19px;
+  }
+
+  .museum-community {
+    margin-top: 19px;
+    padding: 17px 5px;
+    gap: 14px;
+  }
+
+  .supporter-list {
+    gap: 11px;
+  }
+
+  .supporter-avatar {
+    width: 35px;
+    height: 35px;
+  }
+
+}
 </style>
 </head>
 
@@ -2533,19 +2696,29 @@ html.direct-exhibition #directLoading {
       MUSEUM
     </h1>
 
-    <p class="museum-description">
-      作品との出会いから、まだ知らない才能を見つける。
-    </p>
-
     <div class="artwork-frame" id="artworkFrame">
 
-      <div class="artwork art-1" id="mainArtwork">
+  <button class="museum-side-arrow left"
+    id="prevButton"
+    aria-label="Previous artwork">‹</button>
 
-        <div class="artwork-mark" id="artworkMark">
-          ARTWORK No. 01
-        </div>
+  <div class="artwork art-1" id="mainArtwork">
+    <div class="artwork-mark" id="artworkMark">
+      ARTWORK No. 01
+    </div>
+  </div>
 
-      </div>
+  <button class="museum-side-arrow right"
+    id="nextButton"
+    aria-label="Next artwork">›</button>
+
+  <div class="swipe-hint" id="swipeHint">
+    <div class="swipe-hint-label">SWIPE</div>
+    <div class="swipe-hint-arrows">← →</div>
+    <div class="swipe-hint-sub">DISCOVER MORE</div>
+  </div>
+
+</div>
 
       <!-- SWIPE GUIDE -->
 
@@ -2570,20 +2743,48 @@ html.direct-exhibition #directLoading {
       </div>
 
     </div>
+<!-- FIRST DISCOVER -->
 
-    <div class="museum-controls">
+<section class="museum-community">
 
-      <button class="arrow" id="prevButton" aria-label="Previous artwork">
-        ‹
-      </button>
+  <div class="community-block first-discover">
 
-      <div class="progress" id="progress"></div>
+    <div class="community-heading">
+      FIRST DISCOVER
+    </div>
 
-      <button class="arrow" id="nextButton" aria-label="Next artwork">
-        ›
-      </button>
+    <div class="first-discover-user" id="firstDiscover">
+      <div class="community-empty">
+        THE FIRST SUPPORTER WILL APPEAR HERE
+      </div>
+    </div>
+
+  </div>
+
+  <div class="community-divider"></div>
+
+  <!-- SUPPORTERS -->
+
+  <div class="community-block">
+
+    <div class="community-heading">
+      SUPPORTERS
+    </div>
+
+    <div class="supporter-list" id="supporterList">
+
+      <div class="community-empty">
+        PEOPLE WHO SUPPORT THIS WORK
+      </div>
 
     </div>
+
+  </div>
+
+</section>
+ <div class="museum-controls">
+  <div class="progress" id="progress"></div>
+</div>
 
     <div class="tap-hint">
       TAP ARTWORK TO ENTER EXHIBITION
