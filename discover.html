@@ -2862,6 +2862,7 @@ function hideSwipeHint(){
 }
 
 
+
 /* =========================
    RANDOM START
 ========================= */
@@ -2870,15 +2871,15 @@ function selectRandomStartingCreator(){
 
   if(!artworks.length) return;
 
-  const previousCreatorId = getSavedValue(LAST_START_KEY);
+  const previousWorkId = getSavedValue(LAST_START_KEY);
 
   let candidates = artworks;
 
-  // 前回と同じクリエイターを避ける
-  if(artworks.length > 1 && previousCreatorId){
+  // 前回と同じ作品を避ける
+  if(artworks.length > 1 && previousWorkId){
 
     candidates = artworks.filter(item =>
-      String(item.creatorId) !== String(previousCreatorId)
+      String(item.id) !== String(previousWorkId)
     );
 
   }
@@ -2890,13 +2891,12 @@ function selectRandomStartingCreator(){
   const selected = candidates[randomIndex];
 
   currentIndex = artworks.findIndex(item =>
-    String(item.creatorId) === String(selected.creatorId)
+    String(item.id) === String(selected.id)
   );
 
-  saveValue(LAST_START_KEY, String(selected.creatorId));
+  saveValue(LAST_START_KEY, String(selected.id));
 
 }
-
 
 /* =========================
    CONNECTION STATUS
@@ -2963,6 +2963,7 @@ function getSafeUrl(value){
 }
 
 
+
 /* =========================
    LOAD PUBLISHED WORKS
 ========================= */
@@ -3005,42 +3006,47 @@ async function loadArtworks(){
 
     if(error) throw error;
 
-    // クリエイターごとに代表作品を1点だけ選ぶ
-    // display_order が最も小さい作品を採用
+    // 作品を1点ずつ登録
+    // 同じクリエイターの複数作品もすべて展示対象
 
-    const creatorMap = new Map();
+    artworks = (data || [])
+      .map(work => {
 
-    (data || []).forEach(work => {
+        const creator = Array.isArray(work.creators)
+          ? work.creators[0]
+          : work.creators;
 
-      const creator = Array.isArray(work.creators)
-        ? work.creators[0]
-        : work.creators;
+        if(!creator) return null;
 
-      if(!creator) return;
+        return {
+          id: work.id,
+          creatorId: work.creator_id,
+          title: work.title || "UNTITLED",
+          intention: work.description || "",
+          image: work.image_url || "",
+          category: work.genre || creator.genre || "",
+          creator: creator.display_name || "CREATOR",
+          creatorData: creator
+        };
 
-      if(creatorMap.has(work.creator_id)) return;
+      })
+      .filter(Boolean);
 
-      creatorMap.set(work.creator_id, {
-        id: work.id,
-        creatorId: work.creator_id,
-        title: work.title || "UNTITLED",
-        intention: work.description || "",
-        image: work.image_url || "",
-        category: work.genre || creator.genre || "",
-        creator: creator.display_name || "CREATOR",
-        creatorData: creator
-      });
+    // 毎回、展示順をランダムにする
+    for(let i = artworks.length - 1; i > 0; i--){
 
-    });
+      const j = Math.floor(Math.random() * (i + 1));
 
-    artworks = Array.from(creatorMap.values());
+      [artworks[i], artworks[j]] =
+        [artworks[j], artworks[i]];
+
+    }
 
     if(!artworks.length){
 
       setStatus("公開中の作品はまだありません。");
 
       $("artTitle").textContent = "NO ARTWORKS YET";
-    
       $("artCreator").textContent = "ÉTRUVE";
 
       $("mainArtwork").className = "artwork";
