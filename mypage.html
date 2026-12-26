@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#211f1b">
+<title>MY PAGE — ÉTRUVE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --ivory: #f5f1e8;
+  --charcoal: #211f1b;
+  --gold: #c9a96e;
+  --muted: #aaa092;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100svh;
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    #39332b,
+    #211f1b 75%
+  );
+  color: var(--ivory);
+  font-family: "Helvetica Neue", sans-serif;
+}
+
+.header {
+  padding: 28px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: var(--ivory);
+  font-family: Georgia, serif;
+  font-size: 25px;
+  letter-spacing: 5px;
+  text-decoration: none;
+}
+
+.header-link {
+  color: var(--gold);
+  font: 10px Georgia, serif;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+
+.container {
+  width: min(90%, 520px);
+  margin: 35px auto 70px;
+}
+
+.brand-sub {
+  text-align: center;
+  color: var(--gold);
+  font: 10px Georgia, serif;
+  letter-spacing: 5px;
+}
+
+h1 {
+  margin-top: 22px;
+  text-align: center;
+  font: 400 29px Georgia, serif;
+  letter-spacing: 5px;
+}
+
+.description {
+  margin-top: 12px;
+  text-align: center;
+  color: #b9afa1;
+  font-size: 12px;
+  line-height: 2;
+}
+
+.profile {
+  margin-top: 40px;
+  padding: 28px 22px;
+  border: 1px solid rgba(201,169,110,.4);
+  background: rgba(0,0,0,.17);
+  text-align: center;
+}
+
+.avatar {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 18px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--gold);
+  font: 30px Georgia, serif;
+}
+
+.profile-label {
+  color: var(--gold);
+  font: 10px Georgia, serif;
+  letter-spacing: 3px;
+}
+
+.email {
+  margin-top: 12px;
+  color: var(--ivory);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  margin: 42px 0 17px;
+  color: var(--gold);
+  font: 11px Georgia, serif;
+  letter-spacing: 4px;
+}
+
+.menu {
+  display: grid;
+  gap: 12px;
+}
+
+.menu-card {
+  display: block;
+  padding: 22px 20px;
+  border: 1px solid rgba(201,169,110,.35);
+  background: rgba(0,0,0,.15);
+  color: var(--ivory);
+  text-decoration: none;
+}
+
+.menu-card .en {
+  color: var(--gold);
+  font: 13px Georgia, serif;
+  letter-spacing: 3px;
+}
+
+.menu-card .jp {
+  margin-top: 9px;
+  color: #b9afa1;
+  font-size: 12px;
+}
+
+.menu-card .arrow {
+  float: right;
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.status {
+  margin-top: 12px;
+  color: #b9afa1;
+  font-size: 11px;
+  text-align: center;
+}
+
+.logout {
+  width: 100%;
+  margin-top: 35px;
+  padding: 15px;
+  border: 1px solid rgba(201,169,110,.55);
+  background: transparent;
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.logout:disabled {
+  opacity: .5;
+}
+
+.message {
+  display: none;
+  margin-top: 20px;
+  padding: 13px;
+  border: 1px solid rgba(201,169,110,.4);
+  color: #e6d3ad;
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.message.show {
+  display: block;
+}
+
+.message.error {
+  border-color: #b45d50;
+  color: #e8a49a;
+}
+
+.footer {
+  margin-top: 55px;
+  color: #756d60;
+  font: 9px Georgia, serif;
+  letter-spacing: 3px;
+  text-align: center;
+}
+
+@media(max-width: 500px) {
+  .container {
+    margin-top: 25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <a href="./index.html" class="logo">ÉTRUVE</a>
+  <a href="./discover.html" class="header-link">
+    DISCOVER
+  </a>
+</header>
+
+<main class="container">
+
+  <div class="brand-sub">WELCOME BACK</div>
+
+  <h1>MY PAGE</h1>
+
+  <p class="description">
+    あなたの星と作品を管理するページです。
+  </p>
+
+  <section class="profile">
+
+    <div class="avatar">É</div>
+
+    <div class="profile-label">
+      MEMBER
+    </div>
+
+    <div class="email" id="userEmail">
+      読み込み中...
+    </div>
+
+  </section>
+
+  <h2 class="section-title">
+    MY COLLECTION
+  </h2>
+
+  <div class="menu">
+
+    <a href="./discover.html" class="menu-card">
+      <span class="arrow">→</span>
+      <div class="en">YOUR STARS</div>
+      <div class="jp">
+        お気に入りの作品やクリエイター
+      </div>
+    </a>
+
+    <a href="./creator.html" class="menu-card">
+      <span class="arrow">→</span>
+      <div class="en">MY WORKS</div>
+      <div class="jp">
+        作品の出品・管理
+      </div>
+    </a>
+
+  </div>
+
+  <h2 class="section-title">
+    ACCOUNT
+  </h2>
+
+  <div class="menu">
+
+    <div class="menu-card">
+      <div class="en">PROFILE</div>
+      <div class="jp">
+        プロフィール編集機能は準備中です。
+      </div>
+    </div>
+
+    <div class="menu-card">
+      <div class="en">ACCOUNT SETTINGS</div>
+      <div class="jp">
+        メールアドレス・パスワード管理機能は準備中です。
+      </div>
+    </div>
+
+  </div>
+
+  <button class="logout" id="logoutButton">
+    ログアウト
+  </button>
+
+  <div class="message" id="message"></div>
+
+  <div class="status" id="status">
+    ログイン状態を確認しています...
+  </div>
+
+  <div class="footer">
+    THE ART OF DISCOVERY
+  </div>
+
+</main>
+
+<script>
+/* =========================
+   SUPABASE CONNECTION
+========================= */
+
+const SUPABASE_URL =
+  "https://soqoegeahclxxcnvugod.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const $ = id => document.getElementById(id);
+
+function showMessage(message, error = false) {
+  const box = $("message");
+  box.textContent = message;
+  box.className = "message show";
+
+  if(error) {
+    box.classList.add("error");
+  }
+}
+
+/* =========================
+   LOGIN CHECK
+========================= */
+
+async function initialize() {
+
+  try {
+
+    const { data, error } =
+      await db.auth.getSession();
+
+    if(error) throw error;
+
+    if(!data.session) {
+      window.location.replace("./login.html");
+      return;
+    }
+
+    $("userEmail").textContent =
+      data.session.user.email || "メールアドレス未登録";
+
+    $("status").textContent =
+      "ログイン中";
+
+  } catch(error) {
+
+    console.error(error);
+
+    $("status").textContent =
+      "ログイン状態を確認できませんでした。";
+
+    showMessage(
+      "読み込みに失敗しました。ページを再読み込みしてください。",
+      true
+    );
+
+  }
+
+}
+
+/* =========================
+   LOGOUT
+========================= */
+
+$("logoutButton").addEventListener(
+  "click",
+  async () => {
+
+    if(!confirm("ログアウトしますか？")) {
+      return;
+    }
+
+    $("logoutButton").disabled = true;
+    $("logoutButton").textContent = "処理中...";
+
+    try {
+
+      const { error } = await db.auth.signOut();
+
+      if(error) throw error;
+
+      window.location.replace("./login.html");
+
+    } catch(error) {
+
+      console.error(error);
+
+      showMessage(
+        "ログアウトできませんでした。もう一度お試しください。",
+        true
+      );
+
+      $("logoutButton").disabled = false;
+      $("logoutButton").textContent = "ログアウト";
+
+    }
+
+  }
+);
+
+/* =========================
+   START
+========================= */
+
+initialize();
+
+</script>
+
+</body>
+</html>
