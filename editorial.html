@@ -912,10 +912,24 @@ function next(){
 
   /// 特集ページ → 最後のアクションページ
 if(featurePageIndex < featurePages.length+1){
+
+  // 現在の特集を次のページへ
   featurePageIndex++;
   showFeaturePage();
+
 }else{
-  go(1);
+
+  // 次のクリエイターへ
+  if(currentFeature < features.length-1){
+
+    openFeature(currentFeature+1);
+
+  }else{
+
+    // 最後のクリエイターなら目次へ
+    go(1);
+
+  }
 }
 }
 
