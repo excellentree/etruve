@@ -1293,14 +1293,16 @@ html.direct-exhibition #directLoading {
 
 /* 展示位置を固定 */
 .museum-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 850px;
   min-height: calc(100svh - 140px);
-  display: grid;
-  grid-template-rows: 1fr auto auto auto;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0;
+  justify-content: flex-start;
 }
-
 /* 豪華な額縁 */
 .artwork-frame {
   position: relative;
@@ -2669,6 +2671,7 @@ html.direct-exhibition #directLoading {
 
 </header>
 
+
 <!-- MUSEUM MODE -->
 
 <main class="museum" id="museum">
@@ -2688,39 +2691,23 @@ html.direct-exhibition #directLoading {
 
   <div class="museum-content">
 
-    <div class="eyebrow">
-      A WORLD OF DISCOVERY
-    </div>
-
-    <h1 class="museum-title">
-      MUSEUM
-    </h1>
+    <!-- ARTWORK FRAME -->
 
     <div class="artwork-frame" id="artworkFrame">
 
-  <button class="museum-side-arrow left"
-    id="prevButton"
-    aria-label="Previous artwork">‹</button>
+      <button class="museum-side-arrow left"
+        id="prevButton"
+        aria-label="Previous artwork">‹</button>
 
-  <div class="artwork art-1" id="mainArtwork">
-    <div class="artwork-mark" id="artworkMark">
-      ARTWORK No. 01
-    </div>
-  </div>
+      <div class="artwork art-1" id="mainArtwork">
+        <div class="artwork-mark" id="artworkMark">
+          ARTWORK No. 01
+        </div>
+      </div>
 
-  <button class="museum-side-arrow right"
-    id="nextButton"
-    aria-label="Next artwork">›</button>
-
-  <div class="swipe-hint" id="swipeHint">
-    <div class="swipe-hint-label">SWIPE</div>
-    <div class="swipe-hint-arrows">← →</div>
-    <div class="swipe-hint-sub">DISCOVER MORE</div>
-  </div>
-
-</div>
-
-      <!-- SWIPE GUIDE -->
+      <button class="museum-side-arrow right"
+        id="nextButton"
+        aria-label="Next artwork">›</button>
 
       <div class="swipe-hint" id="swipeHint">
         <div class="swipe-hint-label">SWIPE</div>
@@ -2730,67 +2717,74 @@ html.direct-exhibition #directLoading {
 
     </div>
 
+    <!-- ARTWORK INFO -->
+
     <div class="art-info">
 
       <h2 class="art-title" id="artTitle">
         THE FIRST LIGHT
       </h2>
 
-    
-
       <div class="art-creator" id="artCreator">
         BY CREATOR 01
       </div>
 
     </div>
-<!-- FIRST DISCOVER -->
 
-<section class="museum-community">
+    <!-- FIRST DISCOVER / SUPPORTERS -->
 
-  <div class="community-block first-discover">
+    <section class="museum-community">
 
-    <div class="community-heading">
-      FIRST DISCOVER
-    </div>
+      <div class="community-block first-discover">
 
-    <div class="first-discover-user" id="firstDiscover">
-      <div class="community-empty">
-        THE FIRST SUPPORTER WILL APPEAR HERE
-      </div>
-    </div>
+        <div class="community-heading">
+          FIRST DISCOVER
+        </div>
 
-  </div>
+        <div class="first-discover-user" id="firstDiscover">
+          <div class="community-empty">
+            THE FIRST SUPPORTER WILL APPEAR HERE
+          </div>
+        </div>
 
-  <div class="community-divider"></div>
-
-  <!-- SUPPORTERS -->
-
-  <div class="community-block">
-
-    <div class="community-heading">
-      SUPPORTERS
-    </div>
-
-    <div class="supporter-list" id="supporterList">
-
-      <div class="community-empty">
-        PEOPLE WHO SUPPORT THIS WORK
       </div>
 
+      <div class="community-divider"></div>
+
+      <div class="community-block">
+
+        <div class="community-heading">
+          SUPPORTERS
+        </div>
+
+        <div class="supporter-list" id="supporterList">
+
+          <div class="community-empty">
+            PEOPLE WHO SUPPORT THIS WORK
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- PROGRESS -->
+
+    <div class="museum-controls">
+      <div class="progress" id="progress"></div>
     </div>
 
-  </div>
-
-</section>
- <div class="museum-controls">
-  <div class="progress" id="progress"></div>
-</div>
+    <!-- EXHIBITION GUIDE -->
 
     <div class="tap-hint">
       TAP ARTWORK TO ENTER EXHIBITION
     </div>
 
   </div>
+
+</main>
+
 
 </main>
 
