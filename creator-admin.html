@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f1e8">
+<title>CREATOR ADMIN — ÉTRUVE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --ivory:#f5f1e8;
+  --charcoal:#211f1b;
+  --gold:#c9a96e;
+  --text:#29251f;
+  --muted:#81796e;
+  --line:rgba(80,65,45,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--ivory);
+  color:var(--text);
+  font-family:"Helvetica Neue",sans-serif;
+}
+.header{
+  height:70px;padding:0 6%;
+  display:flex;align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);
+}
+.logo{
+  color:var(--text);text-decoration:none;
+  font:24px Georgia,serif;letter-spacing:4px;
+}
+.back{
+  color:var(--muted);text-decoration:none;
+  font:10px Georgia,serif;letter-spacing:2px;
+}
+.container{
+  width:min(680px,90%);
+  margin:45px auto 80px;
+}
+.heading{text-align:center;margin-bottom:35px}
+.heading small{
+  color:#9e7d4b;font:10px Georgia,serif;
+  letter-spacing:4px;
+}
+h1{
+  margin-top:15px;
+  font:400 30px Georgia,serif;
+  letter-spacing:3px;
+}
+.heading p{
+  margin-top:13px;color:var(--muted);
+  font-size:12px;line-height:2;
+}
+.panel{
+  padding:28px 22px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.3);
+}
+.section-title{
+  margin:28px 0 20px;
+  color:#9e7d4b;
+  font:11px Georgia,serif;
+  letter-spacing:3px;
+}
+.section-title:first-child{margin-top:0}
+.field{margin-bottom:20px}
+label{
+  display:block;margin-bottom:9px;
+  font-size:12px;color:var(--text);
+}
+input,textarea,select{
+  width:100%;padding:13px;
+  border:1px solid var(--line);
+  border-radius:0;
+  background:#fffdf8;
+  color:var(--text);
+  font:13px "Helvetica Neue",sans-serif;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--gold);
+}
+textarea{
+  min-height:110px;resize:vertical;
+  line-height:1.8;
+}
+.hint{
+  margin-top:6px;color:var(--muted);
+  font-size:10px;line-height:1.7;
+}
+.checkbox-row{
+  display:flex;align-items:center;gap:10px;
+  margin-top:25px;font-size:12px;
+}
+.checkbox-row input{
+  width:18px;height:18px;accent-color:#9e7d4b;
+}
+.checkbox-row label{margin:0}
+.save{
+  width:100%;margin-top:28px;padding:16px;
+  border:1px solid var(--charcoal);
+  background:var(--charcoal);
+  color:var(--ivory);
+  font-size:12px;letter-spacing:2px;
+  cursor:pointer;
+}
+.save:disabled{opacity:.5}
+.message{
+  display:none;margin-top:18px;padding:14px;
+  border:1px solid var(--gold);
+  color:#80643a;font-size:12px;
+  line-height:1.8;text-align:center;
+}
+.message.show{display:block}
+.message.error{
+  border-color:#b45d50;color:#a34c42;
+}
+.footer{
+  margin-top:45px;text-align:center;
+  color:#938878;font:9px Georgia,serif;
+  letter-spacing:3px;
+}
+@media(max-width:500px){
+  .container{margin-top:30px}
+  .panel{padding:23px 17px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <a href="./index.html" class="logo">ÉTRUVE</a>
+  <a href="./mypage.html" class="back">MY PAGE</a>
+</header>
+
+<main class="container">
+
+  <div class="heading">
+    <small>YOUR CREATIVE WORLD</small>
+    <h1>CREATOR PROFILE</h1>
+    <p>
+      あなたのプロフィールを登録・編集できます。
+    </p>
+  </div>
+
+  <form class="panel" id="profileForm">
+
+    <h2 class="section-title">基本情報</h2>
+
+    <div class="field">
+      <label for="displayName">クリエイター名 *</label>
+      <input id="displayName" type="text"
+        maxlength="100" required
+        placeholder="表示する名前">
+    </div>
+
+    <div class="field">
+      <label for="genre">ジャンル</label>
+      <input id="genre" type="text"
+        maxlength="100"
+        placeholder="例：アート、アクセサリー、写真">
+    </div>
+
+    <div class="field">
+      <label for="bio">自己紹介</label>
+      <textarea id="bio"
+        placeholder="あなたについて紹介してください。"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="introduction">活動・作品紹介</label>
+      <textarea id="introduction"
+        placeholder="活動内容や作品への想いなど"></textarea>
+    </div>
+
+    <h2 class="section-title">リンク情報</h2>
+
+    <div class="field">
+      <label for="website">Webサイト</label>
+      <input id="website" type="url"
+        placeholder="https://example.com">
+    </div>
+
+    <div class="field">
+      <label for="shop">ショップ</label>
+      <input id="shop" type="url"
+        placeholder="https://example.com">
+    </div>
+
+    <div class="field">
+      <label for="instagram">Instagram</label>
+      <input id="instagram" type="url"
+        placeholder="https://www.instagram.com/...">
+    </div>
+
+    <div class="field">
+      <label for="contact">お問い合わせ先</label>
+      <input id="contact" type="url"
+        placeholder="https://example.com/contact">
+    </div>
+
+    <h2 class="section-title">公開設定</h2>
+
+    <div class="checkbox-row">
+      <input id="published" type="checkbox">
+      <label for="published">プロフィールを公開する</label>
+    </div>
+
+    <p class="hint">
+      公開すると、CREATORS一覧に表示されます。
+    </p>
+
+    <button class="save" id="saveButton" type="submit">
+      保存する
+    </button>
+
+    <div class="message" id="message"></div>
+
+  </form>
+
+  <div class="footer">
+    ÉTRUVE · EVERY STAR HAS A STORY.
+  </div>
+
+</main>
+
+<script>
+/* SUPABASE */
+
+const SUPABASE_URL =
+  "https://soqoegeahclxxcnvugod.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+/* ELEMENTS */
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let creatorId = null;
+
+/* MESSAGE */
+
+function showMessage(message, error = false) {
+  const box = $("message");
+  box.textContent = message;
+  box.className = "message show";
+
+  if(error) box.classList.add("error");
+}
+
+/* LOAD PROFILE */
+
+async function initialize() {
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if(error) throw error;
+
+    if(!data.session) {
+      location.replace("./login.html");
+      return;
+    }
+
+    currentUser = data.session.user;
+
+    const { data: creator, error: creatorError } = await db
+      .from("creators")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if(creatorError) throw creatorError;
+
+    if(creator) {
+      creatorId = creator.id;
+
+      $("displayName").value = creator.display_name || "";
+      $("genre").value = creator.genre || "";
+      $("bio").value = creator.bio || "";
+      $("introduction").value = creator.introduction || "";
+      $("website").value = creator.website_url || "";
+      $("shop").value = creator.shop_url || "";
+      $("instagram").value = creator.instagram_url || "";
+      $("contact").value = creator.contact_url || "";
+      $("published").checked = !!creator.is_published;
+
+      $("saveButton").textContent = "プロフィールを更新する";
+    }
+
+  } catch(error) {
+    console.error(error);
+
+    showMessage(
+      "プロフィールを読み込めませんでした。設定を確認してください。",
+      true
+    );
+  }
+}
+
+/* CREATE SLUG */
+
+function createSlug(name) {
+  return "creator-" +
+    name.trim().toLowerCase()
+      .replace(/[^a-z0-9-]/g, "")
+      .slice(0, 30) +
+    "-" +
+    currentUser.id.slice(0, 8);
+}
+
+/* SAVE PROFILE */
+
+$("profileForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if(!currentUser) return;
+
+  const button = $("saveButton");
+  button.disabled = true;
+  button.textContent = "保存中...";
+
+  const displayName = $("displayName").value.trim();
+
+  if(!displayName) {
+    showMessage("クリエイター名を入力してください。", true);
+    button.disabled = false;
+    button.textContent = creatorId
+      ? "プロフィールを更新する"
+      : "保存する";
+    return;
+  }
+
+  const profile = {
+    user_id: currentUser.id,
+    display_name: displayName,
+    genre: $("genre").value.trim(),
+    bio: $("bio").value.trim(),
+    introduction: $("introduction").value.trim(),
+    website_url: $("website").value.trim(),
+    shop_url: $("shop").value.trim(),
+    instagram_url: $("instagram").value.trim(),
+    contact_url: $("contact").value.trim(),
+    is_published: $("published").checked,
+    updated_at: new Date().toISOString()
+  };
+
+  try {
+    let result;
+
+    if(creatorId) {
+      result = await db
+        .from("creators")
+        .update(profile)
+        .eq("id", creatorId)
+        .eq("user_id", currentUser.id)
+        .select("id")
+        .single();
+    } else {
+      profile.slug = createSlug(displayName);
+
+      result = await db
+        .from("creators")
+        .insert(profile)
+        .select("id")
+        .single();
+    }
+
+    if(result.error) throw result.error;
+
+    creatorId = result.data.id;
+
+    showMessage("プロフィールを保存しました！");
+
+    button.textContent = "プロフィールを更新する";
+
+  } catch(error) {
+    console.error("保存エラー:", error);
+
+    showMessage(
+      "保存できませんでした。データベースの権限設定を確認してください。",
+      true
+    );
+
+    button.textContent = creatorId
+      ? "プロフィールを更新する"
+      : "保存する";
+
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* START */
+
+initialize();
+</script>
+
+</body>
+</html>
