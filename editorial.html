@@ -427,9 +427,7 @@ button{font:inherit;cursor:pointer}
 <div class="top-actions">
   <a href="./index.html">ÉTRUVE</a>
   <button id="topBack" type="button">← CONTENTS</button>
-  <button id="toContentsTop" type="button">CONTENTS</button>
 </div>
-
   <div id="track">
 
     <!-- COVER -->
@@ -695,12 +693,12 @@ function makeRunning(label){
 }
 
 /* PAGE HEADER / FOOTER */
+/* PAGE HEADER / FOOTER */
 function makeFooter(left,right){
   const f=el('div','page-footer');
 
   f.append(
-    el('span','','ÉTRUVE JOURNAL'),
-    el('span','page-count',right)
+    el('span','','ÉTRUVE JOURNAL')
   );
 
   return f;
@@ -1182,6 +1180,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* BUTTONS */
+/* BUTTONS */
 document.getElementById('topBack')
   .addEventListener('click',()=>{
     if(currentSlide===1){
@@ -1190,9 +1189,7 @@ document.getElementById('topBack')
       go(1);
     }
   });
-
-document.getElementById('toContentsTop')
-  .addEventListener('click',()=>go(1));
+  
 /* INITIALIZE */
 loadJournal();
 </script>
