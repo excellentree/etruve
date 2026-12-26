@@ -2663,6 +2663,76 @@ html.direct-exhibition #directLoading {
   margin-bottom: 0;
   border-bottom: none;
 }
+  /* =========================
+   ÉTRUVE FAVORITE BUTTON
+========================= */
+
+.favorite-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 48px;
+  min-height: 38px;
+  padding: 7px 13px;
+
+  border: 1px solid rgba(201,169,110,.75);
+  border-radius: 30px;
+
+  background: rgba(25,23,19,.88);
+  color: #c9a96e;
+
+  font-family: Georgia, serif;
+  font-size: 17px;
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.favorite-button.active {
+  background: #c9a96e;
+  color: #211f1b;
+}
+
+.favorite-button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+/* 美術館モード */
+
+.museum-favorite-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+  position: relative;
+  z-index: 5;
+}
+
+/* 個展の作品 */
+
+.work-card {
+  position: relative;
+}
+
+.work-favorite {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 5px;
+  font-size: 18px;
+}
+
+@media(max-width:700px) {
+  .work-favorite {
+    top: 8px;
+    right: 8px;
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
 </style>
 </head>
 
@@ -2749,6 +2819,15 @@ html.direct-exhibition #directLoading {
       </div>
 
     </div>
+    <div class="museum-favorite-wrap">
+  <button
+    class="favorite-button"
+    id="museumFavoriteButton"
+    type="button"
+  >
+    ☆ ADD TO YOUR STARS
+  </button>
+</div>
 
     <!-- FIRST DISCOVER / SUPPORTERS -->
 
@@ -3000,7 +3079,145 @@ let albumPhotos = [];
 let albumIndex = 0;
 
 let albumTouchStartX = 0;
+/* =========================
+   FAVORITES STATE
+========================= */
 
+let favoriteUser = null;
+let favoriteWorkIds = new Set();
+
+/* ログイン状態と登録済み作品を取得 */
+
+async function initializeFavorites(){
+
+  const { data, error } = await db.auth.getSession();
+
+  if(error) throw error;
+
+  favoriteUser = data.session?.user || null;
+
+  favoriteWorkIds.clear();
+
+  if(!favoriteUser) return;
+
+  const { data: favorites, error: favoriteError } = await db
+    .from("favorites")
+    .select("work_id")
+    .eq("user_id", favoriteUser.id);
+
+  if(favoriteError) throw favoriteError;
+
+  (favorites || []).forEach(item => {
+    favoriteWorkIds.add(String(item.work_id));
+  });
+
+}
+
+/* ボタン表示を更新 */
+
+function updateFavoriteButton(button, workId){
+
+  if(!button) return;
+
+  const active = favoriteWorkIds.has(String(workId));
+
+  button.classList.toggle("active", active);
+
+  button.textContent = active
+    ? "★ ADDED TO YOUR STARS"
+    : "☆ ADD TO YOUR STARS";
+
+}
+
+/* お気に入り登録・解除 */
+
+async function toggleFavorite(workId, button){
+
+  if(!workId) return;
+
+  if(!favoriteUser){
+
+    alert("お気に入り機能を使うにはログインが必要です。");
+
+    const currentUrl =
+      window.location.pathname + window.location.search;
+
+    window.location.href =
+      "./login.html?next=" + encodeURIComponent(currentUrl);
+
+    return;
+
+  }
+
+  const id = String(workId);
+  const isActive = favoriteWorkIds.has(id);
+
+  button.disabled = true;
+
+  try {
+
+    if(isActive){
+
+      const { error } = await db
+        .from("favorites")
+        .delete()
+        .eq("user_id", favoriteUser.id)
+        .eq("work_id", workId);
+
+      if(error) throw error;
+
+      favoriteWorkIds.delete(id);
+
+    }else{
+
+      const { error } = await db
+        .from("favorites")
+        .insert({
+          user_id: favoriteUser.id,
+          work_id: workId
+        });
+
+      if(error) throw error;
+
+      favoriteWorkIds.add(id);
+
+    }
+
+    updateFavoriteButton(button, workId);
+
+  }catch(error){
+
+    console.error("お気に入り保存エラー:", error);
+
+    alert(
+      "お気に入りを更新できませんでした。\n" +
+      error.message
+    );
+
+  }finally{
+
+    button.disabled = false;
+
+  }
+
+}
+
+/* 美術館モードのボタン */
+
+$("museumFavoriteButton").addEventListener("click", event => {
+
+  event.stopPropagation();
+
+  if(!artworks.length) return;
+
+  const item = artworks[currentIndex];
+
+  toggleFavorite(
+    item.id,
+    $("museumFavoriteButton")
+  );
+
+});
 
 const LAST_START_KEY = "etruve_last_museum_creator";
 const SWIPE_HINT_KEY = "etruve_swipe_hint_seen";
@@ -3338,7 +3555,10 @@ function renderMuseum(){
     $("artTitle").textContent = item.title;
     
     $("artCreator").textContent = "BY " + item.creator;
-
+    updateFavoriteButton(
+  $("museumFavoriteButton"),
+  item.id
+);
     mainArtwork.style.opacity = "1";
 
   }, 180);
@@ -3754,6 +3974,24 @@ heroImage.onerror = () => {
 
       card.appendChild(imageArea);
       card.appendChild(title);
+      // お気に入りボタン
+const favoriteButton = document.createElement("button");
+
+favoriteButton.type = "button";
+favoriteButton.className = "favorite-button work-favorite";
+
+updateFavoriteButton(favoriteButton, work.id);
+
+favoriteButton.addEventListener("click", event => {
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  toggleFavorite(work.id, favoriteButton);
+
+});
+
+card.appendChild(favoriteButton);
 
       // タップすると写真アルバムを開く
       card.addEventListener("click", () => {
@@ -3829,7 +4067,19 @@ async function initializeDiscover(){
 
   // 公開作品を読み込む
   await loadArtworks();
+// お気に入り情報を読み込む
+try {
 
+  await initializeFavorites();
+
+}catch(error){
+
+  console.error("お気に入り初期化エラー:", error);
+
+  favoriteUser = null;
+  favoriteWorkIds.clear();
+
+}
 
   // PÉPITEなどからの直接アクセス
   if(creatorId){
