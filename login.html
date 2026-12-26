@@ -1,0 +1,743 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#211f1b">
+<title>LOGIN — ÉTRUVE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --ivory: #f5f1e8;
+  --charcoal: #211f1b;
+  --gold: #c9a96e;
+  --muted: #aaa092;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 50% 35%, #39332b, #211f1b 75%);
+  color: var(--ivory);
+  font-family: "Helvetica Neue", sans-serif;
+}
+
+.header {
+  padding: 28px 6%;
+}
+
+.logo {
+  color: var(--ivory);
+  font-family: Georgia, serif;
+  font-size: 25px;
+  letter-spacing: 5px;
+  text-decoration: none;
+}
+
+.container {
+  width: min(90%, 420px);
+  margin: 55px auto 70px;
+  text-align: center;
+}
+
+.brand-sub {
+  margin-top: 12px;
+  color: var(--gold);
+  font: 10px Georgia, serif;
+  letter-spacing: 5px;
+}
+
+h1 {
+  margin-top: 45px;
+  font: 400 27px Georgia, serif;
+  letter-spacing: 4px;
+}
+
+.description {
+  margin-top: 14px;
+  color: #b9afa1;
+  font-size: 12px;
+  line-height: 2;
+}
+
+.tabs {
+  display: flex;
+  margin-top: 38px;
+  border-bottom: 1px solid rgba(201,169,110,.35);
+}
+
+.tab {
+  flex: 1;
+  padding: 15px 5px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #a99f90;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tab.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+.form {
+  margin-top: 30px;
+  text-align: left;
+}
+
+.field {
+  margin-top: 20px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 9px;
+  color: #d7c9b1;
+  font-size: 12px;
+}
+
+.field input {
+  width: 100%;
+  height: 49px;
+  padding: 0 14px;
+  border: 1px solid rgba(201,169,110,.4);
+  border-radius: 3px;
+  outline: none;
+  background: rgba(0,0,0,.2);
+  color: white;
+  font-size: 14px;
+}
+
+.field input:focus {
+  border-color: var(--gold);
+}
+
+.field input::placeholder {
+  color: #837b70;
+}
+
+.main-button {
+  width: 100%;
+  margin-top: 30px;
+  padding: 16px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  background: linear-gradient(135deg, #d7b878, #a9844c);
+  color: #211f1b;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.main-button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.forgot {
+  display: block;
+  margin: 20px auto 0;
+  padding: 5px;
+  border: none;
+  background: transparent;
+  color: #c9a96e;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.message {
+  display: none;
+  margin-top: 22px;
+  padding: 13px;
+  border: 1px solid rgba(201,169,110,.4);
+  color: #e6d3ad;
+  font-size: 12px;
+  line-height: 1.9;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.message.show {
+  display: block;
+}
+
+.message.error {
+  border-color: rgba(190,90,75,.6);
+  color: #e8a49a;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 35px;
+  color: #b9afa1;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+
+.footer {
+  margin-top: 65px;
+  color: #756d60;
+  font: 9px Georgia, serif;
+  letter-spacing: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width: 500px) {
+  .container {
+    margin-top: 35px;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <a href="./index.html" class="logo">ÉTRUVE</a>
+</header>
+
+<main class="container">
+
+  <div class="brand-sub">WELCOME TO ÉTRUVE</div>
+
+  <h1 id="pageTitle">ログイン</h1>
+
+  <p class="description" id="pageDescription">
+    アカウントにログインしてください。
+  </p>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" id="loginTab">
+      ログイン
+    </button>
+    <button class="tab" id="signupTab">
+      新規登録
+    </button>
+  </div>
+
+  <form class="form" id="authForm">
+
+    <div class="field">
+      <label for="email">メールアドレス</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="example@email.com"
+        autocomplete="email"
+        required
+      >
+    </div>
+
+    <div class="field" id="passwordField">
+      <label for="password">パスワード</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="パスワードを入力"
+        autocomplete="current-password"
+        minlength="8"
+        required
+      >
+    </div>
+
+    <div class="field" id="confirmField" hidden>
+      <label for="confirmPassword">パスワード（確認）</label>
+      <input
+        type="password"
+        id="confirmPassword"
+        placeholder="もう一度入力"
+        autocomplete="new-password"
+        minlength="8"
+      >
+    </div>
+
+    <button class="main-button" id="submitButton" type="submit">
+      ログイン
+    </button>
+
+  </form>
+
+  <button class="forgot" id="forgotButton">
+    パスワードを忘れた方はこちら
+  </button>
+
+  <div class="message" id="message" role="status"></div>
+
+  <a href="./index.html" class="back-link">
+    ← サイトに戻る
+  </a>
+
+  <div class="footer">
+    THE ART OF DISCOVERY
+  </div>
+
+</main>
+
+<script>
+
+/* =========================
+   SUPABASE CONNECTION
+========================= */
+
+const SUPABASE_URL =
+  "https://soqoegeahclxxcnvugod.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const $ = id => document.getElementById(id);
+
+let currentMode = "login";
+let busy = false;
+
+const redirectUrl = new URL(
+  "./login.html",
+  window.location.href
+).href;
+
+/* =========================
+   MESSAGE
+========================= */
+
+function showMessage(message, error = false) {
+
+  const box = $("message");
+
+  box.textContent = message;
+  box.className = "message show";
+
+  if(error) {
+    box.classList.add("error");
+  }
+
+}
+
+function hideMessage() {
+
+  $("message").className = "message";
+
+}
+
+/* =========================
+   SCREEN CHANGE
+========================= */
+
+function setMode(mode) {
+
+  currentMode = mode;
+
+  hideMessage();
+
+  $("tabs").hidden = mode === "forgot" || mode === "reset";
+
+  $("forgotButton").hidden = mode !== "login";
+
+  $("confirmField").hidden = mode !== "signup";
+
+  $("passwordField").hidden = mode === "forgot";
+
+  $("password").required =
+    mode !== "forgot";
+
+  $("confirmPassword").required =
+    mode === "signup";
+
+  $("loginTab").classList.toggle(
+    "active",
+    mode === "login"
+  );
+
+  $("signupTab").classList.toggle(
+    "active",
+    mode === "signup"
+  );
+
+  if(mode === "login") {
+
+    $("pageTitle").textContent = "ログイン";
+
+    $("pageDescription").textContent =
+      "アカウントにログインしてください。";
+
+    $("submitButton").textContent = "ログイン";
+
+    $("password").autocomplete = "current-password";
+
+  }
+
+  if(mode === "signup") {
+
+    $("pageTitle").textContent = "新規登録";
+
+    $("pageDescription").textContent =
+      "メールアドレスとパスワードを登録してください。";
+
+    $("submitButton").textContent = "アカウントを作成";
+
+    $("password").autocomplete = "new-password";
+
+  }
+
+  if(mode === "forgot") {
+
+    $("pageTitle").textContent =
+      "パスワード再設定";
+
+    $("pageDescription").textContent =
+      "登録したメールアドレスを入力してください。";
+
+    $("submitButton").textContent =
+      "再設定メールを送信";
+
+  }
+
+  if(mode === "reset") {
+
+    $("pageTitle").textContent =
+      "新しいパスワード";
+
+    $("pageDescription").textContent =
+      "新しいパスワードを設定してください。";
+
+    $("passwordField").hidden = false;
+    $("password").required = true;
+    $("password").autocomplete = "new-password";
+
+    $("submitButton").textContent =
+      "パスワードを変更";
+
+  }
+
+}
+
+/* =========================
+   TAB BUTTONS
+========================= */
+
+$("loginTab").addEventListener("click", () => {
+  setMode("login");
+});
+
+$("signupTab").addEventListener("click", () => {
+  setMode("signup");
+});
+
+$("forgotButton").addEventListener("click", () => {
+  setMode("forgot");
+});
+
+/* =========================
+   BUTTON LOADING
+========================= */
+
+function setBusy(value) {
+
+  busy = value;
+
+  $("submitButton").disabled = value;
+
+  if(value) {
+    $("submitButton").textContent = "処理中...";
+  } else {
+    $("submitButton").disabled = false;
+  }
+
+}
+
+/* =========================
+   LOGIN / SIGNUP / RESET
+========================= */
+
+$("authForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    if(busy) return;
+
+    hideMessage();
+
+    const email = $("email").value.trim();
+
+    const password = $("password").value;
+
+    setBusy(true);
+
+    try {
+
+      /* LOGIN */
+
+      if(currentMode === "login") {
+
+        const { error } = await db.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if(error) throw error;
+
+        showMessage("ログインしました。移動します...");
+
+        window.location.href = "./index.html";
+
+        return;
+
+      }
+
+      /* SIGNUP */
+
+      if(currentMode === "signup") {
+
+        const confirmPassword =
+          $("confirmPassword").value;
+
+        if(password.length < 8) {
+          throw new Error(
+            "パスワードは8文字以上で設定してください。"
+          );
+        }
+
+        if(password !== confirmPassword) {
+          throw new Error(
+            "確認用パスワードが一致しません。"
+          );
+        }
+
+        const { data, error } = await db.auth.signUp({
+
+          email,
+          password,
+
+          options: {
+            emailRedirectTo: redirectUrl
+          }
+
+        });
+
+        if(error) throw error;
+
+        if(data.session) {
+
+          showMessage(
+            "登録が完了しました。トップページへ移動します。"
+          );
+
+          window.location.href = "./index.html";
+
+        } else {
+
+          showMessage(
+            "登録を受け付けました。確認メールを送信しました。メール内のリンクを開いて登録を完了してください。"
+          );
+
+          $("authForm").reset();
+
+        }
+
+        return;
+
+      }
+
+      /* FORGOT PASSWORD */
+
+      if(currentMode === "forgot") {
+
+        const { error } =
+          await db.auth.resetPasswordForEmail(email, {
+            redirectTo: redirectUrl
+          });
+
+        if(error) throw error;
+
+        showMessage(
+          "パスワード再設定用のメールを送信しました。メールをご確認ください。"
+        );
+
+        return;
+
+      }
+
+      /* UPDATE PASSWORD */
+
+      if(currentMode === "reset") {
+
+        if(password.length < 8) {
+          throw new Error(
+            "パスワードは8文字以上で設定してください。"
+          );
+        }
+
+        const { error } =
+          await db.auth.updateUser({
+            password
+          });
+
+        if(error) throw error;
+
+        showMessage(
+          "パスワードを変更しました。ログイン画面に戻ります。"
+        );
+
+        setTimeout(() => {
+          setMode("login");
+          $("authForm").reset();
+        }, 1800);
+
+        return;
+
+      }
+
+    } catch(error) {
+
+      console.error(error);
+
+      let message = error.message || "処理に失敗しました。";
+
+      if(message.includes("Invalid login credentials")) {
+        message = "メールアドレスまたはパスワードが違います。";
+      }
+
+      if(message.includes("User already registered")) {
+        message = "このメールアドレスはすでに登録されています。";
+      }
+
+      if(message.includes("Password should be")) {
+        message = "パスワードは8文字以上で設定してください。";
+      }
+
+      showMessage(message, true);
+
+    } finally {
+
+      setBusy(false);
+
+      if(currentMode === "login") {
+        $("submitButton").textContent = "ログイン";
+      }
+
+      if(currentMode === "signup") {
+        $("submitButton").textContent = "アカウントを作成";
+      }
+
+      if(currentMode === "forgot") {
+        $("submitButton").textContent = "再設定メールを送信";
+      }
+
+      if(currentMode === "reset") {
+        $("submitButton").textContent = "パスワードを変更";
+      }
+
+    }
+
+  }
+);
+
+/* =========================
+   AUTH STATE
+========================= */
+
+db.auth.onAuthStateChange((event, session) => {
+
+  if(event === "PASSWORD_RECOVERY") {
+
+    setMode("reset");
+
+    showMessage(
+      "新しいパスワードを設定してください。"
+    );
+
+    return;
+
+  }
+
+});
+
+/* =========================
+   INITIAL SESSION CHECK
+========================= */
+
+async function initialize() {
+
+  const { data, error } =
+    await db.auth.getSession();
+
+  if(error) {
+    console.error(error);
+    return;
+  }
+
+  const hash = window.location.hash;
+
+  // パスワード再設定リンクから来た場合
+  if(
+    hash.includes("type=recovery") ||
+    hash.includes("error=")
+  ) {
+
+    if(hash.includes("type=recovery")) {
+
+      setMode("reset");
+
+      showMessage(
+        "新しいパスワードを設定してください。"
+      );
+
+    } else {
+
+      showMessage(
+        "リンクが無効か期限切れです。再設定メールをもう一度送信してください。",
+        true
+      );
+
+    }
+
+    return;
+
+  }
+
+  // すでにログイン済みならトップページへ
+  if(data.session) {
+
+    window.location.href = "./index.html";
+
+  }
+
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
