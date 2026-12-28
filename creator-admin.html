@@ -120,6 +120,43 @@ textarea{
 .message.error{
   border-color:#b45d50;color:#a34c42;
 }
+
+/* PROFILE IMAGE */
+
+.avatar-area{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  margin-bottom:30px;
+}
+.avatar-preview{
+  width:150px;
+  height:150px;
+  border:1px solid var(--line);
+  background:#b9aa91;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  color:#fff;
+  font:64px Georgia,serif;
+}
+.avatar-preview img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.file-button{
+  display:inline-block;
+  padding:12px 28px;
+  border:1px solid var(--gold);
+  color:#80643a;
+  background:transparent;
+  font-size:12px;
+  cursor:pointer;
+}
+.file-input{display:none}
 .footer{
   margin-top:45px;text-align:center;
   color:#938878;font:9px Georgia,serif;
@@ -152,6 +189,31 @@ textarea{
   <form class="panel" id="profileForm">
 
     <h2 class="section-title">基本情報</h2>
+
+    <!-- PROFILE IMAGE -->
+
+    <div class="avatar-area">
+
+      <div class="avatar-preview" id="avatarPreview">
+        H
+      </div>
+
+      <label for="avatarFile" class="file-button">
+        写真を選ぶ
+      </label>
+
+      <input
+        id="avatarFile"
+        class="file-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+      >
+
+      <p class="hint">
+        JPG・PNG・WEBP・GIF（10MBまで）
+      </p>
+
+    </div>
 
     <div class="field">
       <label for="displayName">クリエイター名 *</label>
@@ -231,6 +293,7 @@ textarea{
 </main>
 
 <script>
+
 /* SUPABASE */
 
 const SUPABASE_URL =
@@ -244,27 +307,118 @@ const db = window.supabase.createClient(
   SUPABASE_ANON_KEY
 );
 
+/* IMAGE API */
+
+const IMAGE_API =
+  "https://etruve-image-api.excellentree-55.workers.dev/";
+
 /* ELEMENTS */
 
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let creatorId = null;
+let avatarUrl = "";
+let selectedFile = null;
+let previewUrl = null;
 
 /* MESSAGE */
 
 function showMessage(message, error = false) {
   const box = $("message");
+
   box.textContent = message;
   box.className = "message show";
 
-  if(error) box.classList.add("error");
+  if(error) {
+    box.classList.add("error");
+  }
 }
+
+/* AVATAR PREVIEW */
+
+function showAvatar(url, fallback = "H") {
+  const preview = $("avatarPreview");
+
+  preview.innerHTML = "";
+
+  if(url) {
+    const img = document.createElement("img");
+
+    img.src = url;
+    img.alt = "プロフィール画像";
+
+    img.onerror = () => {
+      preview.textContent = fallback;
+    };
+
+    preview.appendChild(img);
+
+  } else {
+    preview.textContent = fallback;
+  }
+}
+
+/* SELECT IMAGE */
+
+$("avatarFile").addEventListener("change", event => {
+
+  const file = event.target.files[0];
+
+  if(!file) return;
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif"
+  ];
+
+  if(!allowedTypes.includes(file.type)) {
+    showMessage(
+      "JPG・PNG・WEBP・GIF形式の画像を選んでください。",
+      true
+    );
+
+    event.target.value = "";
+    return;
+  }
+
+  if(file.size > 10 * 1024 * 1024) {
+    showMessage(
+      "画像は10MB以内にしてください。",
+      true
+    );
+
+    event.target.value = "";
+    return;
+  }
+
+  selectedFile = file;
+
+  if(previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+  }
+
+  previewUrl = URL.createObjectURL(file);
+
+  showAvatar(
+    previewUrl,
+    $("displayName").value.trim().charAt(0) || "H"
+  );
+
+  showMessage(
+    "画像を選択しました。保存ボタンを押してください。"
+  );
+
+});
 
 /* LOAD PROFILE */
 
 async function initialize() {
+
   try {
+
     const { data, error } = await db.auth.getSession();
 
     if(error) throw error;
@@ -285,7 +439,9 @@ async function initialize() {
     if(creatorError) throw creatorError;
 
     if(creator) {
+
       creatorId = creator.id;
+      avatarUrl = creator.avatar_url || "";
 
       $("displayName").value = creator.display_name || "";
       $("genre").value = creator.genre || "";
@@ -297,70 +453,171 @@ async function initialize() {
       $("contact").value = creator.contact_url || "";
       $("published").checked = !!creator.is_published;
 
-      $("saveButton").textContent = "プロフィールを更新する";
+      showAvatar(
+        avatarUrl,
+        creator.display_name?.charAt(0) || "H"
+      );
+
+      $("saveButton").textContent =
+        "プロフィールを更新する";
     }
 
   } catch(error) {
-    console.error(error);
+
+    console.error("読み込みエラー:", error);
 
     showMessage(
       "プロフィールを読み込めませんでした。設定を確認してください。",
       true
     );
+
   }
+
 }
 
 /* CREATE SLUG */
 
 function createSlug(name) {
+
   return "creator-" +
     name.trim().toLowerCase()
       .replace(/[^a-z0-9-]/g, "")
       .slice(0, 30) +
     "-" +
     currentUser.id.slice(0, 8);
+
+}
+
+/* UPLOAD AVATAR */
+
+async function uploadAvatar() {
+
+  // 最新のログイン情報を取得
+
+  const { data, error } = await db.auth.getSession();
+
+  if(error) throw error;
+
+  const session = data.session;
+
+  if(!session) {
+    throw new Error(
+      "ログイン状態を確認できません。もう一度ログインしてください。"
+    );
+  }
+
+  const extension = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif"
+  }[selectedFile.type];
+
+  // 拡張子はWorker側で付けるため含めない
+
+  const filename =
+    "creator-" +
+    session.user.id.replace(/-/g, "") +
+    "-" +
+    Date.now();
+
+  const formData = new FormData();
+
+  formData.append("file", selectedFile);
+  formData.append("filename", filename);
+
+  const response = await fetch(IMAGE_API, {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + session.access_token
+    },
+    body: formData
+  });
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch(error) {
+    throw new Error(
+      "画像サーバーから正しい応答がありませんでした。"
+    );
+  }
+
+  if(!response.ok || !result.success || !result.url) {
+    throw new Error(
+      result.error || "画像をアップロードできませんでした。"
+    );
+  }
+
+  return result.url;
+
 }
 
 /* SAVE PROFILE */
 
 $("profileForm").addEventListener("submit", async event => {
+
   event.preventDefault();
 
   if(!currentUser) return;
 
   const button = $("saveButton");
+
   button.disabled = true;
   button.textContent = "保存中...";
 
   const displayName = $("displayName").value.trim();
 
   if(!displayName) {
-    showMessage("クリエイター名を入力してください。", true);
+
+    showMessage(
+      "クリエイター名を入力してください。",
+      true
+    );
+
     button.disabled = false;
+
     button.textContent = creatorId
       ? "プロフィールを更新する"
       : "保存する";
+
     return;
   }
 
-  const profile = {
-    user_id: currentUser.id,
-    display_name: displayName,
-    genre: $("genre").value.trim(),
-    bio: $("bio").value.trim(),
-    introduction: $("introduction").value.trim(),
-    website_url: $("website").value.trim(),
-    shop_url: $("shop").value.trim(),
-    instagram_url: $("instagram").value.trim(),
-    contact_url: $("contact").value.trim(),
-    is_published: $("published").checked,
-    updated_at: new Date().toISOString()
-  };
-
   try {
+
+    // 画像が選択されていたらアップロード
+
+    if(selectedFile) {
+
+      button.textContent = "画像をアップロード中...";
+
+      avatarUrl = await uploadAvatar();
+
+    }
+
+    button.textContent = "プロフィールを保存中...";
+
+    const profile = {
+      user_id: currentUser.id,
+      display_name: displayName,
+      genre: $("genre").value.trim(),
+      bio: $("bio").value.trim(),
+      introduction: $("introduction").value.trim(),
+      website_url: $("website").value.trim(),
+      shop_url: $("shop").value.trim(),
+      instagram_url: $("instagram").value.trim(),
+      contact_url: $("contact").value.trim(),
+      avatar_url: avatarUrl || null,
+      is_published: $("published").checked,
+      updated_at: new Date().toISOString()
+    };
+
     let result;
 
     if(creatorId) {
+
       result = await db
         .from("creators")
         .update(profile)
@@ -368,7 +625,9 @@ $("profileForm").addEventListener("submit", async event => {
         .eq("user_id", currentUser.id)
         .select("id")
         .single();
+
     } else {
+
       profile.slug = createSlug(displayName);
 
       result = await db
@@ -376,21 +635,36 @@ $("profileForm").addEventListener("submit", async event => {
         .insert(profile)
         .select("id")
         .single();
+
     }
 
     if(result.error) throw result.error;
 
     creatorId = result.data.id;
 
+    selectedFile = null;
+    $("avatarFile").value = "";
+
+    if(previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
+
+    showAvatar(
+      avatarUrl,
+      displayName.charAt(0) || "H"
+    );
+
     showMessage("プロフィールを保存しました！");
 
     button.textContent = "プロフィールを更新する";
 
   } catch(error) {
+
     console.error("保存エラー:", error);
 
     showMessage(
-      "保存できませんでした。データベースの権限設定を確認してください。",
+      error.message || "保存できませんでした。設定を確認してください。",
       true
     );
 
@@ -399,13 +673,17 @@ $("profileForm").addEventListener("submit", async event => {
       : "保存する";
 
   } finally {
+
     button.disabled = false;
+
   }
+
 });
 
 /* START */
 
 initialize();
+
 </script>
 
 </body>
