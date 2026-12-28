@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ee">
+<title>CREATOR CLAIMS | ÉTRUVE ADMIN</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#f5f3ee;
+  color:#222;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  background:#171717;
+  color:#fff;
+  padding:22px 20px;
+}
+
+.header-inner{
+  max-width:900px;
+  margin:auto;
+}
+
+.logo{
+  font-family:Georgia,serif;
+  font-size:24px;
+  letter-spacing:4px;
+}
+
+.sub{
+  margin-top:7px;
+  color:#c8b78d;
+  font-size:10px;
+  letter-spacing:3px;
+}
+
+main{
+  max-width:900px;
+  margin:35px auto;
+  padding:0 18px;
+}
+
+.heading{
+  font-family:Georgia,serif;
+  font-size:27px;
+  letter-spacing:1px;
+}
+
+.description{
+  color:#777;
+  font-size:13px;
+  line-height:1.8;
+  margin-bottom:28px;
+}
+
+.toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:18px;
+}
+
+.count{
+  font-size:13px;
+  color:#777;
+}
+
+button{
+  border:0;
+  cursor:pointer;
+  font-size:13px;
+}
+
+.refresh{
+  padding:11px 17px;
+  background:#222;
+  color:#fff;
+}
+
+.card{
+  background:#fff;
+  border:1px solid #e5e0d6;
+  padding:22px;
+  margin-bottom:15px;
+}
+
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.creator-name{
+  font-family:Georgia,serif;
+  font-size:21px;
+}
+
+.status{
+  font-size:10px;
+  letter-spacing:1px;
+  padding:6px 10px;
+  background:#f4eee0;
+  color:#806b43;
+}
+
+.info{
+  margin-top:20px;
+  font-size:12px;
+  line-height:1.9;
+  color:#777;
+  overflow-wrap:anywhere;
+}
+
+.message{
+  margin-top:17px;
+  padding:15px;
+  background:#f7f6f2;
+  font-size:13px;
+  line-height:1.8;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.approve{
+  background:#222;
+  color:#fff;
+  padding:13px 22px;
+  flex:1;
+}
+
+.reject{
+  background:#eee;
+  color:#555;
+  padding:13px 22px;
+  flex:1;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.empty{
+  background:#fff;
+  padding:50px 20px;
+  text-align:center;
+  color:#888;
+  font-size:13px;
+}
+
+.notice{
+  padding:15px;
+  background:#fff;
+  font-size:13px;
+  line-height:1.8;
+  margin-bottom:20px;
+}
+
+.error{
+  color:#a33;
+}
+
+footer{
+  text-align:center;
+  color:#aaa;
+  font-size:10px;
+  letter-spacing:2px;
+  padding:40px 10px;
+}
+
+@media(max-width:500px){
+  main{margin-top:25px}
+  .card{padding:17px}
+  .creator-name{font-size:18px}
+  .actions button{padding:13px 8px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">ÉTRUVE</div>
+    <div class="sub">ADMINISTRATION</div>
+  </div>
+</header>
+
+<main>
+
+  <div class="heading">CREATOR CLAIMS</div>
+
+  <div class="description">
+    クリエイタープロフィールの所有権移譲申請を管理します。<br>
+    本人確認を行ったうえで、承認してください。
+  </div>
+
+  <div id="notice" class="notice">
+    ログイン状態を確認しています...
+  </div>
+
+  <div class="toolbar">
+    <div class="count" id="count">申請を読み込み中...</div>
+    <button class="refresh" id="refreshButton" type="button">
+      再読み込み
+    </button>
+  </div>
+
+  <div id="claims"></div>
+
+</main>
+
+<footer>ÉTRUVE ADMINISTRATION</footer>
+
+<script>
+const SUPABASE_URL =
+  "https://soqoegeahclxxcnvugod.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const notice = document.getElementById("notice");
+const claimsArea = document.getElementById("claims");
+const countArea = document.getElementById("count");
+const refreshButton = document.getElementById("refreshButton");
+
+let currentUser = null;
+let busy = false;
+
+function showNotice(message, isError = false){
+  notice.textContent = message;
+  notice.className = isError
+    ? "notice error"
+    : "notice";
+}
+
+function makeElement(tag, className, value){
+  const el = document.createElement(tag);
+  if(className) el.className = className;
+  if(value !== undefined) el.textContent = value;
+  return el;
+}
+
+async function initialize(){
+
+  const {data, error} = await db.auth.getSession();
+
+  if(error){
+    showNotice("ログイン状態を確認できませんでした。", true);
+    return;
+  }
+
+  currentUser = data.session?.user;
+
+  if(!currentUser){
+    location.href = "./login.html";
+    return;
+  }
+
+  // 管理者かどうかを確認
+  const {data: admin, error: adminError} = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if(adminError || !admin){
+    showNotice("管理者権限がありません。", true);
+    refreshButton.disabled = true;
+    return;
+  }
+
+  showNotice("管理者としてログインしています。");
+
+  await loadClaims();
+}
+
+async function loadClaims(){
+
+  claimsArea.replaceChildren();
+  countArea.textContent = "読み込み中...";
+
+  const {data, error} = await db
+    .from("creator_claim_requests")
+    .select(`
+      id,
+      creator_id,
+      requester_user_id,
+      message,
+      status,
+      created_at,
+      creators (
+        display_name,
+        slug
+      )
+    `)
+    .eq("status", "pending")
+    .order("created_at", {ascending:false});
+
+  if(error){
+    countArea.textContent = "取得エラー";
+    showNotice(
+      "申請一覧を取得できませんでした：" + error.message,
+      true
+    );
+    return;
+  }
+
+  countArea.textContent = data.length + " 件の未処理申請";
+
+  if(data.length === 0){
+    claimsArea.appendChild(
+      makeElement("div", "empty", "現在、未処理の申請はありません。")
+    );
+    return;
+  }
+
+  data.forEach(request => {
+    claimsArea.appendChild(createClaimCard(request));
+  });
+}
+
+function createClaimCard(request){
+
+  const card = makeElement("section", "card");
+
+  const top = makeElement("div", "card-top");
+
+  const creatorName = request.creators?.display_name
+    || "名前未登録";
+
+  top.appendChild(
+    makeElement("div", "creator-name", creatorName)
+  );
+
+  top.appendChild(
+    makeElement("div", "status", "PENDING")
+  );
+
+  card.appendChild(top);
+
+  const info = makeElement("div", "info");
+
+  const date = request.created_at
+    ? new Date(request.created_at).toLocaleString("ja-JP")
+    : "不明";
+
+  info.textContent =
+    "申請日時： " + date + "\n" +
+    "プロフィールID： " + request.creator_id + "\n" +
+    "申請者ID： " + request.requester_user_id + "\n" +
+    "プロフィールslug： " +
+    (request.creators?.slug || "未設定");
+
+  card.appendChild(info);
+
+  card.appendChild(
+    makeElement(
+      "div",
+      "message",
+      request.message || "申請メッセージはありません。"
+    )
+  );
+
+  const actions = makeElement("div", "actions");
+
+  const approveButton = makeElement(
+    "button",
+    "approve",
+    "承認する"
+  );
+
+  approveButton.type = "button";
+
+  approveButton.addEventListener("click", () => {
+    approveClaim(request, approveButton);
+  });
+
+  const rejectButton = makeElement(
+    "button",
+    "reject",
+    "却下する"
+  );
+
+  rejectButton.type = "button";
+
+  rejectButton.addEventListener("click", () => {
+    rejectClaim(request, rejectButton);
+  });
+
+  actions.append(approveButton, rejectButton);
+  card.appendChild(actions);
+
+  return card;
+}
+
+async function approveClaim(request, button){
+
+  if(busy) return;
+
+  const confirmed = confirm(
+    "本人確認は完了していますか？\n\n" +
+    "承認すると、このプロフィールの所有権が申請者に移ります。"
+  );
+
+  if(!confirmed) return;
+
+  busy = true;
+  button.disabled = true;
+  button.textContent = "承認中...";
+
+  const {data, error} = await db.rpc(
+    "approve_creator_claim",
+    {
+      p_request_id: request.id,
+      p_admin_note: "管理者による本人確認後に承認"
+    }
+  );
+
+  busy = false;
+
+  if(error){
+    alert("承認に失敗しました。\n" + error.message);
+    button.disabled = false;
+    button.textContent = "承認する";
+    return;
+  }
+
+  if(!data?.success){
+    alert("承認結果を確認できませんでした。");
+    button.disabled = false;
+    button.textContent = "承認する";
+    return;
+  }
+
+  alert("所有権の移譲が完了しました！");
+  await loadClaims();
+}
+
+async function rejectClaim(request, button){
+
+  if(busy) return;
+
+  const confirmed = confirm(
+    "この申請を却下しますか？"
+  );
+
+  if(!confirmed) return;
+
+  busy = true;
+  button.disabled = true;
+  button.textContent = "処理中...";
+
+  const {error} = await db
+    .from("creator_claim_requests")
+    .update({
+      status: "rejected",
+      reviewed_by: currentUser.id,
+      reviewed_at: new Date().toISOString(),
+      admin_note: "管理者による確認の結果、却下"
+    })
+    .eq("id", request.id)
+    .eq("status", "pending");
+
+  busy = false;
+
+  if(error){
+    alert("却下に失敗しました。\n" + error.message);
+    button.disabled = false;
+    button.textContent = "却下する";
+    return;
+  }
+
+  alert("申請を却下しました。");
+  await loadClaims();
+}
+
+refreshButton.addEventListener("click", loadClaims);
+
+initialize();
+
+</script>
+
+</body>
+</html>
