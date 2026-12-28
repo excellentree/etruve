@@ -320,6 +320,32 @@ const $ = id => document.getElementById(id);
 let currentMode = "login";
 let busy = false;
 
+// ログイン後の移動先
+function getRedirectUrl(){
+
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  const target = params.get("redirect");
+
+  if(!target) return "./index.html";
+
+  try {
+    const url = new URL(target, window.location.href);
+
+    // 同じサイト内だけ許可
+    if(url.origin !== window.location.origin) {
+      return "./index.html";
+    }
+
+    return url.href;
+
+  } catch {
+    return "./index.html";
+  }
+}
+
 const redirectUrl = new URL(
   "./login.html",
   window.location.href
@@ -509,7 +535,7 @@ $("authForm").addEventListener(
 
         showMessage("ログインしました。移動します...");
 
-        window.location.href = "./index.html";
+        window.location.href = getRedirectUrl();
 
         return;
 
@@ -553,7 +579,7 @@ $("authForm").addEventListener(
             "登録が完了しました。トップページへ移動します。"
           );
 
-          window.location.href = "./index.html";
+          window.location.href = getRedirectUrl();
 
         } else {
 
