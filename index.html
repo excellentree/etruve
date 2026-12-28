@@ -798,7 +798,37 @@ html.intro-seen .daily { display: block; }
     z-index: 90;
     background: var(--ivory);
   }
+/* HEADER LOGIN */
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.header-auth-link {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  transition: color .3s ease;
+}
+
+.header-auth-link:hover {
+  color: #9e7d4b;
+}
+
+@media (max-width:700px) {
+  .header-actions {
+    gap: 16px;
+  }
+
+  .header-auth-link {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+}
   .home-logo { font-size: 21px; }
   .menu-button { width: 42px; height: 42px; }
   .site-menu { padding: 0 6%; }
@@ -915,7 +945,12 @@ html.intro-seen .daily { display: block; }
 <section class="daily" id="daily">
 
   <header class="home-header" id="homeTop">
-    <a href="#homeTop" class="home-logo">ÉTRUVE</a>
+  <a href="#homeTop" class="home-logo">ÉTRUVE</a>
+
+  <div class="header-actions">
+    <a href="./login.html" id="headerAuthLink" class="header-auth-link">
+      ログイン
+    </a>
 
     <button
       class="menu-button"
@@ -1154,7 +1189,32 @@ const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
+/* HEADER AUTH STATUS */
 
+const headerAuthLink =
+  document.getElementById("headerAuthLink");
+
+async function updateHeaderAuth() {
+  const {
+    data: { session }
+  } = await db.auth.getSession();
+
+  if (session) {
+    headerAuthLink.textContent = "マイページ";
+    headerAuthLink.href = "./mypage.html";
+  } else {
+    headerAuthLink.textContent = "ログイン";
+    headerAuthLink.href = "./login.html";
+  }
+}
+
+// 初回確認
+updateHeaderAuth();
+
+// ログイン・ログアウト時にも自動更新
+db.auth.onAuthStateChange(() => {
+  updateHeaderAuth();
+});
 
 /* ELEMENTS */
 
