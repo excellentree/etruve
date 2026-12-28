@@ -195,6 +195,67 @@ body {
   border-color: var(--charcoal);
 }
 
+/* CREATOR CLAIM */
+
+.claim-section {
+  margin-top: 28px;
+  padding: 22px;
+  border: 1px solid rgba(158,125,75,.35);
+  background: rgba(255,255,255,.35);
+}
+
+.claim-title {
+  color: #9e7d4b;
+  font-family: Georgia,serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.claim-text {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2;
+}
+
+.claim-input {
+  width: 100%;
+  min-height: 90px;
+  margin-top: 15px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.claim-button {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--gold);
+  background: var(--charcoal);
+  color: var(--ivory);
+  font-size: 12px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.claim-button:disabled {
+  opacity: .5;
+}
+
+.claim-message {
+  margin-top: 12px;
+  color: #806b43;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
 /* SECTION */
 
 .section {
@@ -498,6 +559,44 @@ body {
 
           <div class="social-links" id="socialLinks">
           </div>
+        
+<div id="claimArea" class="claim-section hidden">
+
+  <div class="claim-title">
+    CLAIM THIS PROFILE
+  </div>
+
+  <p class="claim-text" id="claimDescription">
+    このプロフィールがご自身のものである場合、
+    所有権の確認を申請できます。
+  </p>
+
+  <div id="claimFormArea" class="hidden">
+
+    <textarea
+      id="claimMessage"
+      class="claim-input"
+      maxlength="1000"
+      placeholder="ご本人であることを確認するための情報を入力してください。"
+    ></textarea>
+
+    <button
+      type="button"
+      class="claim-button"
+      id="claimSubmit"
+    >
+      所有権を申請する
+    </button>
+
+  </div>
+
+  <div
+    id="claimResult"
+    class="claim-message"
+    aria-live="polite"
+  ></div>
+
+</div>
 
         </div>
 
@@ -723,6 +822,7 @@ async function loadCreator() {
       .from("creators")
       .select(`
         id,
+        user_id,
         display_name,
         slug,
         genre,
@@ -825,7 +925,9 @@ async function loadCreator() {
 
     addSocialLink("CONTACT", creator.contact_url);
 
+    /* CLAIM REQUEST */
 
+await setupClaimRequest(creator);
     /* EXHIBITION LINK */
 
     exhibitionButton.href =
@@ -998,6 +1100,163 @@ async function loadWorks(creatorId, shopUrl) {
 
 }
 
+
+/* =========================
+   CREATOR CLAIM REQUEST
+========================= */
+
+async function setupClaimRequest(creator) {
+
+  const area = document.getElementById("claimArea");
+  const formArea = document.getElementById("claimFormArea");
+  const description = document.getElementById("claimDescription");
+  const result = document.getElementById("claimResult");
+  const submitButton = document.getElementById("claimSubmit");
+
+  // 既に所有者がいるプロフィールは申請不可
+  if(creator.user_id) return;
+
+  area.classList.remove("hidden");
+
+  // ログイン状態を確認
+  const { data, error } = await db.auth.getSession();
+
+  if(error) {
+    result.textContent = "ログイン状態を確認できませんでした。";
+    return;
+  }
+
+  const session = data.session;
+
+  // 未ログインの場合
+  if(!session) {
+
+    description.textContent =
+      "所有権を申請するにはログインが必要です。";
+
+    const loginLink = document.createElement("a");
+
+    const currentPage =
+      window.location.pathname + window.location.search;
+
+    loginLink.href =
+      "./login.html?redirect=" +
+      encodeURIComponent(currentPage);
+
+    loginLink.className = "social-link";
+    loginLink.textContent = "ログインして申請する";
+
+    formArea.appendChild(loginLink);
+    formArea.classList.remove("hidden");
+
+    return;
+  }
+
+  // 申請者がプロフィールの所有者なら表示しない
+  if(session.user.id === creator.user_id) {
+    area.classList.add("hidden");
+    return;
+  }
+
+  // 既存の申請を確認
+  const { data: existing, error: existingError } = await db
+    .from("creator_claim_requests")
+    .select("id, status")
+    .eq("creator_id", creator.id)
+    .eq("requester_user_id", session.user.id)
+    .eq("status", "pending")
+    .maybeSingle();
+
+  if(existingError) {
+    result.textContent =
+      "申請状況を確認できませんでした。";
+    return;
+  }
+
+  if(existing) {
+    description.textContent =
+      "このプロフィールへの申請は受付済みです。";
+
+    result.textContent =
+      "現在、管理者による確認をお待ちしています。";
+
+    return;
+  }
+
+  formArea.classList.remove("hidden");
+
+  // 申請送信
+  submitButton.addEventListener("click", async () => {
+
+    const message =
+      document.getElementById("claimMessage").value.trim();
+
+    if(!message) {
+      result.textContent =
+        "本人確認のためのメッセージを入力してください。";
+      return;
+    }
+
+    if(message.length > 1000) {
+      result.textContent =
+        "メッセージは1000文字以内で入力してください。";
+      return;
+    }
+
+    const confirmed = confirm(
+      "このプロフィールの所有権を申請しますか？"
+    );
+
+    if(!confirmed) return;
+
+    submitButton.disabled = true;
+    submitButton.textContent = "送信中...";
+
+    try {
+
+      const { data: latestSession } =
+        await db.auth.getSession();
+
+      const currentUser = latestSession.session?.user;
+
+      if(!currentUser || currentUser.id !== session.user.id) {
+        throw new Error("ログイン状態が変更されました。");
+      }
+
+      const { error } = await db
+        .from("creator_claim_requests")
+        .insert({
+          creator_id: creator.id,
+          requester_user_id: currentUser.id,
+          message: message,
+          status: "pending"
+        });
+
+      if(error) throw error;
+
+      description.textContent =
+        "所有権の申請を受け付けました。";
+
+      result.textContent =
+        "管理者が本人確認を行います。確認が完了するまでお待ちください。";
+
+      formArea.classList.add("hidden");
+
+    } catch(error) {
+
+      console.error("CLAIM ERROR:", error);
+
+      result.textContent =
+        "申請に失敗しました：" + error.message;
+
+      submitButton.disabled = false;
+      submitButton.textContent = "所有権を申請する";
+
+    }
+
+  });
+
+}
 
 /* =========================
    ERROR
