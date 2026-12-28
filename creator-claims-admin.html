@@ -274,10 +274,12 @@ async function initialize(){
 
   currentUser = data.session?.user;
 
-  if(!currentUser){
-    location.href = "./login.html";
-    return;
-  }
+if(!currentUser){
+  location.href =
+    "./login.html?redirect=" +
+    encodeURIComponent("./creator-claims-admin.html");
+  return;
+}
 
   // 管理者かどうかを確認
   const {data: admin, error: adminError} = await db
