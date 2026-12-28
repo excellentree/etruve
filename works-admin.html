@@ -1,0 +1,1140 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f6f2">
+
+<title>MY WORKS | ÉTRUVE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f6f2;
+  color: #222;
+  font-family: Arial, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+header {
+  height: 68px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid #e8e6df;
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  letter-spacing: 4px;
+}
+
+.header-links {
+  display: flex;
+  gap: 22px;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.header-links a {
+  color: #777;
+}
+
+main {
+  width: min(900px, 92%);
+  margin: 48px auto 90px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #a18b61;
+}
+
+h1 {
+  margin: 10px 0 8px;
+  font-family: Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.lead {
+  color: #888;
+  font-size: 12px;
+  line-height: 1.8;
+  margin-bottom: 36px;
+}
+
+.section-title {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+  margin: 0 0 20px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #e9e7e0;
+  padding: 25px;
+  margin-bottom: 45px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  color: #555;
+}
+
+input[type="text"],
+textarea,
+select {
+  width: 100%;
+  border: 1px solid #dddcd5;
+  background: #fff;
+  border-radius: 0;
+  padding: 13px;
+  font-size: 14px;
+  color: #222;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #a18b61;
+}
+
+.image-area {
+  width: 100%;
+  min-height: 180px;
+  border: 1px dashed #ccc8bc;
+  background: #faf9f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+}
+
+.image-area img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  display: none;
+}
+
+.image-placeholder {
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.image-area input {
+  display: none;
+}
+
+.image-note {
+  font-size: 10px;
+  color: #999;
+  margin-top: 8px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #555;
+}
+
+.check-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: #9c865d;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+.btn {
+  border: 1px solid #222;
+  background: #222;
+  color: #fff;
+  padding: 14px 25px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn:hover {
+  opacity: .8;
+}
+
+.btn.secondary {
+  background: #fff;
+  color: #222;
+  border-color: #ccc;
+}
+
+.btn:disabled {
+  opacity: .45;
+  cursor: wait;
+}
+
+.status {
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 15px;
+  color: #777;
+  white-space: pre-wrap;
+}
+
+.status.error {
+  color: #b33b32;
+}
+
+.status.success {
+  color: #567a58;
+}
+
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.work-card {
+  background: #fff;
+  border: 1px solid #e9e7e0;
+  min-width: 0;
+}
+
+.work-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #eee;
+  object-fit: cover;
+  display: block;
+}
+
+.work-info {
+  padding: 16px;
+}
+
+.work-title {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.work-description {
+  font-size: 11px;
+  color: #888;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+
+.work-meta {
+  font-size: 10px;
+  color: #999;
+  margin-bottom: 14px;
+}
+
+.work-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.work-actions button {
+  flex: 1;
+  padding: 10px 5px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  border: 1px solid #ddd;
+  background: #fff;
+  cursor: pointer;
+}
+
+.work-actions button.delete {
+  color: #a33;
+}
+
+.empty {
+  background: #fff;
+  border: 1px solid #e9e7e0;
+  padding: 45px 20px;
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  line-height: 2;
+}
+
+.creator-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 11px;
+  color: #927b52;
+  border-bottom: 1px solid #c8b99c;
+  padding-bottom: 4px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 10px;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #aaa;
+}
+
+@media (max-width: 600px) {
+  header {
+    height: 60px;
+    padding: 0 5%;
+  }
+
+  .logo {
+    font-size: 19px;
+  }
+
+  .header-links {
+    gap: 12px;
+    font-size: 9px;
+  }
+
+  main {
+    margin-top: 35px;
+  }
+
+  h1 {
+    font-size: 29px;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .works-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .work-image {
+    aspect-ratio: 16 / 10;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  .buttons {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="./index.html" class="logo">ÉTRUVE</a>
+
+  <nav class="header-links">
+    <a href="./discover.html">DISCOVER</a>
+    <a href="./mypage.html">MY PAGE</a>
+  </nav>
+</header>
+
+<main>
+
+  <div class="eyebrow">YOUR CREATIVE COLLECTION</div>
+  <h1>MY WORKS</h1>
+
+  <p class="lead">
+    あなたの作品を登録・管理できます。<br>
+    公開した作品は、あなたのクリエイターページに表示されます。
+  </p>
+
+  <div id="loadingMessage" class="status">
+    読み込み中...
+  </div>
+
+  <div id="noCreatorMessage" class="panel hidden">
+    <h2 class="section-title">CREATOR PROFILE</h2>
+    <p class="lead">
+      作品を登録するには、先にクリエイタープロフィールを作成してください。
+    </p>
+    <a href="./creator-admin.html" class="creator-link">
+      CREATE YOUR PROFILE →
+    </a>
+  </div>
+
+  <section id="managementArea" class="hidden">
+
+    <section class="panel" id="editorPanel">
+
+      <h2 class="section-title" id="formHeading">
+        ADD NEW WORK
+      </h2>
+
+      <form id="workForm">
+
+        <div class="form-group">
+          <label>WORK IMAGE</label>
+
+          <label class="image-area" for="imageInput">
+            <img id="imagePreview" alt="作品画像プレビュー">
+
+            <span id="imagePlaceholder" class="image-placeholder">
+              ＋<br>
+              画像を選択してください
+            </span>
+
+            <input
+              type="file"
+              id="imageInput"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+            >
+          </label>
+
+          <div class="image-note">
+            JPG / PNG / WEBP / GIF ・ 最大10MB
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="titleInput">TITLE *</label>
+          <input
+            type="text"
+            id="titleInput"
+            maxlength="150"
+            placeholder="作品タイトル"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="genreInput">GENRE</label>
+          <input
+            type="text"
+            id="genreInput"
+            maxlength="80"
+            placeholder="例：ART / FASHION / CRAFT"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="descriptionInput">DESCRIPTION</label>
+          <textarea
+            id="descriptionInput"
+            maxlength="3000"
+            placeholder="作品について紹介してください"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>PUBLICATION</label>
+          <div class="check-row">
+            <input type="checkbox" id="publishedInput" checked>
+            <span>この作品を公開する</span>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button type="submit" class="btn" id="saveButton">
+            SAVE WORK
+          </button>
+
+          <button
+            type="button"
+            class="btn secondary hidden"
+            id="cancelButton"
+          >
+            CANCEL EDIT
+          </button>
+        </div>
+
+        <div id="formStatus" class="status"></div>
+
+      </form>
+    </section>
+
+    <section>
+      <h2 class="section-title">REGISTERED WORKS</h2>
+
+      <div id="worksStatus" class="status"></div>
+
+      <div id="worksList" class="works-grid"></div>
+
+      <div style="margin-top:30px">
+        <a
+          id="publicPageLink"
+          href="#"
+          target="_blank"
+          class="creator-link"
+        >
+          VIEW YOUR CREATOR PAGE →
+        </a>
+      </div>
+    </section>
+
+  </section>
+
+</main>
+
+<footer>ÉTRUVE · THE ART OF DISCOVERY</footer>
+
+<script>
+const SUPABASE_URL = "https://soqoegeahclxxcnvugod.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
+const WORKER_URL =
+  "https://etruve-image-api.excellentree-55.workers.dev";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let currentUser = null;
+let currentSession = null;
+let creatorId = null;
+let works = [];
+let editingWorkId = null;
+let selectedImage = null;
+let currentImageUrl = "";
+
+const loadingMessage =
+  document.getElementById("loadingMessage");
+
+const noCreatorMessage =
+  document.getElementById("noCreatorMessage");
+
+const managementArea =
+  document.getElementById("managementArea");
+
+const workForm =
+  document.getElementById("workForm");
+
+const imageInput =
+  document.getElementById("imageInput");
+
+const imagePreview =
+  document.getElementById("imagePreview");
+
+const imagePlaceholder =
+  document.getElementById("imagePlaceholder");
+
+const formStatus =
+  document.getElementById("formStatus");
+
+const worksStatus =
+  document.getElementById("worksStatus");
+
+const worksList =
+  document.getElementById("worksList");
+
+const saveButton =
+  document.getElementById("saveButton");
+
+const cancelButton =
+  document.getElementById("cancelButton");
+
+
+// -------------------------
+// HTMLエスケープ
+// -------------------------
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+
+// -------------------------
+// メッセージ表示
+// -------------------------
+
+function showStatus(element, message, type = "") {
+  element.textContent = message;
+  element.className = "status";
+
+  if (type) {
+    element.classList.add(type);
+  }
+}
+
+
+// -------------------------
+// 初期化
+// -------------------------
+
+async function initialize() {
+  try {
+    const {
+      data: { session },
+      error
+    } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (!session) {
+      location.href = "./login.html";
+      return;
+    }
+
+    currentSession = session;
+    currentUser = session.user;
+
+    await loadCreator();
+
+  } catch (error) {
+    loadingMessage.textContent =
+      "読み込みに失敗しました: " + error.message;
+    loadingMessage.classList.add("error");
+  }
+}
+
+
+// -------------------------
+// クリエイター情報取得
+// -------------------------
+
+async function loadCreator() {
+  const { data, error } = await db
+    .from("creators")
+    .select("id, display_name, is_published")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  loadingMessage.classList.add("hidden");
+
+  if (!data) {
+    noCreatorMessage.classList.remove("hidden");
+    return;
+  }
+
+  creatorId = data.id;
+
+  managementArea.classList.remove("hidden");
+
+  document.getElementById("publicPageLink").href =
+    "./creator.html?id=" + encodeURIComponent(creatorId);
+
+  await loadWorks();
+}
+
+
+// -------------------------
+// 作品一覧取得
+// -------------------------
+
+async function loadWorks() {
+  showStatus(worksStatus, "作品を読み込み中...");
+
+  const { data, error } = await db
+    .from("works")
+    .select("*")
+    .eq("creator_id", creatorId)
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    showStatus(
+      worksStatus,
+      "作品の取得に失敗しました: " + error.message,
+      "error"
+    );
+    return;
+  }
+
+  works = data || [];
+
+  renderWorks();
+}
+
+
+// -------------------------
+// 作品一覧表示
+// -------------------------
+
+function renderWorks() {
+  showStatus(worksStatus, "");
+
+  if (!works.length) {
+    worksList.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        まだ作品が登録されていません。<br>
+        最初の作品を登録してみましょう。
+      </div>
+    `;
+    return;
+  }
+
+  worksList.innerHTML = works.map(work => {
+    const image = work.image_url
+      ? `<img class="work-image"
+          src="${escapeHTML(work.image_url)}"
+          alt="${escapeHTML(work.title)}"
+          loading="lazy">`
+      : `<div class="work-image"
+          style="display:flex;align-items:center;justify-content:center;color:#999;font-size:12px">
+          NO IMAGE
+        </div>`;
+
+    const publication = work.is_published
+      ? "公開中"
+      : "下書き";
+
+    return `
+      <article class="work-card">
+        ${image}
+
+        <div class="work-info">
+
+          <div class="work-title">
+            ${escapeHTML(work.title)}
+          </div>
+
+          <div class="work-description">
+            ${escapeHTML(work.description || "説明はありません")}
+          </div>
+
+          <div class="work-meta">
+            ${escapeHTML(work.genre || "ジャンル未設定")}
+            ・ ${publication}
+          </div>
+
+          <div class="work-actions">
+            <button
+              type="button"
+              data-action="edit"
+              data-id="${escapeHTML(work.id)}"
+            >
+              EDIT
+            </button>
+
+            <button
+              type="button"
+              class="delete"
+              data-action="delete"
+              data-id="${escapeHTML(work.id)}"
+            >
+              DELETE
+            </button>
+          </div>
+
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+
+// -------------------------
+// 画像選択・プレビュー
+// -------------------------
+
+imageInput.addEventListener("change", () => {
+  const file = imageInput.files[0];
+
+  if (!file) return;
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    alert("JPG・PNG・WEBP・GIFの画像を選択してください。");
+    imageInput.value = "";
+    selectedImage = null;
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert("画像は10MB以下にしてください。");
+    imageInput.value = "";
+    selectedImage = null;
+    return;
+  }
+
+  selectedImage = file;
+
+  const reader = new FileReader();
+
+  reader.onload = event => {
+    imagePreview.src = event.target.result;
+    imagePreview.style.display = "block";
+    imagePlaceholder.style.display = "none";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+
+// -------------------------
+// 画像アップロード
+// -------------------------
+
+async function uploadWorkImage(file) {
+  if (!currentSession?.access_token) {
+    throw new Error("ログイン情報を確認できません。再ログインしてください。");
+  }
+
+  const extensionMap = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif"
+  };
+
+  if (!extensionMap[file.type]) {
+    throw new Error("対応していない画像形式です。");
+  }
+
+  // ファイル名は毎回新しく作成
+  const filename =
+    "work-" +
+    Date.now() +
+    "-" +
+    crypto.randomUUID().replace(/-/g, "");
+
+  const formData = new FormData();
+
+  formData.append("file", file);
+  formData.append("purpose", "work");
+  formData.append("filename", filename);
+
+  const response = await fetch(WORKER_URL, {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + currentSession.access_token
+    },
+    body: formData
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success || !result.url) {
+    throw new Error(
+      result.error || "画像のアップロードに失敗しました。"
+    );
+  }
+
+  return result.url;
+}
+
+
+// -------------------------
+// 作品登録・更新
+// -------------------------
+
+workForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!creatorId) return;
+
+  const title =
+    document.getElementById("titleInput").value.trim();
+
+  const genre =
+    document.getElementById("genreInput").value.trim();
+
+  const description =
+    document.getElementById("descriptionInput").value.trim();
+
+  const isPublished =
+    document.getElementById("publishedInput").checked;
+
+  if (!title) {
+    showStatus(formStatus, "作品タイトルを入力してください。", "error");
+    return;
+  }
+
+  if (!editingWorkId && !selectedImage) {
+    showStatus(formStatus, "作品画像を選択してください。", "error");
+    return;
+  }
+
+  saveButton.disabled = true;
+  saveButton.textContent = "SAVING...";
+
+  try {
+    let imageUrl = currentImageUrl;
+
+    // 新しい画像が選択されている場合だけアップロード
+    if (selectedImage) {
+      showStatus(formStatus, "画像をアップロードしています...");
+
+      imageUrl = await uploadWorkImage(selectedImage);
+    }
+
+    if (!imageUrl) {
+      throw new Error("作品画像を登録してください。");
+    }
+
+    const payload = {
+      creator_id: creatorId,
+      title,
+      description,
+      genre,
+      image_url: imageUrl,
+      is_published: isPublished,
+      updated_at: new Date().toISOString()
+    };
+
+    let result;
+
+    if (editingWorkId) {
+      // 自分の作品だけ更新
+      result = await db
+        .from("works")
+        .update(payload)
+        .eq("id", editingWorkId)
+        .eq("creator_id", creatorId)
+        .select()
+        .single();
+
+    } else {
+      // 新規作品の表示順
+      const maxOrder = works.reduce(
+        (max, work) =>
+          Math.max(max, Number(work.display_order) || 0),
+        0
+      );
+
+      payload.display_order = maxOrder + 1;
+
+      result = await db
+        .from("works")
+        .insert(payload)
+        .select()
+        .single();
+    }
+
+    if (result.error) throw result.error;
+
+    showStatus(
+      formStatus,
+      editingWorkId
+        ? "作品を更新しました！"
+        : "作品を登録しました！",
+      "success"
+    );
+
+    resetForm();
+
+    await loadWorks();
+
+  } catch (error) {
+    showStatus(
+      formStatus,
+      "保存できませんでした。\n" + error.message,
+      "error"
+    );
+
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "SAVE WORK";
+  }
+});
+
+
+// -------------------------
+// 編集開始
+// -------------------------
+
+function startEdit(id) {
+  const work = works.find(item => item.id === id);
+
+  if (!work) return;
+
+  editingWorkId = work.id;
+  currentImageUrl = work.image_url || "";
+  selectedImage = null;
+
+  document.getElementById("formHeading").textContent =
+    "EDIT WORK";
+
+  document.getElementById("titleInput").value =
+    work.title || "";
+
+  document.getElementById("genreInput").value =
+    work.genre || "";
+
+  document.getElementById("descriptionInput").value =
+    work.description || "";
+
+  document.getElementById("publishedInput").checked =
+    !!work.is_published;
+
+  imageInput.value = "";
+
+  if (currentImageUrl) {
+    imagePreview.src = currentImageUrl;
+    imagePreview.style.display = "block";
+    imagePlaceholder.style.display = "none";
+  } else {
+    imagePreview.style.display = "none";
+    imagePlaceholder.style.display = "block";
+  }
+
+  saveButton.textContent = "UPDATE WORK";
+  cancelButton.classList.remove("hidden");
+
+  showStatus(formStatus, "作品を編集中です。");
+
+  document.getElementById("editorPanel").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+
+// -------------------------
+// 編集キャンセル・フォーム初期化
+// -------------------------
+
+function resetForm() {
+  workForm.reset();
+
+  editingWorkId = null;
+  selectedImage = null;
+  currentImageUrl = "";
+
+  imageInput.value = "";
+  imagePreview.src = "";
+  imagePreview.style.display = "none";
+  imagePlaceholder.style.display = "block";
+
+  document.getElementById("formHeading").textContent =
+    "ADD NEW WORK";
+
+  saveButton.textContent = "SAVE WORK";
+  cancelButton.classList.add("hidden");
+}
+
+cancelButton.addEventListener("click", () => {
+  resetForm();
+  showStatus(formStatus, "");
+});
+
+
+// -------------------------
+// 作品編集・削除
+// -------------------------
+
+worksList.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+
+  if (action === "edit") {
+    startEdit(id);
+    return;
+  }
+
+  if (action === "delete") {
+    const work = works.find(item => item.id === id);
+
+    if (!work) return;
+
+    const confirmed = confirm(
+      `「${work.title}」を削除しますか？\nこの操作は取り消せません。`
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+
+    try {
+      const { error } = await db
+        .from("works")
+        .delete()
+        .eq("id", id)
+        .eq("creator_id", creatorId);
+
+      if (error) throw error;
+
+      if (editingWorkId === id) {
+        resetForm();
+      }
+
+      await loadWorks();
+
+    } catch (error) {
+      alert("削除できませんでした。\n" + error.message);
+      button.disabled = false;
+    }
+  }
+});
+
+
+// -------------------------
+// 起動
+// -------------------------
+
+initialize();
+</script>
+
+</body>
+</html>
