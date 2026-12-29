@@ -244,6 +244,176 @@ h1 {
   font-size: 11px;
   text-align: center;
 }
+  /* =========================
+   CREATOR CLAIM
+========================= */
+.claim-section{
+  margin-top:42px;
+}
+.claim-intro{
+  color:#b9afa1;
+  font-size:12px;
+  line-height:2;
+  margin-bottom:18px;
+}
+.claim-search{
+  display:flex;
+  gap:8px;
+  margin-bottom:15px;
+}
+.claim-search input{
+  flex:1;
+  min-width:0;
+  padding:13px;
+  border:1px solid rgba(201,169,110,.4);
+  background:rgba(0,0,0,.2);
+  color:var(--ivory);
+  font-size:13px;
+  border-radius:0;
+}
+.claim-search input::placeholder{
+  color:#938879;
+}
+.claim-search button,
+.claim-page-button,
+.claim-submit{
+  border:1px solid rgba(201,169,110,.5);
+  background:transparent;
+  color:var(--gold);
+  padding:12px 16px;
+  cursor:pointer;
+}
+.claim-list{
+  display:grid;
+  gap:10px;
+}
+.claim-item{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:14px;
+  border:1px solid rgba(201,169,110,.3);
+  background:rgba(0,0,0,.15);
+}
+.claim-item.selected{
+  border-color:var(--gold);
+  background:rgba(201,169,110,.1);
+}
+.claim-item-info{
+  flex:1;
+  min-width:0;
+}
+.claim-item-name{
+  font-family:Georgia,serif;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+.claim-item-genre{
+  margin-top:6px;
+  color:#b9afa1;
+  font-size:10px;
+}
+.claim-select{
+  padding:9px 12px;
+  border:1px solid rgba(201,169,110,.5);
+  background:transparent;
+  color:var(--gold);
+  font-size:11px;
+  cursor:pointer;
+}
+.claim-select:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+.claim-pagination{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:18px;
+}
+.claim-page-number{
+  color:#b9afa1;
+  font-size:11px;
+}
+.claim-page-button:disabled{
+  opacity:.3;
+  cursor:not-allowed;
+}
+.claim-selected{
+  margin-top:20px;
+  padding:18px;
+  border:1px solid rgba(201,169,110,.5);
+  background:rgba(0,0,0,.17);
+}
+.claim-selected-title{
+  color:var(--gold);
+  font:11px Georgia,serif;
+  letter-spacing:2px;
+}
+.claim-selected-name{
+  margin-top:12px;
+  font-family:Georgia,serif;
+  font-size:17px;
+}
+.claim-selected textarea{
+  width:100%;
+  min-height:110px;
+  margin-top:15px;
+  padding:13px;
+  resize:vertical;
+  border:1px solid rgba(201,169,110,.35);
+  background:rgba(0,0,0,.2);
+  color:var(--ivory);
+  font:12px/1.8 Arial,sans-serif;
+}
+.claim-selected textarea::placeholder{
+  color:#938879;
+}
+.claim-submit{
+  width:100%;
+  margin-top:12px;
+  background:#c9a96e;
+  color:#211f1b;
+}
+.claim-submit:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+.claim-empty{
+  padding:28px 15px;
+  border:1px solid rgba(201,169,110,.3);
+  color:#b9afa1;
+  font-size:12px;
+  line-height:2;
+  text-align:center;
+}
+.claim-requests{
+  margin-top:25px;
+}
+.claim-request-item{
+  padding:15px;
+  margin-top:10px;
+  border:1px solid rgba(201,169,110,.3);
+  background:rgba(0,0,0,.15);
+  font-size:12px;
+  line-height:1.8;
+}
+.claim-request-status{
+  margin-top:5px;
+  color:var(--gold);
+}
+@media(max-width:500px){
+  .claim-search button{
+    padding:11px;
+  }
+  .claim-item{
+    padding:12px;
+  }
+  .claim-select{
+    padding:9px;
+  }
+}
 .logout {
   width: 100%;
   margin-top: 35px;
@@ -564,6 +734,7 @@ async function initialize() {
       currentUser.email || "メールアドレス未登録";
     $("status").textContent = "ログイン中";
     await loadFavorites();
+    await initializeCreatorClaim();
   } catch(error) {
     console.error(error);
     $("status").textContent =
