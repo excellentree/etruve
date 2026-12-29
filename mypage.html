@@ -570,6 +570,64 @@ h1 {
     padding: 9px;
   }
 }
+  
+.claim-entry{
+  padding:20px;
+  border:1px solid rgba(201,169,110,.4);
+  background:rgba(0,0,0,.15);
+}
+
+.claim-entry-title{
+  color:var(--gold);
+  font:13px Georgia,serif;
+  letter-spacing:3px;
+}
+
+.claim-entry p{
+  margin-top:10px;
+  color:#b9afa1;
+  font-size:12px;
+  line-height:1.8;
+}
+
+.claim-entry button{
+  width:100%;
+  margin-top:16px;
+  padding:15px;
+  border:0;
+  background:var(--gold);
+  color:var(--charcoal);
+  font-size:13px;
+  cursor:pointer;
+}
+
+.claim-panel-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.claim-panel-heading p{
+  margin-top:9px;
+  color:#b9afa1;
+  font-size:12px;
+  line-height:1.8;
+}
+
+#closeClaimButton{
+  padding:8px 10px;
+  border:1px solid rgba(201,169,110,.4);
+  background:transparent;
+  color:var(--gold);
+  white-space:nowrap;
+}
+
+#claimPanel[hidden]{
+  display:none;
+}
+
 </style>
 </head>
 
@@ -616,16 +674,27 @@ h1 {
 
   </div>
 
-  <!-- CREATOR CLAIM -->
+<!-- CREATOR CLAIM -->
 
-  <section class="claim-section" id="creatorClaim">
+<section class="claim-section" id="creatorClaim">
 
-    <h2 class="section-title">CLAIM A CREATOR</h2>
+  <div class="claim-entry">
+    <div class="claim-entry-title">CLAIM A CREATOR</div>
+    <p>クリエイタープロフィールの所有権を申請できます。</p>
+    <button id="openClaimButton" type="button">
+      所有権を申請する →
+    </button>
+  </div>
 
-    <p class="claim-intro">
-      ÉTRUVEに登録されているプロフィールの所有権を申請できます。<br>
-      ご自身のプロフィールを選択してください。
-    </p>
+  <div id="claimPanel" hidden>
+
+    <div class="claim-panel-heading">
+      <div>
+        <div class="claim-selected-title">CLAIM A CREATOR</div>
+        <p>申請したいプロフィールを選択してください。</p>
+      </div>
+      <button id="closeClaimButton" type="button">閉じる ×</button>
+    </div>
 
     <div class="claim-search">
       <input
@@ -633,54 +702,26 @@ h1 {
         type="search"
         placeholder="クリエイター名で検索"
       >
-
-      <button id="claimSearchButton" type="button">
-        検索
-      </button>
+      <button id="claimSearchButton" type="button">検索</button>
     </div>
 
     <div class="claim-list" id="claimList">
-      <div class="loading-state">
-        プロフィールを読み込んでいます...
-      </div>
+      <div class="loading-state">読み込み中...</div>
     </div>
 
     <div class="claim-pagination">
-
-      <button
-        class="claim-page-button"
-        id="claimPrev"
-        type="button"
-        disabled
-      >
+      <button class="claim-page-button" id="claimPrev" type="button" disabled>
         ← 前へ
       </button>
-
-      <span class="claim-page-number" id="claimPageNumber">
-        1 / 1
-      </span>
-
-      <button
-        class="claim-page-button"
-        id="claimNext"
-        type="button"
-        disabled
-      >
+      <span class="claim-page-number" id="claimPageNumber">1 / 1</span>
+      <button class="claim-page-button" id="claimNext" type="button" disabled>
         次へ →
       </button>
-
     </div>
 
     <div id="claimSelected" class="claim-selected" hidden>
-
-      <div class="claim-selected-title">
-        SELECTED CREATOR
-      </div>
-
-      <div
-        class="claim-selected-name"
-        id="claimSelectedName"
-      ></div>
+      <div class="claim-selected-title">SELECTED CREATOR</div>
+      <div class="claim-selected-name" id="claimSelectedName"></div>
 
       <textarea
         id="claimMessage"
@@ -688,29 +729,22 @@ h1 {
         maxlength="1000"
       ></textarea>
 
-      <button
-        class="claim-submit"
-        id="claimSubmit"
-        type="button"
-      >
+      <button class="claim-submit" id="claimSubmit" type="button">
         所有権を申請する
       </button>
-
     </div>
 
-    <div class="claim-requests">
+  </div>
 
-      <div class="section-title">MY CLAIM REQUESTS</div>
-
-      <div id="myClaimRequests">
-        <div class="loading-state">
-          申請状況を読み込んでいます...
-        </div>
-      </div>
-
+  <div class="claim-requests">
+    <div class="section-title">MY CLAIM REQUESTS</div>
+    <div id="myClaimRequests">
+      <div class="loading-state">申請状況を読み込んでいます...</div>
     </div>
+  </div>
 
-  </section>
+</section>
+
 
   <!-- YOUR STARS -->
 
@@ -1027,6 +1061,39 @@ async function loadFavorites() {
 ========================= */
 
 const CLAIMS_PER_PAGE = 6;
+
+/* 申請画面の開閉 */
+
+$("openClaimButton").addEventListener("click", async () => {
+
+  $("claimPanel").hidden = false;
+  $("openClaimButton").disabled = true;
+
+  await loadClaimCreators();
+
+  $("claimPanel").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
+});
+
+$("closeClaimButton").addEventListener("click", () => {
+
+  $("claimPanel").hidden = true;
+  $("openClaimButton").disabled = false;
+
+  $("claimSelected").hidden = true;
+  selectedCreator = null;
+
+  $("claimMessage").value = "";
+
+  $("creatorClaim").scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+
+});
 
 let claimPage = 0;
 let claimTotal = 0;
