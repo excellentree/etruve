@@ -412,7 +412,20 @@ footer {
       CREATE YOUR PROFILE →
     </a>
   </div>
+<!-- プロフィール選択 -->
+<div id="creatorSelectorArea" class="panel hidden">
+  <h2 class="section-title">SELECT CREATOR</h2>
 
+  <p style="font-size:12px;color:#888;margin-bottom:15px;">
+    作品を管理するプロフィールを選択してください。
+  </p>
+
+  <select id="creatorSelect">
+    <option value="">プロフィールを選択</option>
+  </select>
+
+  <p id="creatorCount" class="status"></p>
+</div>
   <section id="managementArea" class="hidden">
 
     <section class="panel" id="editorPanel">
@@ -545,6 +558,7 @@ const db = window.supabase.createClient(
 let currentUser = null;
 let currentSession = null;
 let creatorId = null;
+let creators = [];
 let works = [];
 let editingWorkId = null;
 let selectedImage = null;
@@ -648,34 +662,101 @@ async function initialize() {
 
 
 // -------------------------
-// クリエイター情報取得
+// 複数クリエイター情報取得
 // -------------------------
 
 async function loadCreator() {
   const { data, error } = await db
     .from("creators")
-    .select("id, display_name, is_published")
+    .select("id, display_name, is_published, slug")
     .eq("user_id", currentUser.id)
-    .maybeSingle();
+    .order("created_at", { ascending: true });
 
   if (error) throw error;
 
+  creators = data || [];
+
   loadingMessage.classList.add("hidden");
 
-  if (!data) {
+  if (!creators.length) {
     noCreatorMessage.classList.remove("hidden");
     return;
   }
 
-  creatorId = data.id;
+  noCreatorMessage.classList.add("hidden");
+
+  const selectorArea =
+    document.getElementById("creatorSelectorArea");
+
+  const selector =
+    document.getElementById("creatorSelect");
+
+  const count =
+    document.getElementById("creatorCount");
+
+  selector.innerHTML = "";
+
+  creators.forEach(creator => {
+    const option = document.createElement("option");
+
+    option.value = creator.id;
+    option.textContent =
+      creator.display_name +
+      (creator.is_published ? "（公開中）" : "（下書き）");
+
+    selector.appendChild(option);
+  });
+
+  count.textContent =
+    creators.length + " 件のプロフィール";
+
+  selectorArea.classList.remove("hidden");
+
+  // 最初のプロフィールを選択
+  creatorId = creators[0].id;
+  selector.value = creatorId;
 
   managementArea.classList.remove("hidden");
+
+  await selectCreator(creatorId);
+}
+
+
+// -------------------------
+// プロフィール切り替え
+// -------------------------
+
+async function selectCreator(id) {
+  const creator = creators.find(item => item.id === id);
+
+  if (!creator) return;
+
+  creatorId = creator.id;
+
+  // 編集中の内容をリセット
+  resetForm();
+
+  showStatus(formStatus, "");
 
   document.getElementById("publicPageLink").href =
     "./creator.html?id=" + encodeURIComponent(creatorId);
 
+  // 選択したプロフィールの作品を読み込む
   await loadWorks();
 }
+
+
+// プロフィール選択イベント
+document
+  .getElementById("creatorSelect")
+  .addEventListener("change", async event => {
+
+    const selectedId = event.target.value;
+
+    if (!selectedId) return;
+
+    await selectCreator(selectedId);
+  });
 
 
 // -------------------------
