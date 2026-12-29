@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211f1b">
 <title>MY PAGE — ÉTRUVE</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --ivory: #f5f1e8;
@@ -13,11 +15,13 @@
   --gold: #c9a96e;
   --muted: #aaa092;
 }
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
+
 body {
   min-height: 100svh;
   background: radial-gradient(
@@ -28,12 +32,14 @@ body {
   color: var(--ivory);
   font-family: "Helvetica Neue", sans-serif;
 }
+
 .header {
   padding: 28px 6%;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .logo {
   color: var(--ivory);
   font-family: Georgia, serif;
@@ -41,28 +47,33 @@ body {
   letter-spacing: 5px;
   text-decoration: none;
 }
+
 .header-link {
   color: var(--gold);
   font: 10px Georgia, serif;
   letter-spacing: 2px;
   text-decoration: none;
 }
+
 .container {
   width: min(90%, 520px);
   margin: 35px auto 70px;
 }
+
 .brand-sub {
   text-align: center;
   color: var(--gold);
   font: 10px Georgia, serif;
   letter-spacing: 5px;
 }
+
 h1 {
   margin-top: 22px;
   text-align: center;
   font: 400 29px Georgia, serif;
   letter-spacing: 5px;
 }
+
 .description {
   margin-top: 12px;
   text-align: center;
@@ -70,6 +81,7 @@ h1 {
   font-size: 12px;
   line-height: 2;
 }
+
 .profile {
   margin-top: 40px;
   padding: 28px 22px;
@@ -77,6 +89,7 @@ h1 {
   background: rgba(0,0,0,.17);
   text-align: center;
 }
+
 .avatar {
   width: 76px;
   height: 76px;
@@ -89,27 +102,32 @@ h1 {
   color: var(--gold);
   font: 30px Georgia, serif;
 }
+
 .profile-label {
   color: var(--gold);
   font: 10px Georgia, serif;
   letter-spacing: 3px;
 }
+
 .email {
   margin-top: 12px;
   color: var(--ivory);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
+
 .section-title {
   margin: 42px 0 17px;
   color: var(--gold);
   font: 11px Georgia, serif;
   letter-spacing: 4px;
 }
+
 .menu {
   display: grid;
   gap: 12px;
 }
+
 .menu-card {
   display: block;
   padding: 22px 20px;
@@ -118,25 +136,31 @@ h1 {
   color: var(--ivory);
   text-decoration: none;
 }
+
 .menu-card .en {
   color: var(--gold);
   font: 13px Georgia, serif;
   letter-spacing: 3px;
 }
+
 .menu-card .jp {
   margin-top: 9px;
   color: #b9afa1;
   font-size: 12px;
 }
+
 .menu-card .arrow {
   float: right;
   color: var(--gold);
   font-size: 18px;
 }
+
 /* YOUR STARS */
+
 .stars-section {
   margin-top: 22px;
 }
+
 .stars-heading {
   display: flex;
   justify-content: space-between;
@@ -146,14 +170,17 @@ h1 {
   font: 10px Georgia, serif;
   letter-spacing: 3px;
 }
+
 .stars-count {
   color: #b9afa1;
   letter-spacing: 1px;
 }
+
 .favorite-list {
   display: grid;
   gap: 14px;
 }
+
 .favorite-card {
   display: grid;
   grid-template-columns: 105px 1fr 38px;
@@ -163,6 +190,7 @@ h1 {
   border: 1px solid rgba(201,169,110,.35);
   background: rgba(0,0,0,.17);
 }
+
 .favorite-image {
   width: 105px;
   height: 105px;
@@ -173,14 +201,17 @@ h1 {
   background: #39332b;
   border: 1px solid rgba(201,169,110,.45);
 }
+
 .favorite-image img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
+
 .favorite-info {
   min-width: 0;
 }
+
 .favorite-title {
   color: var(--ivory);
   font-family: Georgia, serif;
@@ -188,6 +219,7 @@ h1 {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
 .favorite-creator {
   margin-top: 8px;
   color: var(--gold);
@@ -195,6 +227,7 @@ h1 {
   letter-spacing: 1px;
   overflow-wrap: anywhere;
 }
+
 .favorite-open {
   display: inline-block;
   margin-top: 10px;
@@ -202,9 +235,11 @@ h1 {
   font-size: 10px;
   text-decoration: none;
 }
+
 .favorite-open:hover {
   color: var(--gold);
 }
+
 .remove-favorite {
   width: 36px;
   height: 36px;
@@ -215,9 +250,11 @@ h1 {
   font-size: 19px;
   cursor: pointer;
 }
+
 .remove-favorite:disabled {
   opacity: .4;
 }
+
 .empty-state {
   padding: 35px 20px;
   border: 1px solid rgba(201,169,110,.3);
@@ -226,194 +263,228 @@ h1 {
   font-size: 12px;
   line-height: 2;
 }
+
 .empty-star {
   display: block;
   margin-bottom: 15px;
   color: var(--gold);
   font: 28px Georgia, serif;
 }
+
 .loading-state {
   padding: 25px;
   color: #b9afa1;
   text-align: center;
   font-size: 12px;
 }
+
 .status {
   margin-top: 12px;
   color: #b9afa1;
   font-size: 11px;
   text-align: center;
 }
-  /* =========================
-   CREATOR CLAIM
-========================= */
-.claim-section{
-  margin-top:42px;
+
+/* CREATOR CLAIM */
+
+.claim-section {
+  margin-top: 42px;
 }
-.claim-intro{
-  color:#b9afa1;
-  font-size:12px;
-  line-height:2;
-  margin-bottom:18px;
+
+.claim-intro {
+  color: #b9afa1;
+  font-size: 12px;
+  line-height: 2;
+  margin-bottom: 18px;
 }
-.claim-search{
-  display:flex;
-  gap:8px;
-  margin-bottom:15px;
+
+.claim-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
 }
-.claim-search input{
-  flex:1;
-  min-width:0;
-  padding:13px;
-  border:1px solid rgba(201,169,110,.4);
-  background:rgba(0,0,0,.2);
-  color:var(--ivory);
-  font-size:13px;
-  border-radius:0;
+
+.claim-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid rgba(201,169,110,.4);
+  background: rgba(0,0,0,.2);
+  color: var(--ivory);
+  font-size: 13px;
+  border-radius: 0;
 }
-.claim-search input::placeholder{
-  color:#938879;
+
+.claim-search input::placeholder {
+  color: #938879;
 }
+
 .claim-search button,
 .claim-page-button,
-.claim-submit{
-  border:1px solid rgba(201,169,110,.5);
-  background:transparent;
-  color:var(--gold);
-  padding:12px 16px;
-  cursor:pointer;
+.claim-submit {
+  border: 1px solid rgba(201,169,110,.5);
+  background: transparent;
+  color: var(--gold);
+  padding: 12px 16px;
+  cursor: pointer;
 }
-.claim-list{
-  display:grid;
-  gap:10px;
+
+.claim-list {
+  display: grid;
+  gap: 10px;
 }
-.claim-item{
-  display:flex;
-  align-items:center;
-  gap:13px;
-  padding:14px;
-  border:1px solid rgba(201,169,110,.3);
-  background:rgba(0,0,0,.15);
+
+.claim-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border: 1px solid rgba(201,169,110,.3);
+  background: rgba(0,0,0,.15);
 }
-.claim-item.selected{
-  border-color:var(--gold);
-  background:rgba(201,169,110,.1);
+
+.claim-item.selected {
+  border-color: var(--gold);
+  background: rgba(201,169,110,.1);
 }
-.claim-item-info{
-  flex:1;
-  min-width:0;
+
+.claim-item-info {
+  flex: 1;
+  min-width: 0;
 }
-.claim-item-name{
-  font-family:Georgia,serif;
-  font-size:14px;
-  overflow-wrap:anywhere;
+
+.claim-item-name {
+  font-family: Georgia, serif;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
-.claim-item-genre{
-  margin-top:6px;
-  color:#b9afa1;
-  font-size:10px;
+
+.claim-item-genre {
+  margin-top: 6px;
+  color: #b9afa1;
+  font-size: 10px;
 }
-.claim-select{
-  padding:9px 12px;
-  border:1px solid rgba(201,169,110,.5);
-  background:transparent;
-  color:var(--gold);
-  font-size:11px;
-  cursor:pointer;
+
+.claim-select {
+  padding: 9px 12px;
+  border: 1px solid rgba(201,169,110,.5);
+  background: transparent;
+  color: var(--gold);
+  font-size: 11px;
+  cursor: pointer;
 }
-.claim-select:disabled{
-  opacity:.5;
-  cursor:not-allowed;
+
+.claim-select:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
-.claim-pagination{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-top:18px;
+
+.claim-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
 }
-.claim-page-number{
-  color:#b9afa1;
-  font-size:11px;
+
+.claim-page-number {
+  color: #b9afa1;
+  font-size: 11px;
 }
-.claim-page-button:disabled{
-  opacity:.3;
-  cursor:not-allowed;
+
+.claim-page-button:disabled {
+  opacity: .3;
+  cursor: not-allowed;
 }
-.claim-selected{
-  margin-top:20px;
-  padding:18px;
-  border:1px solid rgba(201,169,110,.5);
-  background:rgba(0,0,0,.17);
+
+.claim-selected {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid rgba(201,169,110,.5);
+  background: rgba(0,0,0,.17);
 }
-.claim-selected-title{
-  color:var(--gold);
-  font:11px Georgia,serif;
-  letter-spacing:2px;
+
+.claim-selected-title {
+  color: var(--gold);
+  font: 11px Georgia, serif;
+  letter-spacing: 2px;
 }
-.claim-selected-name{
-  margin-top:12px;
-  font-family:Georgia,serif;
-  font-size:17px;
+
+.claim-selected-name {
+  margin-top: 12px;
+  font-family: Georgia, serif;
+  font-size: 17px;
 }
-.claim-selected textarea{
-  width:100%;
-  min-height:110px;
-  margin-top:15px;
-  padding:13px;
-  resize:vertical;
-  border:1px solid rgba(201,169,110,.35);
-  background:rgba(0,0,0,.2);
-  color:var(--ivory);
-  font:12px/1.8 Arial,sans-serif;
+
+.claim-selected textarea {
+  width: 100%;
+  min-height: 110px;
+  margin-top: 15px;
+  padding: 13px;
+  resize: vertical;
+  border: 1px solid rgba(201,169,110,.35);
+  background: rgba(0,0,0,.2);
+  color: var(--ivory);
+  font: 12px/1.8 Arial,sans-serif;
 }
-.claim-selected textarea::placeholder{
-  color:#938879;
+
+.claim-selected textarea::placeholder {
+  color: #938879;
 }
-.claim-submit{
-  width:100%;
-  margin-top:12px;
-  background:#c9a96e;
-  color:#211f1b;
+
+.claim-submit {
+  width: 100%;
+  margin-top: 12px;
+  background: #c9a96e;
+  color: #211f1b;
 }
-.claim-submit:disabled{
-  opacity:.5;
-  cursor:not-allowed;
+
+.claim-submit:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
-.claim-empty{
-  padding:28px 15px;
-  border:1px solid rgba(201,169,110,.3);
-  color:#b9afa1;
-  font-size:12px;
-  line-height:2;
-  text-align:center;
+
+.claim-empty {
+  padding: 28px 15px;
+  border: 1px solid rgba(201,169,110,.3);
+  color: #b9afa1;
+  font-size: 12px;
+  line-height: 2;
+  text-align: center;
 }
-.claim-requests{
-  margin-top:25px;
+
+.claim-requests {
+  margin-top: 25px;
 }
-.claim-request-item{
-  padding:15px;
-  margin-top:10px;
-  border:1px solid rgba(201,169,110,.3);
-  background:rgba(0,0,0,.15);
-  font-size:12px;
-  line-height:1.8;
+
+.claim-request-item {
+  padding: 15px;
+  margin-top: 10px;
+  border: 1px solid rgba(201,169,110,.3);
+  background: rgba(0,0,0,.15);
+  font-size: 12px;
+  line-height: 1.8;
 }
-.claim-request-status{
-  margin-top:5px;
-  color:var(--gold);
+
+.claim-request-status {
+  margin-top: 5px;
+  color: var(--gold);
 }
-@media(max-width:500px){
-  .claim-search button{
-    padding:11px;
-  }
-  .claim-item{
-    padding:12px;
-  }
-  .claim-select{
-    padding:9px;
-  }
+
+.claim-error {
+  color: #e8a49a;
+  font-size: 12px;
+  line-height: 1.8;
+  padding: 15px;
+  border: 1px solid #b45d50;
 }
+
+.claim-selected[hidden] {
+  display: none;
+}
+
+/* ACCOUNT */
+
 .logout {
   width: 100%;
   margin-top: 35px;
@@ -425,9 +496,11 @@ h1 {
   letter-spacing: 2px;
   cursor: pointer;
 }
+
 .logout:disabled {
   opacity: .5;
 }
+
 .message {
   display: none;
   margin-top: 20px;
@@ -438,13 +511,16 @@ h1 {
   line-height: 1.8;
   text-align: center;
 }
+
 .message.show {
   display: block;
 }
+
 .message.error {
   border-color: #b45d50;
   color: #e8a49a;
 }
+
 .footer {
   margin-top: 55px;
   color: #756d60;
@@ -452,43 +528,68 @@ h1 {
   letter-spacing: 3px;
   text-align: center;
 }
+
 @media(max-width: 500px) {
   .container {
     margin-top: 25px;
   }
+
   .favorite-card {
     grid-template-columns: 85px 1fr 34px;
     gap: 10px;
     padding: 10px;
   }
+
   .favorite-image {
     width: 85px;
     height: 85px;
   }
+
   .favorite-title {
     font-size: 12px;
   }
+
   .favorite-creator {
     font-size: 9px;
   }
+
   .remove-favorite {
     width: 32px;
     height: 32px;
   }
+
+  .claim-search button {
+    padding: 11px;
+  }
+
+  .claim-item {
+    padding: 12px;
+  }
+
+  .claim-select {
+    padding: 9px;
+  }
 }
 </style>
 </head>
+
 <body>
+
 <header class="header">
   <a href="./index.html" class="logo">ÉTRUVE</a>
   <a href="./discover.html" class="header-link">DISCOVER</a>
 </header>
+
 <main class="container">
+
   <div class="brand-sub">WELCOME BACK</div>
+
   <h1>MY PAGE</h1>
+
   <p class="description">
     あなたの星と作品を管理するページです。
   </p>
+
   <section class="profile">
     <div class="avatar">É</div>
     <div class="profile-label">MEMBER</div>
@@ -496,89 +597,230 @@ h1 {
       読み込み中...
     </div>
   </section>
+
   <h2 class="section-title">MY COLLECTION</h2>
+
   <div class="menu">
+
     <a href="#yourStars" class="menu-card">
       <span class="arrow">→</span>
       <div class="en">YOUR STARS</div>
       <div class="jp">お気に入りの作品やクリエイター</div>
     </a>
-   <a href="./works-admin.html" class="menu-card">
+
+    <a href="./works-admin.html" class="menu-card">
       <span class="arrow">→</span>
       <div class="en">MY WORKS</div>
       <div class="jp">作品の出品・管理</div>
     </a>
+
   </div>
+
+  <!-- CREATOR CLAIM -->
+
+  <section class="claim-section" id="creatorClaim">
+
+    <h2 class="section-title">CLAIM A CREATOR</h2>
+
+    <p class="claim-intro">
+      ÉTRUVEに登録されているプロフィールの所有権を申請できます。<br>
+      ご自身のプロフィールを選択してください。
+    </p>
+
+    <div class="claim-search">
+      <input
+        id="claimSearchInput"
+        type="search"
+        placeholder="クリエイター名で検索"
+      >
+
+      <button id="claimSearchButton" type="button">
+        検索
+      </button>
+    </div>
+
+    <div class="claim-list" id="claimList">
+      <div class="loading-state">
+        プロフィールを読み込んでいます...
+      </div>
+    </div>
+
+    <div class="claim-pagination">
+
+      <button
+        class="claim-page-button"
+        id="claimPrev"
+        type="button"
+        disabled
+      >
+        ← 前へ
+      </button>
+
+      <span class="claim-page-number" id="claimPageNumber">
+        1 / 1
+      </span>
+
+      <button
+        class="claim-page-button"
+        id="claimNext"
+        type="button"
+        disabled
+      >
+        次へ →
+      </button>
+
+    </div>
+
+    <div id="claimSelected" class="claim-selected" hidden>
+
+      <div class="claim-selected-title">
+        SELECTED CREATOR
+      </div>
+
+      <div
+        class="claim-selected-name"
+        id="claimSelectedName"
+      ></div>
+
+      <textarea
+        id="claimMessage"
+        placeholder="ご本人であることを確認するための情報を入力してください。"
+        maxlength="1000"
+      ></textarea>
+
+      <button
+        class="claim-submit"
+        id="claimSubmit"
+        type="button"
+      >
+        所有権を申請する
+      </button>
+
+    </div>
+
+    <div class="claim-requests">
+
+      <div class="section-title">MY CLAIM REQUESTS</div>
+
+      <div id="myClaimRequests">
+        <div class="loading-state">
+          申請状況を読み込んでいます...
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- YOUR STARS -->
+
   <section class="stars-section" id="yourStars">
+
     <div class="stars-heading">
       <span>YOUR STARS</span>
       <span class="stars-count" id="starsCount">0 WORKS</span>
     </div>
+
     <div class="favorite-list" id="favoriteList">
+
       <div class="loading-state">
         お気に入りを読み込んでいます...
       </div>
+
     </div>
+
   </section>
+
+  <!-- ACCOUNT -->
+
   <h2 class="section-title">ACCOUNT</h2>
+
   <div class="menu">
-   <a href="./creator-admin.html" class="menu-card">
-  <span class="arrow">→</span>
-  <div class="en">PROFILE</div>
-  <div class="jp">プロフィールの編集・公開設定</div>
-</a>
+
+    <a href="./creator-admin.html" class="menu-card">
+      <span class="arrow">→</span>
+      <div class="en">PROFILE</div>
+      <div class="jp">プロフィールの編集・公開設定</div>
+    </a>
+
     <div class="menu-card">
       <div class="en">ACCOUNT SETTINGS</div>
-      <div class="jp">メールアドレス・パスワード管理機能は準備中です。</div>
+      <div class="jp">
+        メールアドレス・パスワード管理機能は準備中です。
+      </div>
     </div>
+
   </div>
+
   <button class="logout" id="logoutButton">
     ログアウト
   </button>
+
   <div class="message" id="message"></div>
+
   <div class="status" id="status">
     ログイン状態を確認しています...
   </div>
+
   <div class="footer">
     THE ART OF DISCOVERY
   </div>
+
 </main>
+
 <script>
+
 /* =========================
    SUPABASE CONNECTION
 ========================= */
+
 const SUPABASE_URL =
   "https://soqoegeahclxxcnvugod.supabase.co";
+
 const SUPABASE_ANON_KEY =
   "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
+
 /* =========================
    ELEMENTS
 ========================= */
+
 const $ = id => document.getElementById(id);
+
 let currentUser = null;
+
 function showMessage(message, error = false) {
+
   const box = $("message");
+
   box.textContent = message;
   box.className = "message show";
+
   if(error) {
     box.classList.add("error");
   }
 }
+
 /* =========================
    LOAD FAVORITES
 ========================= */
+
 async function loadFavorites() {
+
   const list = $("favoriteList");
+
   list.innerHTML = `
     <div class="loading-state">
       お気に入りを読み込んでいます...
     </div>
   `;
+
   try {
+
     const { data, error } = await db
       .from("favorites")
       .select(`
@@ -600,12 +842,18 @@ async function loadFavorites() {
       .eq("works.is_published", true)
       .eq("works.creators.is_published", true)
       .order("created_at", { ascending: false });
+
     if(error) throw error;
+
     const favorites = data || [];
+
     $("starsCount").textContent =
       favorites.length + " WORKS";
+
     list.innerHTML = "";
+
     if(!favorites.length) {
+
       list.innerHTML = `
         <div class="empty-state">
           <span class="empty-star">☆</span>
@@ -619,168 +867,757 @@ async function loadFavorites() {
           </a>
         </div>
       `;
+
       return;
     }
+
     favorites.forEach(favorite => {
+
       const work = favorite.works;
+
       if(!work) return;
+
       const creator = Array.isArray(work.creators)
         ? work.creators[0]
         : work.creators;
+
       const card = document.createElement("article");
+
       card.className = "favorite-card";
+
       const imageArea = document.createElement("div");
+
       imageArea.className = "favorite-image";
+
       if(work.image_url) {
+
         const image = document.createElement("img");
+
         image.src = work.image_url;
         image.alt = work.title || "Artwork";
         image.loading = "lazy";
+
         image.onerror = () => {
           imageArea.textContent = "ÉTRUVE";
         };
+
         imageArea.appendChild(image);
+
       } else {
+
         imageArea.textContent = "ÉTRUVE";
+
       }
+
       const info = document.createElement("div");
+
       info.className = "favorite-info";
+
       const title = document.createElement("div");
+
       title.className = "favorite-title";
       title.textContent = work.title || "UNTITLED";
+
       const creatorName = document.createElement("div");
+
       creatorName.className = "favorite-creator";
+
       creatorName.textContent =
         "BY " + (creator?.display_name || "CREATOR");
+
       const openLink = document.createElement("a");
+
       openLink.className = "favorite-open";
       openLink.textContent = "個展を見る →";
+
       openLink.href =
         "./discover.html?creator=" +
         encodeURIComponent(work.creator_id);
+
       info.appendChild(title);
       info.appendChild(creatorName);
       info.appendChild(openLink);
+
       const removeButton = document.createElement("button");
+
       removeButton.className = "remove-favorite";
       removeButton.type = "button";
       removeButton.textContent = "★";
+
       removeButton.setAttribute(
         "aria-label",
         "お気に入りを解除"
       );
+
       removeButton.addEventListener("click", async () => {
+
         if(!confirm("この作品をYOUR STARSから外しますか？")) {
           return;
         }
+
         removeButton.disabled = true;
+
         try {
+
           const { error: deleteError } = await db
             .from("favorites")
             .delete()
             .eq("id", favorite.id)
             .eq("user_id", currentUser.id);
+
           if(deleteError) throw deleteError;
+
           card.remove();
+
           const remaining =
             list.querySelectorAll(".favorite-card").length;
+
           $("starsCount").textContent =
             remaining + " WORKS";
+
           if(remaining === 0) {
             await loadFavorites();
           }
+
         } catch(error) {
+
           console.error("お気に入り解除エラー:", error);
+
           showMessage(
             "お気に入りを解除できませんでした。もう一度お試しください。",
             true
           );
+
           removeButton.disabled = false;
+
         }
+
       });
+
       card.appendChild(imageArea);
       card.appendChild(info);
       card.appendChild(removeButton);
+
       list.appendChild(card);
+
     });
+
   } catch(error) {
+
     console.error("お気に入り取得エラー:", error);
+
     list.innerHTML = `
       <div class="empty-state">
         お気に入りを読み込めませんでした。<br>
         ページを再読み込みしてください。
       </div>
     `;
+
     showMessage(
       "お気に入りの取得に失敗しました: " + error.message,
       true
     );
+
   }
+
 }
+
+/* =========================
+   CREATOR CLAIM
+========================= */
+
+const CLAIMS_PER_PAGE = 6;
+
+let claimPage = 0;
+let claimTotal = 0;
+let claimSearch = "";
+let selectedCreator = null;
+let pendingCreatorIds = new Set();
+
+function claimElement(tag, className, text) {
+
+  const el = document.createElement(tag);
+
+  if(className) {
+    el.className = className;
+  }
+
+  if(text !== undefined) {
+    el.textContent = text;
+  }
+
+  return el;
+
+}
+
+/* =========================
+   LOAD MY CLAIM REQUESTS
+========================= */
+
+async function loadMyClaimRequests() {
+
+  const area = $("myClaimRequests");
+
+  area.replaceChildren(
+    claimElement(
+      "div",
+      "loading-state",
+      "申請状況を読み込んでいます..."
+    )
+  );
+
+  const { data, error } = await db
+    .from("creator_claim_requests")
+    .select(`
+      id,
+      creator_id,
+      status,
+      created_at,
+      email_verified_at,
+      creators (
+        display_name
+      )
+    `)
+    .eq("requester_user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if(error) {
+
+    console.error("申請状況取得エラー:", error);
+
+    area.replaceChildren(
+      claimElement(
+        "div",
+        "claim-error",
+        "申請状況を取得できませんでした：" + error.message
+      )
+    );
+
+    return false;
+
+  }
+
+  pendingCreatorIds = new Set(
+    (data || [])
+      .filter(item => item.status === "pending")
+      .map(item => item.creator_id)
+  );
+
+  area.replaceChildren();
+
+  if(!data || data.length === 0) {
+
+    area.appendChild(
+      claimElement(
+        "div",
+        "claim-empty",
+        "まだ所有権の申請はありません。"
+      )
+    );
+
+    return true;
+
+  }
+
+  const statusLabels = {
+    pending: "確認・審査中",
+    approved: "承認済み",
+    rejected: "却下",
+    cancelled: "キャンセル"
+  };
+
+  data.forEach(request => {
+
+    const item = claimElement(
+      "div",
+      "claim-request-item"
+    );
+
+    item.appendChild(
+      claimElement(
+        "div",
+        "",
+        request.creators?.display_name || "プロフィール"
+      )
+    );
+
+    item.appendChild(
+      claimElement(
+        "div",
+        "claim-request-status",
+        statusLabels[request.status] || request.status
+      )
+    );
+
+    if(request.status === "pending") {
+
+      item.appendChild(
+        claimElement(
+          "div",
+          "",
+          request.email_verified_at
+            ? "メール確認済み・管理者の最終確認待ち"
+            : "メール確認・管理者の確認待ち"
+        )
+      );
+
+    }
+
+    area.appendChild(item);
+
+  });
+
+  return true;
+
+}
+
+/* =========================
+   LOAD CREATOR LIST
+========================= */
+
+async function loadClaimCreators() {
+
+  const list = $("claimList");
+
+  list.replaceChildren(
+    claimElement(
+      "div",
+      "loading-state",
+      "プロフィールを読み込んでいます..."
+    )
+  );
+
+  $("claimSelected").hidden = true;
+  selectedCreator = null;
+
+  const from = claimPage * CLAIMS_PER_PAGE;
+  const to = from + CLAIMS_PER_PAGE - 1;
+
+  let query = db
+    .from("creators")
+    .select(
+      "id, display_name, genre, slug",
+      { count: "exact" }
+    )
+    .eq("is_published", true)
+    .is("user_id", null)
+    .order("display_name", { ascending: true })
+    .order("id", { ascending: true })
+    .range(from, to);
+
+  if(claimSearch) {
+
+    const safeSearch = claimSearch
+      .replace(/[%_,]/g, "")
+      .trim();
+
+    if(safeSearch) {
+      query = query.ilike(
+        "display_name",
+        "%" + safeSearch + "%"
+      );
+    }
+
+  }
+
+  const { data, error, count } = await query;
+
+  if(error) {
+
+    console.error("プロフィール取得エラー:", error);
+
+    list.replaceChildren(
+      claimElement(
+        "div",
+        "claim-error",
+        "プロフィールを取得できませんでした：" + error.message
+      )
+    );
+
+    $("claimPageNumber").textContent = "-";
+    $("claimPrev").disabled = true;
+    $("claimNext").disabled = true;
+
+    return;
+
+  }
+
+  claimTotal = count || 0;
+
+  list.replaceChildren();
+
+  if(!data || data.length === 0) {
+
+    list.appendChild(
+      claimElement(
+        "div",
+        "claim-empty",
+        "該当するプロフィールはありません。"
+      )
+    );
+
+  } else {
+
+    data.forEach(creator => {
+
+      const item = claimElement(
+        "div",
+        "claim-item"
+      );
+
+      const info = claimElement(
+        "div",
+        "claim-item-info"
+      );
+
+      info.appendChild(
+        claimElement(
+          "div",
+          "claim-item-name",
+          creator.display_name || "名前未登録"
+        )
+      );
+
+      info.appendChild(
+        claimElement(
+          "div",
+          "claim-item-genre",
+          creator.genre || "CREATOR"
+        )
+      );
+
+      const isPending =
+        pendingCreatorIds.has(creator.id);
+
+      const selectButton = claimElement(
+        "button",
+        "claim-select",
+        isPending ? "申請中" : "選択"
+      );
+
+      selectButton.type = "button";
+      selectButton.disabled = isPending;
+
+      selectButton.addEventListener("click", () => {
+
+        document
+          .querySelectorAll(".claim-item")
+          .forEach(el => el.classList.remove("selected"));
+
+        item.classList.add("selected");
+
+        selectedCreator = creator;
+
+        $("claimSelectedName").textContent =
+          creator.display_name || "名前未登録";
+
+        $("claimMessage").value = "";
+
+        $("claimSelected").hidden = false;
+
+        $("claimSelected").scrollIntoView({
+          behavior: "smooth",
+          block: "nearest"
+        });
+
+      });
+
+      item.appendChild(info);
+      item.appendChild(selectButton);
+
+      list.appendChild(item);
+
+    });
+
+  }
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(claimTotal / CLAIMS_PER_PAGE)
+  );
+
+  $("claimPageNumber").textContent =
+    (claimPage + 1) + " / " + totalPages;
+
+  $("claimPrev").disabled = claimPage <= 0;
+
+  $("claimNext").disabled =
+    claimPage >= totalPages - 1;
+
+}
+
+/* =========================
+   PAGE NAVIGATION
+========================= */
+
+$("claimPrev").addEventListener("click", async () => {
+
+  if(claimPage <= 0) return;
+
+  claimPage--;
+
+  await loadClaimCreators();
+
+});
+
+$("claimNext").addEventListener("click", async () => {
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(claimTotal / CLAIMS_PER_PAGE)
+  );
+
+  if(claimPage >= totalPages - 1) return;
+
+  claimPage++;
+
+  await loadClaimCreators();
+
+});
+
+/* =========================
+   SEARCH
+========================= */
+
+async function searchClaimCreators() {
+
+  claimSearch = $("claimSearchInput").value.trim();
+
+  claimPage = 0;
+
+  await loadClaimCreators();
+
+}
+
+$("claimSearchButton").addEventListener(
+  "click",
+  searchClaimCreators
+);
+
+$("claimSearchInput").addEventListener(
+  "keydown",
+  event => {
+
+    if(event.key === "Enter") {
+      searchClaimCreators();
+    }
+
+  }
+);
+
+/* =========================
+   SUBMIT CLAIM
+========================= */
+
+$("claimSubmit").addEventListener("click", async () => {
+
+  if(!currentUser || !selectedCreator) return;
+
+  const message = $("claimMessage").value.trim();
+
+  if(!message) {
+
+    alert("本人確認のための情報を入力してください。");
+
+    return;
+
+  }
+
+  if(pendingCreatorIds.has(selectedCreator.id)) {
+
+    alert("このプロフィールにはすでに申請中です。");
+
+    return;
+
+  }
+
+  const confirmed = confirm(
+    selectedCreator.display_name +
+    " の所有権を申請しますか？"
+  );
+
+  if(!confirmed) return;
+
+  const button = $("claimSubmit");
+
+  button.disabled = true;
+  button.textContent = "申請中...";
+
+  try {
+
+    const { error } = await db
+      .from("creator_claim_requests")
+      .insert({
+        creator_id: selectedCreator.id,
+        requester_user_id: currentUser.id,
+        message: message,
+        status: "pending"
+      });
+
+    if(error) throw error;
+
+    alert(
+      "所有権の申請を受け付けました。\n" +
+      "管理者による確認をお待ちください。"
+    );
+
+    $("claimMessage").value = "";
+    $("claimSelected").hidden = true;
+
+    selectedCreator = null;
+
+    await loadMyClaimRequests();
+    await loadClaimCreators();
+
+  } catch(error) {
+
+    console.error("申請エラー:", error);
+
+    alert(
+      "申請できませんでした。\n" +
+      "すでに申請中の場合は、申請状況をご確認ください。\n\n" +
+      error.message
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "所有権を申請する";
+
+  }
+
+});
+
+/* =========================
+   INITIALIZE CLAIM
+========================= */
+
+async function initializeCreatorClaim() {
+
+  try {
+
+    await loadMyClaimRequests();
+
+    await loadClaimCreators();
+
+  } catch(error) {
+
+    console.error("申請機能初期化エラー:", error);
+
+    $("claimList").replaceChildren(
+      claimElement(
+        "div",
+        "claim-error",
+        "申請機能を読み込めませんでした。ページを再読み込みしてください。"
+      )
+    );
+
+  }
+
+}
+
 /* =========================
    LOGIN CHECK
 ========================= */
+
 async function initialize() {
+
   try {
+
     const { data, error } =
       await db.auth.getSession();
+
     if(error) throw error;
+
     if(!data.session) {
+
       window.location.replace("./login.html");
+
       return;
+
     }
+
     currentUser = data.session.user;
+
     $("userEmail").textContent =
       currentUser.email || "メールアドレス未登録";
+
     $("status").textContent = "ログイン中";
-    await loadFavorites();
-    await initializeCreatorClaim();
+
+    /*
+      お気に入りと申請機能を独立して読み込む。
+      片方の失敗で、もう片方を止めない。
+    */
+
+    await Promise.allSettled([
+      loadFavorites(),
+      initializeCreatorClaim()
+    ]);
+
   } catch(error) {
-    console.error(error);
+
+    console.error("MY PAGE 初期化エラー:", error);
+
     $("status").textContent =
       "ログイン状態を確認できませんでした。";
-    $("favoriteList").innerHTML = `
-      <div class="empty-state">
-        読み込みに失敗しました。<br>
-        ページを再読み込みしてください。
-      </div>
-    `;
+
     showMessage(
-      "読み込みに失敗しました。ページを再読み込みしてください。",
+      "読み込みに失敗しました: " +
+      (error.message || error),
       true
     );
+
   }
+
 }
+
 /* =========================
    LOGOUT
 ========================= */
+
 $("logoutButton").addEventListener(
   "click",
   async () => {
+
     if(!confirm("ログアウトしますか？")) {
       return;
     }
+
     $("logoutButton").disabled = true;
     $("logoutButton").textContent = "処理中...";
+
     try {
+
       const { error } = await db.auth.signOut();
+
       if(error) throw error;
+
       window.location.replace("./login.html");
+
     } catch(error) {
+
       console.error(error);
+
       showMessage(
         "ログアウトできませんでした。もう一度お試しください。",
         true
       );
+
       $("logoutButton").disabled = false;
       $("logoutButton").textContent = "ログアウト";
+
     }
+
   }
 );
+
 /* =========================
    START
 ========================= */
+
 initialize();
+
 </script>
+
 </body>
 </html>
