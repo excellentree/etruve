@@ -375,6 +375,95 @@ footer {
     flex-direction: column;
   }
 }
+  /* PHOTO ALBUM */
+.album-section {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.album-section h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.album-help {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.album-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.album-actions button {
+  padding: 10px 14px;
+  border: 1px solid #222;
+  background: #222;
+  color: #fff;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.album-actions button.secondary {
+  background: #fff;
+  color: #222;
+}
+
+.album-status {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #777;
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.album-item {
+  min-width: 0;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.album-item img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+.album-item-actions {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+}
+
+.album-item-actions button {
+  flex: 1;
+  padding: 7px 2px;
+  font-size: 11px;
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 4px;
+}
+
+@media (max-width: 480px) {
+  .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 </style>
 </head>
 
@@ -457,6 +546,39 @@ footer {
           <div class="image-note">
             JPG / PNG / WEBP / GIF ・ 最大10MB
           </div>
+        </div>
+                <!-- PHOTO ALBUM -->
+        <div class="form-group album-section">
+          <h3>PHOTO ALBUM</h3>
+
+          <p class="album-help">
+            作品の詳細ページに表示する追加写真です。<br>
+            作品を保存してから写真を追加できます。
+          </p>
+
+          <input
+            type="file"
+            id="albumFileInput"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            multiple
+            hidden
+          >
+
+          <div class="album-actions">
+            <button type="button" id="selectAlbumImages" class="secondary">
+              写真を選択
+            </button>
+
+            <button type="button" id="uploadAlbumImages">
+              アルバムに追加
+            </button>
+          </div>
+
+          <div id="albumStatus" class="album-status">
+            作品を保存すると写真を追加できます。
+          </div>
+
+          <div id="albumGrid" class="album-grid"></div>
         </div>
 
         <div class="form-group">
@@ -563,6 +685,264 @@ let works = [];
 let editingWorkId = null;
 let selectedImage = null;
 let currentImageUrl = "";
+  // -------------------------
+// PHOTO ALBUM
+// -------------------------
+
+let albumSelectedFiles = [];
+
+const albumFileInput =
+  document.getElementById("albumFileInput");
+
+const selectAlbumImages =
+  document.getElementById("selectAlbumImages");
+
+const uploadAlbumImagesButton =
+  document.getElementById("uploadAlbumImages");
+
+const albumStatus =
+  document.getElementById("albumStatus");
+
+const albumGrid =
+  document.getElementById("albumGrid");
+
+
+// 写真選択
+selectAlbumImages.addEventListener("click", () => {
+  if (!editingWorkId) {
+    albumStatus.textContent =
+      "先に作品を保存して、EDITから開いてください。";
+    return;
+  }
+
+  albumFileInput.click();
+});
+
+
+// 選択した写真を確認
+albumFileInput.addEventListener("change", () => {
+  albumSelectedFiles = Array.from(albumFileInput.files || []);
+
+  if (!albumSelectedFiles.length) {
+    albumStatus.textContent = "写真が選択されていません。";
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif"
+  ];
+
+  const invalidFile = albumSelectedFiles.find(file =>
+    !allowedTypes.includes(file.type) ||
+    file.size > 10 * 1024 * 1024
+  );
+
+  if (invalidFile) {
+    albumSelectedFiles = [];
+    albumFileInput.value = "";
+    albumStatus.textContent =
+      "JPG・PNG・WEBP・GIF、各10MB以下の写真を選択してください。";
+    return;
+  }
+
+  albumStatus.textContent =
+    albumSelectedFiles.length + "枚の写真を選択中です。";
+});
+
+
+// アルバム写真を取得
+async function loadWorkImages(workId) {
+  albumGrid.innerHTML = "";
+
+  const { data, error } = await db
+    .from("work_images")
+    .select("id, work_id, image_url, display_order")
+    .eq("work_id", workId)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    albumStatus.textContent =
+      "アルバムを読み込めませんでした: " + error.message;
+    return;
+  }
+
+  const images = data || [];
+
+  if (!images.length) {
+    albumGrid.innerHTML =
+      '<p class="album-status">まだ写真がありません。</p>';
+    return;
+  }
+
+  albumGrid.innerHTML = images.map((item, index) => `
+    <div class="album-item">
+      <img
+        src="${escapeHTML(item.image_url)}"
+        alt="アルバム写真 ${index + 1}"
+        loading="lazy"
+      >
+
+      <div class="album-item-actions">
+        <button
+          type="button"
+          data-album-action="up"
+          data-index="${index}"
+          ${index === 0 ? "disabled" : ""}
+        >↑</button>
+
+        <button
+          type="button"
+          data-album-action="down"
+          data-index="${index}"
+          ${index === images.length - 1 ? "disabled" : ""}
+        >↓</button>
+
+        <button
+          type="button"
+          data-album-action="delete"
+          data-index="${index}"
+        >削除</button>
+      </div>
+    </div>
+  `).join("");
+
+  albumGrid.dataset.images = JSON.stringify(images);
+}
+
+
+// アルバム写真アップロード
+uploadAlbumImagesButton.addEventListener("click", async () => {
+  if (!editingWorkId) {
+    albumStatus.textContent =
+      "先に作品を保存して、EDITから開いてください。";
+    return;
+  }
+
+  if (!albumSelectedFiles.length) {
+    albumStatus.textContent = "写真を選択してください。";
+    return;
+  }
+
+  uploadAlbumImagesButton.disabled = true;
+  selectAlbumImages.disabled = true;
+
+  try {
+    const { data: existing, error } = await db
+      .from("work_images")
+      .select("display_order")
+      .eq("work_id", editingWorkId)
+      .order("display_order", { ascending: false })
+      .limit(1);
+
+    if (error) throw error;
+
+    let order = existing?.length
+      ? Number(existing[0].display_order) + 1
+      : 0;
+
+    for (let i = 0; i < albumSelectedFiles.length; i++) {
+      const file = albumSelectedFiles[i];
+
+      albumStatus.textContent =
+        `写真をアップロード中... ${i + 1}/${albumSelectedFiles.length}`;
+
+      const imageUrl = await uploadWorkImage(file);
+
+      const { error: insertError } = await db
+        .from("work_images")
+        .insert({
+          work_id: editingWorkId,
+          image_url: imageUrl,
+          display_order: order
+        });
+
+      if (insertError) throw insertError;
+
+      order++;
+    }
+
+    albumSelectedFiles = [];
+    albumFileInput.value = "";
+
+    albumStatus.textContent = "アルバムに写真を追加しました！";
+
+    await loadWorkImages(editingWorkId);
+
+  } catch (error) {
+    albumStatus.textContent =
+      "アップロードに失敗しました: " + error.message;
+
+  } finally {
+    uploadAlbumImagesButton.disabled = false;
+    selectAlbumImages.disabled = false;
+  }
+});
+
+
+// 並び替え・削除
+albumGrid.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-album-action]");
+
+  if (!button || !editingWorkId) return;
+
+  const images = JSON.parse(albumGrid.dataset.images || "[]");
+
+  const index = Number(button.dataset.index);
+  const action = button.dataset.albumAction;
+
+  const item = images[index];
+
+  if (!item) return;
+
+  button.disabled = true;
+
+  try {
+    if (action === "delete") {
+      if (!confirm("この写真を削除しますか？")) return;
+
+      const { error } = await db
+        .from("work_images")
+        .delete()
+        .eq("id", item.id)
+        .eq("work_id", editingWorkId);
+
+      if (error) throw error;
+
+    } else if (action === "up" || action === "down") {
+      const nextIndex =
+        action === "up" ? index - 1 : index + 1;
+
+      if (nextIndex < 0 || nextIndex >= images.length) return;
+
+      const other = images[nextIndex];
+
+      const { error: firstError } = await db
+        .from("work_images")
+        .update({ display_order: other.display_order })
+        .eq("id", item.id)
+        .eq("work_id", editingWorkId);
+
+      if (firstError) throw firstError;
+
+      const { error: secondError } = await db
+        .from("work_images")
+        .update({ display_order: item.display_order })
+        .eq("id", other.id)
+        .eq("work_id", editingWorkId);
+
+      if (secondError) throw secondError;
+    }
+
+    await loadWorkImages(editingWorkId);
+
+  } catch (error) {
+    alert("操作に失敗しました: " + error.message);
+    button.disabled = false;
+  }
+});
 
 const loadingMessage =
   document.getElementById("loadingMessage");
@@ -1120,7 +1500,11 @@ function startEdit(id) {
   cancelButton.classList.remove("hidden");
 
   showStatus(formStatus, "作品を編集中です。");
+  albumSelectedFiles = [];
+  albumFileInput.value = "";
 
+  albumStatus.textContent = "アルバムを読み込み中...";
+  loadWorkImages(work.id);
   document.getElementById("editorPanel").scrollIntoView({
     behavior: "smooth",
     block: "start"
@@ -1149,6 +1533,11 @@ function resetForm() {
 
   saveButton.textContent = "SAVE WORK";
   cancelButton.classList.add("hidden");
+  albumSelectedFiles = [];
+  albumFileInput.value = "";
+  albumGrid.innerHTML = "";
+  albumStatus.textContent =
+    "作品を保存すると写真を追加できます。";
 }
 
 cancelButton.addEventListener("click", () => {
