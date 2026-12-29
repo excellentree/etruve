@@ -749,11 +749,6 @@ h1 {
   >
   <span>このメールアドレスで間違いありません。</span>
 </label>
-
-<button class="claim-submit" id="claimSubmit" type="button">
-  所有権を申請する
-</button>
-
       <button class="claim-submit" id="claimSubmit" type="button">
         所有権を申請する
       </button>
@@ -1403,7 +1398,10 @@ async function loadClaimCreators() {
         $("claimSelectedName").textContent =
           creator.display_name || "名前未登録";
 
-        $("claimMessage").value = "";
+      $("claimEmail").textContent =
+  currentUser?.email || "メールアドレスを取得できません";
+
+$("claimEmailConfirm").checked = false;
 
         $("claimSelected").hidden = false;
 
