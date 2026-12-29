@@ -428,19 +428,22 @@ function createClaimCard(request){
     "確認リンクをコピー"
   );
   copyButton.type = "button";
-  let generatedLink = "";
-  copyButton.addEventListener("click", async () => {
-    if(!generatedLink) return;
-    try{
-      await navigator.clipboard.writeText(generatedLink);
-      alert("確認リンクをコピーしました。");
-    }catch(error){
-      window.prompt(
-        "以下のリンクをコピーしてください。",
-        generatedLink
-      );
-    }
-  });
+ copyButton.addEventListener("click", async () => {
+
+  const generatedLink = linkValue.textContent;
+
+  if(!generatedLink) return;
+
+  try{
+    await navigator.clipboard.writeText(generatedLink);
+    alert("確認リンクをコピーしました。");
+  }catch(error){
+    window.prompt(
+      "以下のリンクをコピーしてください。",
+      generatedLink
+    );
+  }
+});
   linkArea.append(
     emailLabel,
     emailValue,
