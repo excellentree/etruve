@@ -220,9 +220,10 @@ th{color:var(--muted);font-size:10px;font-weight:400;letter-spacing:1px}
   <div class="subbrand">ADMINISTRATION</div>
   <div class="nav-label">MAIN</div>
   <button class="nav active" data-page="dashboard">Dashboard</button>
-  <div class="nav-label">MANAGEMENT</div>
-  <button class="nav" data-page="creators">Creators</button>
-  <button class="nav" data-page="works">Works</button>
+<div class="nav-label">MANAGEMENT</div>
+<button class="nav" data-page="creators">Creators</button>
+<button class="nav" data-page="works">Works</button>
+<a class="nav" href="creator-claims-admin.html">Creator Claims</a>
   <div class="nav-label">CONTENT</div>
   <button class="nav" data-page="pepite">Today's PÉPITE</button>
   <button class="nav" data-page="collections">Special Collection</button>
@@ -2048,6 +2049,10 @@ async function loadWorks(){
 /* NAVIGATION */
 document.querySelectorAll(".nav").forEach(b=>{
  b.addEventListener("click",async()=>{
+
+  // 外部ページへのリンクは通常のリンク動作に任せる
+  if(!b.dataset.page)return;
+
   document.querySelectorAll(".nav").forEach(x=>{
    x.classList.toggle("active",x===b);
   });
