@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ee">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>EMAIL VERIFICATION | ÉTRUVE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{
+  box-sizing:border-box;
+}
+body{
+  margin:0;
+  min-height:100vh;
+  background:#f5f3ee;
+  color:#222;
+  font-family:Arial,sans-serif;
+  display:flex;
+  flex-direction:column;
+}
+header{
+  background:#171717;
+  color:#fff;
+  padding:24px 20px;
+}
+.header-inner{
+  max-width:700px;
+  margin:auto;
+}
+.logo{
+  font-family:Georgia,serif;
+  font-size:25px;
+  letter-spacing:5px;
+}
+.sub{
+  margin-top:7px;
+  color:#c8b78d;
+  font-size:10px;
+  letter-spacing:3px;
+}
+main{
+  width:100%;
+  max-width:600px;
+  margin:auto;
+  padding:35px 20px;
+}
+.panel{
+  background:#fff;
+  border:1px solid #e5e0d6;
+  padding:38px 25px;
+  text-align:center;
+}
+.eyebrow{
+  font-family:Georgia,serif;
+  font-size:11px;
+  letter-spacing:3px;
+  color:#9b8356;
+}
+h1{
+  font-family:Georgia,serif;
+  font-size:25px;
+  font-weight:normal;
+  letter-spacing:1px;
+  margin:18px 0;
+}
+.message{
+  font-size:13px;
+  line-height:2;
+  color:#777;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.status{
+  margin-top:25px;
+  padding:18px;
+  background:#f7f6f2;
+  font-size:13px;
+  line-height:1.9;
+  color:#555;
+}
+.status.success{
+  color:#39734b;
+}
+.status.error{
+  color:#a33;
+}
+.button{
+  display:block;
+  width:100%;
+  margin-top:22px;
+  padding:15px;
+  border:0;
+  background:#222;
+  color:#fff;
+  font-size:13px;
+  text-decoration:none;
+  cursor:pointer;
+}
+.button.secondary{
+  background:#eee;
+  color:#333;
+}
+.hidden{
+  display:none;
+}
+footer{
+  text-align:center;
+  color:#aaa;
+  font-size:10px;
+  letter-spacing:2px;
+  padding:30px 10px;
+}
+@media(max-width:500px){
+  .panel{
+    padding:30px 20px;
+  }
+  h1{
+    font-size:22px;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="logo">ÉTRUVE</div>
+    <div class="sub">CREATOR VERIFICATION</div>
+  </div>
+</header>
+<main>
+  <div class="panel">
+    <div class="eyebrow">EMAIL VERIFICATION</div>
+    <h1>Verify Your Email</h1>
+    <div class="message">
+ÉTRUVEのクリエイタープロフィール
+所有権確認ページです。
+メールアドレスの確認を行います。
+    </div>
+    <div id="status" class="status">
+      確認リンクを確認しています...
+    </div>
+    <a
+      id="loginButton"
+      class="button hidden"
+      href="./login.html?redirect=./creator-claim-verify.html"
+    >
+      ログインする
+    </a>
+    <a
+      id="homeButton"
+      class="button secondary hidden"
+      href="./index.html"
+    >
+      ÉTRUVEトップへ戻る
+    </a>
+  </div>
+</main>
+<footer>ÉTRUVE</footer>
+<script>
+const SUPABASE_URL =
+  "https://soqoegeahclxxcnvugod.supabase.co";
+const SUPABASE_KEY =
+  "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+const statusArea = document.getElementById("status");
+const loginButton = document.getElementById("loginButton");
+const homeButton = document.getElementById("homeButton");
+const TOKEN_STORAGE_KEY = "etruve_creator_claim_token";
+function showStatus(message, type = ""){
+  statusArea.textContent = message;
+  statusArea.className = "status";
+  if(type){
+    statusArea.classList.add(type);
+  }
+}
+function showHomeButton(){
+  homeButton.classList.remove("hidden");
+}
+function getTokenFromHash(){
+  const hash = location.hash;
+  if(!hash.startsWith("#token=")){
+    return null;
+  }
+  const token = hash.slice(7);
+  if(!/^[a-f0-9]{64}$/.test(token)){
+    return null;
+  }
+  return token;
+}
+function cleanHash(){
+  history.replaceState(
+    null,
+    "",
+    location.pathname + location.search
+  );
+}
+async function hashToken(token){
+  const data = new TextEncoder().encode(token);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    data
+  );
+  return Array.from(new Uint8Array(digest))
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+async function initialize(){
+  let token = getTokenFromHash();
+  /*
+    URLから取得したトークンを
+    同じタブ内で一時保存する。
+  */
+  if(token){
+    sessionStorage.setItem(
+      TOKEN_STORAGE_KEY,
+      token
+    );
+    cleanHash();
+  }else{
+    token = sessionStorage.getItem(
+      TOKEN_STORAGE_KEY
+    );
+  }
+  if(!token || !/^[a-f0-9]{64}$/.test(token)){
+    showStatus(
+      "確認リンクが見つかりません。\n\n" +
+      "リンクが正しいか、もう一度ご確認ください。",
+      "error"
+    );
+    showHomeButton();
+    return;
+  }
+  const {data, error} = await db.auth.getSession();
+  if(error){
+    showStatus(
+      "ログイン状態を確認できませんでした。\n" +
+      "ページを再読み込みしてください。",
+      "error"
+    );
+    return;
+  }
+  const session = data.session;
+  /*
+    未ログインの場合
+    トークンをsessionStorageに保持したままログインへ。
+  */
+  if(!session){
+    showStatus(
+      "メール確認を続けるには、\n" +
+      "申請したÉTRUVEアカウントでログインしてください。"
+    );
+    loginButton.classList.remove("hidden");
+    return;
+  }
+  await verifyEmail(token);
+}
+async function verifyEmail(token){
+  showStatus(
+    "メールアドレスを確認しています...\n" +
+    "このまましばらくお待ちください。"
+  );
+  loginButton.classList.add("hidden");
+  try{
+    const tokenHash = await hashToken(token);
+    const {data, error} = await db.rpc(
+      "verify_creator_claim_email",
+      {
+        p_token_hash: tokenHash
+      }
+    );
+    if(error){
+      throw error;
+    }
+    if(!data?.success){
+      throw new Error(
+        "メール確認を完了できませんでした。"
+      );
+    }
+    /*
+      成功したら一時保存したトークンを削除。
+    */
+    sessionStorage.removeItem(
+      TOKEN_STORAGE_KEY
+    );
+    showStatus(
+      "✓ メール確認が完了しました。\n\n" +
+      "申請したメールアドレスの確認ができました。\n" +
+      "所有権の移譲は、管理者による最終承認後に完了します。",
+      "success"
+    );
+    homeButton.classList.remove("hidden");
+  }catch(error){
+    console.error(error);
+    showStatus(
+      "メール確認を完了できませんでした。\n\n" +
+      "考えられる原因：\n" +
+      "・確認リンクの有効期限が切れている\n" +
+      "・リンクが再発行され、古いリンクが無効になった\n" +
+      "・申請したアカウントとは別のアカウントでログインしている\n" +
+      "・申請がすでに処理されている\n\n" +
+      "エラー：" + (error.message || "不明なエラー"),
+      "error"
+    );
+    /*
+      失敗時はトークンを残す。
+      正しいアカウントで再ログインして再試行できるようにする。
+    */
+    showHomeButton();
+  }
+}
+initialize();
+</script>
+</body>
+</html>
