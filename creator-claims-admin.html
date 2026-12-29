@@ -1,67 +1,56 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f3ee">
+<meta name="referrer" content="no-referrer">
 <title>CREATOR CLAIMS | ÉTRUVE ADMIN</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-
 body{
   margin:0;
   background:#f5f3ee;
   color:#222;
   font-family:Arial,sans-serif;
 }
-
 header{
   background:#171717;
   color:#fff;
   padding:22px 20px;
 }
-
 .header-inner{
   max-width:900px;
   margin:auto;
 }
-
 .logo{
   font-family:Georgia,serif;
   font-size:24px;
   letter-spacing:4px;
 }
-
 .sub{
   margin-top:7px;
   color:#c8b78d;
   font-size:10px;
   letter-spacing:3px;
 }
-
 main{
   max-width:900px;
   margin:35px auto;
   padding:0 18px;
 }
-
 .heading{
   font-family:Georgia,serif;
   font-size:27px;
   letter-spacing:1px;
 }
-
 .description{
   color:#777;
   font-size:13px;
   line-height:1.8;
   margin-bottom:28px;
 }
-
 .toolbar{
   display:flex;
   justify-content:space-between;
@@ -69,43 +58,36 @@ main{
   gap:10px;
   margin-bottom:18px;
 }
-
 .count{
   font-size:13px;
   color:#777;
 }
-
 button{
   border:0;
   cursor:pointer;
   font-size:13px;
 }
-
 .refresh{
   padding:11px 17px;
   background:#222;
   color:#fff;
 }
-
 .card{
   background:#fff;
   border:1px solid #e5e0d6;
   padding:22px;
   margin-bottom:15px;
 }
-
 .card-top{
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
 }
-
 .creator-name{
   font-family:Georgia,serif;
   font-size:21px;
 }
-
 .status{
   font-size:10px;
   letter-spacing:1px;
@@ -113,7 +95,6 @@ button{
   background:#f4eee0;
   color:#806b43;
 }
-
 .info{
   margin-top:20px;
   font-size:12px;
@@ -121,7 +102,6 @@ button{
   color:#777;
   overflow-wrap:anywhere;
 }
-
 .message{
   margin-top:17px;
   padding:15px;
@@ -131,32 +111,81 @@ button{
   white-space:pre-wrap;
   overflow-wrap:anywhere;
 }
-
+.verification{
+  margin-top:20px;
+  padding:17px;
+  background:#f7f6f2;
+  border:1px solid #e8e3d9;
+}
+.verification-title{
+  font-family:Georgia,serif;
+  font-size:15px;
+  letter-spacing:1px;
+}
+.verification-status{
+  margin-top:10px;
+  font-size:12px;
+  line-height:1.8;
+}
+.email-address{
+  margin-top:10px;
+  font-size:13px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+.issue{
+  margin-top:14px;
+  padding:12px 16px;
+  background:#222;
+  color:#fff;
+  width:100%;
+}
+.link-area{
+  margin-top:15px;
+  display:none;
+}
+.link-label{
+  font-size:11px;
+  color:#777;
+  margin-bottom:8px;
+}
+.link-value{
+  padding:12px;
+  background:#fff;
+  border:1px solid #ddd;
+  font-size:11px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+  user-select:all;
+}
+.copy{
+  margin-top:10px;
+  padding:12px 16px;
+  background:#c8b78d;
+  color:#222;
+  width:100%;
+}
 .actions{
   display:flex;
   gap:10px;
   margin-top:20px;
 }
-
 .approve{
   background:#222;
   color:#fff;
   padding:13px 22px;
   flex:1;
 }
-
 .reject{
   background:#eee;
   color:#555;
   padding:13px 22px;
   flex:1;
 }
-
 button:disabled{
   opacity:.5;
   cursor:not-allowed;
 }
-
 .empty{
   background:#fff;
   padding:50px 20px;
@@ -164,7 +193,6 @@ button:disabled{
   color:#888;
   font-size:13px;
 }
-
 .notice{
   padding:15px;
   background:#fff;
@@ -172,11 +200,9 @@ button:disabled{
   line-height:1.8;
   margin-bottom:20px;
 }
-
 .error{
   color:#a33;
 }
-
 footer{
   text-align:center;
   color:#aaa;
@@ -184,7 +210,6 @@ footer{
   letter-spacing:2px;
   padding:40px 10px;
 }
-
 @media(max-width:500px){
   main{margin-top:25px}
   .card{padding:17px}
@@ -193,117 +218,88 @@ footer{
 }
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="header-inner">
     <div class="logo">ÉTRUVE</div>
     <div class="sub">ADMINISTRATION</div>
   </div>
 </header>
-
 <main>
-
   <div class="heading">CREATOR CLAIMS</div>
-
   <div class="description">
     クリエイタープロフィールの所有権移譲申請を管理します。<br>
-    本人確認を行ったうえで、承認してください。
+    登録済み連絡先へのメール確認を行い、本人確認後に承認してください。
   </div>
-
   <div id="notice" class="notice">
     ログイン状態を確認しています...
   </div>
-
   <div class="toolbar">
     <div class="count" id="count">申請を読み込み中...</div>
     <button class="refresh" id="refreshButton" type="button">
       再読み込み
     </button>
   </div>
-
   <div id="claims"></div>
-
 </main>
-
 <footer>ÉTRUVE ADMINISTRATION</footer>
-
 <script>
 const SUPABASE_URL =
   "https://soqoegeahclxxcnvugod.supabase.co";
-
 const SUPABASE_KEY =
   "sb_publishable_2sWLQfjYR6cCSyHEm4r5Ng_TwL39iLC";
-
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-
 const notice = document.getElementById("notice");
 const claimsArea = document.getElementById("claims");
 const countArea = document.getElementById("count");
 const refreshButton = document.getElementById("refreshButton");
-
 let currentUser = null;
 let busy = false;
-
 function showNotice(message, isError = false){
   notice.textContent = message;
   notice.className = isError
     ? "notice error"
     : "notice";
 }
-
 function makeElement(tag, className, value){
   const el = document.createElement(tag);
   if(className) el.className = className;
   if(value !== undefined) el.textContent = value;
   return el;
 }
-
 async function initialize(){
-
   const {data, error} = await db.auth.getSession();
-
   if(error){
     showNotice("ログイン状態を確認できませんでした。", true);
     return;
   }
-
   currentUser = data.session?.user;
-
-if(!currentUser){
-  location.href =
-    "./login.html?redirect=" +
-    encodeURIComponent("./creator-claims-admin.html");
-  return;
-}
-
-  // 管理者かどうかを確認
+  if(!currentUser){
+    location.href =
+      "./login.html?redirect=" +
+      encodeURIComponent("./creator-claims-admin.html");
+    return;
+  }
   const {data: admin, error: adminError} = await db
     .from("admin_users")
     .select("user_id")
     .eq("user_id", currentUser.id)
     .maybeSingle();
-
   if(adminError || !admin){
     showNotice("管理者権限がありません。", true);
     refreshButton.disabled = true;
     return;
   }
-
   showNotice("管理者としてログインしています。");
-
   await loadClaims();
 }
-
 async function loadClaims(){
-
+  if(busy) return;
   claimsArea.replaceChildren();
   countArea.textContent = "読み込み中...";
-
   const {data, error} = await db
     .from("creator_claim_requests")
     .select(`
@@ -313,6 +309,7 @@ async function loadClaims(){
       message,
       status,
       created_at,
+      email_verified_at,
       creators (
         display_name,
         slug
@@ -320,7 +317,6 @@ async function loadClaims(){
     `)
     .eq("status", "pending")
     .order("created_at", {ascending:false});
-
   if(error){
     countArea.textContent = "取得エラー";
     showNotice(
@@ -329,55 +325,56 @@ async function loadClaims(){
     );
     return;
   }
-
   countArea.textContent = data.length + " 件の未処理申請";
-
   if(data.length === 0){
     claimsArea.appendChild(
       makeElement("div", "empty", "現在、未処理の申請はありません。")
     );
     return;
   }
-
   data.forEach(request => {
     claimsArea.appendChild(createClaimCard(request));
   });
 }
-
+/* トークン生成：暗号学的に安全な乱数64文字 */
+function generateToken(){
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes)
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+/* SHA-256ハッシュ */
+async function hashToken(token){
+  const data = new TextEncoder().encode(token);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest))
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
 function createClaimCard(request){
-
   const card = makeElement("section", "card");
-
   const top = makeElement("div", "card-top");
-
   const creatorName = request.creators?.display_name
     || "名前未登録";
-
   top.appendChild(
     makeElement("div", "creator-name", creatorName)
   );
-
   top.appendChild(
     makeElement("div", "status", "PENDING")
   );
-
   card.appendChild(top);
-
   const info = makeElement("div", "info");
-
   const date = request.created_at
     ? new Date(request.created_at).toLocaleString("ja-JP")
     : "不明";
-
   info.textContent =
     "申請日時： " + date + "\n" +
     "プロフィールID： " + request.creator_id + "\n" +
     "申請者ID： " + request.requester_user_id + "\n" +
     "プロフィールslug： " +
     (request.creators?.slug || "未設定");
-
   card.appendChild(info);
-
   card.appendChild(
     makeElement(
       "div",
@@ -385,125 +382,235 @@ function createClaimCard(request){
       request.message || "申請メッセージはありません。"
     )
   );
-
+  /* メール確認エリア */
+  const verification = makeElement("div", "verification");
+  verification.appendChild(
+    makeElement("div", "verification-title", "EMAIL VERIFICATION")
+  );
+  const isVerified = !!request.email_verified_at;
+  const verificationStatus = makeElement(
+    "div",
+    "verification-status",
+    isVerified
+      ? "✓ メール確認済み"
+      : "メール確認がまだ完了していません。"
+  );
+  verificationStatus.style.color = isVerified
+    ? "#39734b"
+    : "#9a7040";
+  verification.appendChild(verificationStatus);
+  const issueButton = makeElement(
+    "button",
+    "issue",
+    "確認リンクを発行する"
+  );
+  issueButton.type = "button";
+  issueButton.addEventListener("click", () => {
+    issueVerification(request, issueButton, verification);
+  });
+  verification.appendChild(issueButton);
+  const linkArea = makeElement("div", "link-area");
+  const emailLabel = makeElement(
+    "div",
+    "link-label",
+    "登録済みの送信先メールアドレス"
+  );
+  const emailValue = makeElement("div", "email-address", "");
+  const linkLabel = makeElement(
+    "div",
+    "link-label",
+    "確認リンク（このリンクを登録済み連絡先へ送信）"
+  );
+  const linkValue = makeElement("div", "link-value", "");
+  const copyButton = makeElement(
+    "button",
+    "copy",
+    "確認リンクをコピー"
+  );
+  copyButton.type = "button";
+  let generatedLink = "";
+  copyButton.addEventListener("click", async () => {
+    if(!generatedLink) return;
+    try{
+      await navigator.clipboard.writeText(generatedLink);
+      alert("確認リンクをコピーしました。");
+    }catch(error){
+      window.prompt(
+        "以下のリンクをコピーしてください。",
+        generatedLink
+      );
+    }
+  });
+  linkArea.append(
+    emailLabel,
+    emailValue,
+    linkLabel,
+    linkValue,
+    copyButton
+  );
+  verification.appendChild(linkArea);
+  card.appendChild(verification);
   const actions = makeElement("div", "actions");
-
   const approveButton = makeElement(
     "button",
     "approve",
-    "承認する"
+    isVerified ? "承認する" : "メール確認待ち"
   );
-
   approveButton.type = "button";
-
+  approveButton.disabled = !isVerified;
   approveButton.addEventListener("click", () => {
     approveClaim(request, approveButton);
   });
-
   const rejectButton = makeElement(
     "button",
     "reject",
     "却下する"
   );
-
   rejectButton.type = "button";
-
   rejectButton.addEventListener("click", () => {
     rejectClaim(request, rejectButton);
   });
-
   actions.append(approveButton, rejectButton);
   card.appendChild(actions);
-
   return card;
 }
-
-async function approveClaim(request, button){
-
+/* 確認リンク発行 */
+async function issueVerification(request, button, area){
   if(busy) return;
-
   const confirmed = confirm(
-    "本人確認は完了していますか？\n\n" +
+    "登録済み連絡先へ確認リンクを発行します。\n\n" +
+    "以前に発行した未使用リンクは無効になります。\n" +
+    "有効期限は48時間です。"
+  );
+  if(!confirmed) return;
+  busy = true;
+  button.disabled = true;
+  button.textContent = "発行中...";
+  try{
+    const token = generateToken();
+    const tokenHash = await hashToken(token);
+    const {data, error} = await db.rpc(
+      "issue_creator_claim_verification",
+      {
+        p_request_id: request.id,
+        p_token_hash: tokenHash
+      }
+    );
+    if(error){
+      throw error;
+    }
+    if(!data?.success || !data.email){
+      throw new Error("発行結果を確認できませんでした。");
+    }
+    /*
+      トークンはURLのフラグメントに格納。
+      サーバーへの通常のHTTPリクエストには送られない。
+    */
+    const verificationUrl = new URL(
+      "./creator-claim-verify.html",
+      location.href
+    );
+    verificationUrl.hash = "token=" + token;
+    const link = verificationUrl.toString();
+    const emailValue = area.querySelector(".email-address");
+    const linkValue = area.querySelector(".link-value");
+    const linkArea = area.querySelector(".link-area");
+    emailValue.textContent = data.email;
+    linkValue.textContent = link;
+    linkArea.style.display = "block";
+    /*
+      生トークンはデータベースに保存しない。
+      この画面を閉じると再表示できないため、
+      必要な場合は再発行する。
+    */
+    const status = area.querySelector(".verification-status");
+    status.textContent =
+      "新しい確認リンクを発行しました。メール確認が完了するまで承認できません。";
+    status.style.color = "#9a7040";
+    button.textContent = "再発行する";
+    alert(
+      "確認リンクを発行しました。\n\n" +
+      "送信先： " + data.email + "\n\n" +
+      "リンクをコピーして、登録済み連絡先へGmailで送信してください。"
+    );
+  }catch(error){
+    alert(
+      "確認リンクの発行に失敗しました。\n" +
+      (error.message || "不明なエラー")
+    );
+    button.disabled = false;
+    button.textContent = "確認リンクを発行する";
+  }finally{
+    busy = false;
+  }
+}
+/* 承認 */
+async function approveClaim(request, button){
+  if(busy) return;
+  const confirmed = confirm(
+    "メール確認は完了していますか？\n\n" +
     "承認すると、このプロフィールの所有権が申請者に移ります。"
   );
-
   if(!confirmed) return;
-
   busy = true;
   button.disabled = true;
   button.textContent = "承認中...";
-
-  const {data, error} = await db.rpc(
-    "approve_creator_claim",
-    {
-      p_request_id: request.id,
-      p_admin_note: "管理者による本人確認後に承認"
+  try{
+    const {data, error} = await db.rpc(
+      "approve_creator_claim",
+      {
+        p_request_id: request.id,
+        p_admin_note: "メール確認および管理者による本人確認後に承認"
+      }
+    );
+    if(error) throw error;
+    if(!data?.success){
+      throw new Error("承認結果を確認できませんでした。");
     }
-  );
-
-  busy = false;
-
-  if(error){
+    alert("所有権の移譲が完了しました！");
+    await loadClaims();
+  }catch(error){
     alert("承認に失敗しました。\n" + error.message);
     button.disabled = false;
     button.textContent = "承認する";
-    return;
+  }finally{
+    busy = false;
   }
-
-  if(!data?.success){
-    alert("承認結果を確認できませんでした。");
-    button.disabled = false;
-    button.textContent = "承認する";
-    return;
-  }
-
-  alert("所有権の移譲が完了しました！");
-  await loadClaims();
 }
-
+/* 却下 */
 async function rejectClaim(request, button){
-
   if(busy) return;
-
   const confirmed = confirm(
     "この申請を却下しますか？"
   );
-
   if(!confirmed) return;
-
   busy = true;
   button.disabled = true;
   button.textContent = "処理中...";
-
-  const {error} = await db
-    .from("creator_claim_requests")
-    .update({
-      status: "rejected",
-      reviewed_by: currentUser.id,
-      reviewed_at: new Date().toISOString(),
-      admin_note: "管理者による確認の結果、却下"
-    })
-    .eq("id", request.id)
-    .eq("status", "pending");
-
-  busy = false;
-
-  if(error){
+  try{
+    const {error} = await db
+      .from("creator_claim_requests")
+      .update({
+        status: "rejected",
+        reviewed_by: currentUser.id,
+        reviewed_at: new Date().toISOString(),
+        admin_note: "管理者による確認の結果、却下"
+      })
+      .eq("id", request.id)
+      .eq("status", "pending");
+    if(error) throw error;
+    alert("申請を却下しました。");
+    await loadClaims();
+  }catch(error){
     alert("却下に失敗しました。\n" + error.message);
     button.disabled = false;
     button.textContent = "却下する";
-    return;
+  }finally{
+    busy = false;
   }
-
-  alert("申請を却下しました。");
-  await loadClaims();
 }
-
 refreshButton.addEventListener("click", loadClaims);
-
 initialize();
-
 </script>
-
 </body>
 </html>
