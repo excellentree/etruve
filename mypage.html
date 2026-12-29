@@ -416,22 +416,6 @@ h1 {
   font-size: 17px;
 }
 
-.claim-selected textarea {
-  width: 100%;
-  min-height: 110px;
-  margin-top: 15px;
-  padding: 13px;
-  resize: vertical;
-  border: 1px solid rgba(201,169,110,.35);
-  background: rgba(0,0,0,.2);
-  color: var(--ivory);
-  font: 12px/1.8 Arial,sans-serif;
-}
-
-.claim-selected textarea::placeholder {
-  color: #938879;
-}
-
 .claim-submit {
   width: 100%;
   margin-top: 12px;
@@ -627,7 +611,36 @@ h1 {
 #claimPanel[hidden]{
   display:none;
 }
+.claim-email-label {
+  margin-top: 20px;
+  color: #b9afa1;
+  font-size: 12px;
+}
 
+.claim-email {
+  margin-top: 9px;
+  padding: 14px;
+  border: 1px solid rgba(201,169,110,.4);
+  background: rgba(0,0,0,.2);
+  color: var(--ivory);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.claim-email-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 17px;
+  color: #b9afa1;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.claim-email-confirm input {
+  margin-top: 3px;
+  accent-color: var(--gold);
+}
 </style>
 </head>
 
@@ -723,11 +736,23 @@ h1 {
       <div class="claim-selected-title">SELECTED CREATOR</div>
       <div class="claim-selected-name" id="claimSelectedName"></div>
 
-      <textarea
-        id="claimMessage"
-        placeholder="ご本人であることを確認するための情報を入力してください。"
-        maxlength="1000"
-      ></textarea>
+  <div class="claim-email-label">申請に使用するメールアドレス</div>
+
+<div class="claim-email" id="claimEmail">
+  読み込み中...
+</div>
+
+<label class="claim-email-confirm">
+  <input
+    type="checkbox"
+    id="claimEmailConfirm"
+  >
+  <span>このメールアドレスで間違いありません。</span>
+</label>
+
+<button class="claim-submit" id="claimSubmit" type="button">
+  所有権を申請する
+</button>
 
       <button class="claim-submit" id="claimSubmit" type="button">
         所有権を申請する
