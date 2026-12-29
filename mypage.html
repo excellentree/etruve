@@ -1106,7 +1106,10 @@ $("closeClaimButton").addEventListener("click", () => {
   $("claimSelected").hidden = true;
   selectedCreator = null;
 
-  $("claimMessage").value = "";
+ $("claimEmail").textContent =
+  currentUser?.email || "メールアドレスを取得できません";
+
+$("claimEmailConfirm").checked = false;
 
   $("creatorClaim").scrollIntoView({
     behavior:"smooth",
@@ -1503,22 +1506,19 @@ $("claimSubmit").addEventListener("click", async () => {
 
   if(!currentUser || !selectedCreator) return;
 
-  const message = $("claimMessage").value.trim();
-
-  if(!message) {
-
-    alert("本人確認のための情報を入力してください。");
-
+  if(!currentUser.email) {
+    alert("メールアドレスを取得できません。再ログインしてください。");
     return;
+  }
 
+  if(!$("claimEmailConfirm").checked) {
+    alert("メールアドレスを確認してください。");
+    return;
   }
 
   if(pendingCreatorIds.has(selectedCreator.id)) {
-
     alert("このプロフィールにはすでに申請中です。");
-
     return;
-
   }
 
   const confirmed = confirm(
@@ -1540,7 +1540,7 @@ $("claimSubmit").addEventListener("click", async () => {
       .insert({
         creator_id: selectedCreator.id,
         requester_user_id: currentUser.id,
-        message: message,
+        message: "ログイン中のメールアドレスを確認して申請しました。",
         status: "pending"
       });
 
@@ -1551,7 +1551,7 @@ $("claimSubmit").addEventListener("click", async () => {
       "管理者による確認をお待ちください。"
     );
 
-    $("claimMessage").value = "";
+    $("claimEmailConfirm").checked = false;
     $("claimSelected").hidden = true;
 
     selectedCreator = null;
@@ -1577,7 +1577,6 @@ $("claimSubmit").addEventListener("click", async () => {
   }
 
 });
-
 /* =========================
    INITIALIZE CLAIM
 ========================= */
