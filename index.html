@@ -130,7 +130,10 @@ body.menu-open { overflow: hidden; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* TODAY'S PÉPITE - WELCOME */
+
 .gallery {
+  display: block;
   width: min(100%,660px);
   height: min(62vh,700px);
   min-height: 380px;
@@ -138,16 +141,12 @@ body.menu-open { overflow: hidden; }
   position: relative;
   z-index: 2;
   overflow: hidden;
-  background-color: #30271e;
-  background-image:
-    linear-gradient(180deg,rgba(20,17,13,.10),transparent 40%,rgba(20,17,13,.20)),
-    url("./images:museum-entrance.PNG");
-  background-position: center,center 48%;
-  background-size: cover,cover;
-  background-repeat: no-repeat;
-  box-shadow: 0 25px 70px rgba(0,0,0,.4),inset 0 0 45px rgba(0,0,0,.15);
+  background: #30271e;
+  box-shadow: 0 25px 70px rgba(0,0,0,.4);
   opacity: 0;
   transform: scale(1.025);
+  text-decoration: none;
+  cursor: pointer;
   transition: opacity 2.5s ease,transform 3s ease;
 }
 
@@ -156,26 +155,76 @@ body.menu-open { overflow: hidden; }
   transform: scale(1);
 }
 
+.gallery img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.5s ease,transform .8s ease;
+}
+
+.gallery.has-image img {
+  opacity: 1;
+}
+
+.gallery:active img {
+  transform: scale(1.015);
+}
+
 .gallery::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg,rgba(20,17,13,.20),transparent 30%,transparent 70%,rgba(20,17,13,.35));
+  background: linear-gradient(
+    180deg,
+    rgba(20,17,13,.25),
+    transparent 35%,
+    transparent 65%,
+    rgba(20,17,13,.65)
+  );
   pointer-events: none;
 }
 
-.gallery-label {
+.gallery-top-label {
   position: absolute;
-  z-index: 2;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
+  z-index: 3;
+  top: 22px;
+  left: 22px;
   color: #f2e4c8;
   font-family: Georgia,serif;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 4px;
-  white-space: nowrap;
+}
+
+.gallery-creator {
+  position: absolute;
+  z-index: 3;
+  bottom: 24px;
+  left: 22px;
+  right: 22px;
+  color: #fff7e8;
+  font-family: Georgia,serif;
+  font-size: clamp(17px,3vw,25px);
+  letter-spacing: 2px;
+  text-align: left;
   text-shadow: 0 2px 8px #000;
+}
+
+.gallery-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e9dfc9;
+  font-family: Georgia,serif;
+  font-size: 12px;
+  letter-spacing: 3px;
+  line-height: 2;
+  text-align: center;
 }
 
 .catch {
@@ -925,9 +974,30 @@ html.intro-seen .daily { display: block; }
   <div class="logo">ÉTRUVE</div>
   <div class="english">EVERY STAR HAS A STORY.</div>
 
-  <div class="gallery">
-    <div class="gallery-label">THE ART OF DISCOVERY</div>
-  </div>
+    <!-- TODAY'S PÉPITE -->
+
+  <a href="#" class="gallery" id="pepiteLink">
+
+    <div class="gallery-top-label">
+      TODAY'S PÉPITE
+    </div>
+
+    <div class="gallery-placeholder" id="pepitePlaceholder">
+      A NEW STAR<br>
+      IS WAITING TO BE DISCOVERED
+    </div>
+
+    <img
+      id="pepiteImage"
+      src=""
+      alt="Today's PÉPITE"
+    >
+
+    <div class="gallery-creator" id="pepiteCreatorName">
+      DISCOVER TODAY'S TALENT
+    </div>
+
+  </a>
 
   <div class="catch">まだ見ぬ輝きと、出会う。</div>
   <div class="subcatch">Discover talents. Connect their stories.</div>
@@ -965,7 +1035,7 @@ html.intro-seen .daily { display: block; }
       <span></span>
     </button>
   </header>
-  <!-- TODAY'S PÉPITE -->
+    <!-- TODAY'S PÉPITE -->
 
   <section class="daily-feature">
     <div class="daily-heading">
@@ -1280,7 +1350,7 @@ document.addEventListener("keydown",event => {
 
 async function loadPépite() {
   try {
-    const { data,error } = await db
+    const { data, error } = await db
       .from("works")
       .select(`
         id,
@@ -1295,11 +1365,11 @@ async function loadPépite() {
           is_published
         )
       `)
-      .eq("is_published",true)
-      .eq("creators.is_published",true)
-      .order("display_order",{ ascending:true });
+      .eq("is_published", true)
+      .eq("creators.is_published", true)
+      .order("display_order", { ascending: true });
 
-    if(error) throw error;
+    if (error) throw error;
 
     const creatorMap = new Map();
 
@@ -1308,21 +1378,21 @@ async function loadPépite() {
         ? work.creators[0]
         : work.creators;
 
-      if(!creator) return;
-      if(creatorMap.has(work.creator_id)) return;
-      if(!work.image_url) return;
+      if (!creator) return;
+      if (creatorMap.has(work.creator_id)) return;
+      if (!work.image_url) return;
 
-      creatorMap.set(work.creator_id,{
+      creatorMap.set(work.creator_id, {
         creatorId: work.creator_id,
         creatorName: creator.display_name || "CREATOR",
-        workId: work.id,
+        workTitle: work.title || "",
         image: work.image_url
       });
     });
 
     const candidates = Array.from(creatorMap.values());
 
-    if(!candidates.length) {
+    if (!candidates.length) {
       console.warn("PÉPITE候補がありません。");
       return;
     }
@@ -1332,10 +1402,6 @@ async function loadPépite() {
     );
 
     const selectedCreator = candidates[selectedIndex];
-
-    pepiteImage.src = selectedCreator.image;
-    pepiteImage.alt = selectedCreator.creatorName + " の代表作品";
-    pepiteImage.style.display = "block";
 
     pepiteImage.onload = () => {
       pepiteLink.classList.add("has-image");
@@ -1348,12 +1414,20 @@ async function loadPépite() {
       pepiteLink.classList.remove("has-image");
     };
 
+    pepiteImage.alt =
+      selectedCreator.creatorName + " の作品";
+
+    document.getElementById("pepiteCreatorName").textContent =
+      selectedCreator.creatorName;
+
+    pepiteImage.src = selectedCreator.image;
+
     pepiteLink.href =
-      "./discover.html?creator=" +
+      "./creator.html?id=" +
       encodeURIComponent(selectedCreator.creatorId);
 
-  } catch(error) {
-    console.error("PÉPITE取得エラー:",error);
+  } catch (error) {
+    console.error("PÉPITE取得エラー:", error);
   }
 }
 
