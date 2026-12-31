@@ -1275,18 +1275,22 @@ const pepiteCreatorName = document.getElementById("pepiteCreatorName");
    LOAD OPENING PÉPITE
 ========================= */
 
+/* =========================
+   LOAD OPENING PÉPITE
+   RANDOM ON EVERY LOAD
+========================= */
+
 async function loadOpeningPepite() {
 
   try {
 
-    const { data, error } = await db
+    const { data: worksData, error } = await db
       .from("works")
       .select(`
         id,
         creator_id,
         title,
         image_url,
-        display_order,
         is_published,
         creators!inner (
           id,
@@ -1296,18 +1300,29 @@ async function loadOpeningPepite() {
       `)
       .eq("is_published", true)
       .eq("creators.is_published", true)
-      .not("image_url", "is", null)
-      .order("display_order", { ascending: true })
-      .limit(1)
-      .maybeSingle();
+      .not("image_url", "is", null);
 
     if(error) throw error;
 
-    if(!data || !data.image_url) {
+    // 画像がある作品だけに絞る
+    const works = (worksData || []).filter(work =>
+      work.image_url
+    );
+
+    // 作品がない場合
+    if(!works.length) {
       pepitePlaceholder.style.display = "flex";
       return;
     }
 
+    // ランダムに1作品選ぶ
+    const randomIndex = Math.floor(
+      Math.random() * works.length
+    );
+
+    const work = works[randomIndex];
+
+    // 画像表示
     pepiteImage.onload = () => {
       pepiteLink.classList.add("has-image");
       pepitePlaceholder.style.display = "none";
@@ -1318,19 +1333,27 @@ async function loadOpeningPepite() {
       pepitePlaceholder.style.display = "flex";
     };
 
-    pepiteImage.src = data.image_url;
+    pepiteImage.src = work.image_url;
 
-    pepiteImage.alt = data.title || "Today's PÉPITE";
+    pepiteImage.alt =
+      work.title || "Today's PÉPITE";
 
+    // クリエイター名
     pepiteCreatorName.textContent =
-      data.creators.display_name || "DISCOVER TODAY'S TALENT";
+      work.creators.display_name ||
+      "DISCOVER TODAY'S TALENT";
 
+    // クリエイターページへ移動
     pepiteLink.href =
-      "./creator.html?id=" + encodeURIComponent(data.creator_id);
+      "./creator.html?id=" +
+      encodeURIComponent(work.creator_id);
 
   } catch(error) {
 
-    console.error("OPENING PÉPITE取得エラー:", error);
+    console.error(
+      "OPENING PÉPITE取得エラー:",
+      error
+    );
 
     pepitePlaceholder.style.display = "flex";
 
