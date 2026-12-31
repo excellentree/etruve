@@ -1262,11 +1262,6 @@ db.auth.onAuthStateChange(() => {
 const intro = document.getElementById("intro");
 const daily = document.getElementById("daily");
 const enterButton = document.getElementById("enterButton");
-
-const pepiteLink = document.getElementById("pepiteLink");
-const pepiteImage = document.getElementById("pepiteImage");
-const pepitePlaceholder = document.getElementById("pepitePlaceholder");
-
 const menuButton = document.getElementById("menuButton");
 const menuClose = document.getElementById("menuClose");
 const siteMenu = document.getElementById("siteMenu");
@@ -1317,97 +1312,10 @@ document.addEventListener("keydown",event => {
 });
 
 
-/* LOAD TODAY'S PÉPITE */
-
-async function loadPépite() {
-  try {
-    const { data, error } = await db
-      .from("works")
-      .select(`
-        id,
-        creator_id,
-        title,
-        image_url,
-        display_order,
-        is_published,
-        creators!inner (
-          id,
-          display_name,
-          is_published
-        )
-      `)
-      .eq("is_published", true)
-      .eq("creators.is_published", true)
-      .order("display_order", { ascending: true });
-
-    if (error) throw error;
-
-    const creatorMap = new Map();
-
-    (data || []).forEach(work => {
-      const creator = Array.isArray(work.creators)
-        ? work.creators[0]
-        : work.creators;
-
-      if (!creator) return;
-      if (creatorMap.has(work.creator_id)) return;
-      if (!work.image_url) return;
-
-      creatorMap.set(work.creator_id, {
-        creatorId: work.creator_id,
-        creatorName: creator.display_name || "CREATOR",
-        workTitle: work.title || "",
-        image: work.image_url
-      });
-    });
-
-    const candidates = Array.from(creatorMap.values());
-
-    if (!candidates.length) {
-      console.warn("PÉPITE候補がありません。");
-      return;
-    }
-
-    const selectedIndex = Math.floor(
-      Math.random() * candidates.length
-    );
-
-    const selectedCreator = candidates[selectedIndex];
-
-    pepiteImage.onload = () => {
-      pepiteLink.classList.add("has-image");
-      pepitePlaceholder.style.display = "none";
-    };
-
-    pepiteImage.onerror = () => {
-      pepiteImage.style.display = "none";
-      pepitePlaceholder.style.display = "flex";
-      pepiteLink.classList.remove("has-image");
-    };
-
-    pepiteImage.alt =
-      selectedCreator.creatorName + " の作品";
-
-    document.getElementById("pepiteCreatorName").textContent =
-      selectedCreator.creatorName;
-
-    pepiteImage.src = selectedCreator.image;
-
-    pepiteLink.href =
-      "./creator.html?id=" +
-      encodeURIComponent(selectedCreator.creatorId);
-
-  } catch (error) {
-    console.error("PÉPITE取得エラー:", error);
-  }
-}
-
 
 /* OPENING ANIMATION */
 
 window.addEventListener("load",() => {
-
-  loadPépite();
 
   const introAlreadySeen =
     document.documentElement.classList.contains("intro-seen");
