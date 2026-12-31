@@ -1265,8 +1265,78 @@ const enterButton = document.getElementById("enterButton");
 const menuButton = document.getElementById("menuButton");
 const menuClose = document.getElementById("menuClose");
 const siteMenu = document.getElementById("siteMenu");
+/* OPENING PÉPITE ELEMENTS */
 
+const pepiteLink = document.getElementById("pepiteLink");
+const pepiteImage = document.getElementById("pepiteImage");
+const pepitePlaceholder = document.getElementById("pepitePlaceholder");
+const pepiteCreatorName = document.getElementById("pepiteCreatorName");
+/* =========================
+   LOAD OPENING PÉPITE
+========================= */
 
+async function loadOpeningPepite() {
+
+  try {
+
+    const { data, error } = await db
+      .from("works")
+      .select(`
+        id,
+        creator_id,
+        title,
+        image_url,
+        display_order,
+        is_published,
+        creators!inner (
+          id,
+          display_name,
+          is_published
+        )
+      `)
+      .eq("is_published", true)
+      .eq("creators.is_published", true)
+      .not("image_url", "is", null)
+      .order("display_order", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(!data || !data.image_url) {
+      pepitePlaceholder.style.display = "flex";
+      return;
+    }
+
+    pepiteImage.onload = () => {
+      pepiteLink.classList.add("has-image");
+      pepitePlaceholder.style.display = "none";
+    };
+
+    pepiteImage.onerror = () => {
+      pepiteLink.classList.remove("has-image");
+      pepitePlaceholder.style.display = "flex";
+    };
+
+    pepiteImage.src = data.image_url;
+
+    pepiteImage.alt = data.title || "Today's PÉPITE";
+
+    pepiteCreatorName.textContent =
+      data.creators.display_name || "DISCOVER TODAY'S TALENT";
+
+    pepiteLink.href =
+      "./creator.html?id=" + encodeURIComponent(data.creator_id);
+
+  } catch(error) {
+
+    console.error("OPENING PÉPITE取得エラー:", error);
+
+    pepitePlaceholder.style.display = "flex";
+
+  }
+
+}
 /* MENU CONTROL */
 
 function openMenu() {
@@ -1316,7 +1386,7 @@ document.addEventListener("keydown",event => {
 /* OPENING ANIMATION */
 
 window.addEventListener("load",() => {
-
+loadOpeningPepite();
   const introAlreadySeen =
     document.documentElement.classList.contains("intro-seen");
 
