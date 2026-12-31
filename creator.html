@@ -560,46 +560,7 @@ body {
           <div class="social-links" id="socialLinks">
           </div>
         
-<div id="claimArea" class="claim-section hidden">
-
-  <div class="claim-title">
-    CLAIM THIS PROFILE
-  </div>
-
-  <p class="claim-text" id="claimDescription">
-    このプロフィールがご自身のものである場合、
-    所有権の確認を申請できます。
-  </p>
-
-  <div id="claimFormArea" class="hidden">
-
-    <textarea
-      id="claimMessage"
-      class="claim-input"
-      maxlength="1000"
-      placeholder="ご本人であることを確認するための情報を入力してください。"
-    ></textarea>
-
-    <button
-      type="button"
-      class="claim-button"
-      id="claimSubmit"
-    >
-      所有権を申請する
-    </button>
-
-  </div>
-
-  <div
-    id="claimResult"
-    class="claim-message"
-    aria-live="polite"
-  ></div>
-
-</div>
-
         </div>
-
       </div>
 
     </section>
@@ -927,9 +888,6 @@ async function loadCreator() {
 
     /* CLAIM REQUEST */
 
-await setupClaimRequest(creator);
-    /* EXHIBITION LINK */
-
     exhibitionButton.href =
       "./discover.html?creator=" +
       encodeURIComponent(creator.id);
@@ -1100,7 +1058,6 @@ async function loadWorks(creatorId, shopUrl) {
 
 }
 
-
 /* =========================
    CREATOR CLAIM REQUEST
 ========================= */
@@ -1254,7 +1211,7 @@ async function setupClaimRequest(creator) {
 
     }
 
-  });
+ });
 
 }
 
